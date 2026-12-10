@@ -76,9 +76,19 @@ def display_name(user: dict) -> str:
     return user.get("name") or ("测试学员" if user.get("email", "").startswith("test-") else "试用学员")
 
 
-def attempt_view(record: dict) -> dict:
+def attempt_view(record: dict, question: dict | None = None) -> dict:
     attempt = {field: record[field] for field in PUBLIC_ATTEMPT_FIELDS}
     attempt["predicted_prob"] = record["predicted_prob"] if record["has_prediction"] else None
+    # Review snapshot of an already-submitted attempt; never used for unanswered questions.
+    feedback = record.get("feedback") or {}
+    attempt["difficulty_level"] = record.get("difficulty_level", 1)
+    attempt["created"] = record.get("created", "")
+    attempt["correct_option"] = feedback.get("correct_option")
+    attempt["explanation"] = feedback.get("explanation")
+    if question is not None:
+        attempt["stem"] = question.get("stem", "")
+        attempt["options"] = question.get("options")
+        attempt["hint_text"] = question.get("hint_text", "")
     return attempt
 
 
@@ -338,7 +348,15 @@ def create_app(settings: Settings | None = None, store: PocketBaseStore | None =
 
     @app.get("/api/history")
     def history(user: Annotated[dict, Depends(current_user)]) -> dict:
-        return {"attempts": [attempt_view(row) for row in service.history(user)], "name": display_name(user)}
+        rows = service.history(user)
+        questions_by_id = (
+            {q["id"]: q for q in service.store.records("questions", filter=f"topic={pb_string(TOPIC)}")}
+            if rows else {}
+        )
+        return {
+            "attempts": [attempt_view(row, questions_by_id.get(row["question_id"])) for row in rows],
+            "name": display_name(user),
+        }
 
     return app
 

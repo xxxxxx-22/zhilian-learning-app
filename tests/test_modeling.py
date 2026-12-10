@@ -1,5 +1,6 @@
 import unittest
 
+from backend.main import attempt_view
 from backend.modeling.dataset import rows_from_records
 from backend.modeling.features import FEATURE_NAMES, build_pre_attempt_features
 from backend.modeling.recommendations import recommend
@@ -50,3 +51,25 @@ class ModelingTest(unittest.TestCase):
         self.assertEqual(result["predicted_prob"], 0.40)
         result = recommend("model_active", history[:-1], questions, [], 1, lambda _: self.fail("premature prediction"))
         self.assertEqual(result["mode"], "cold_start")
+
+    def test_attempt_view_includes_review_snapshot_when_question_provided(self):
+        rec = {
+            **record(0, correct=False),
+            "selected_option": "A",
+            "option_change_count": 1,
+            "decision_reason": "collect_balanced",
+            "has_prediction": False,
+            "predicted_prob": 0,
+            "feedback": {"correct_option": "B", "explanation": "Because 2/6 = 1/3."},
+        }
+        q = {
+            "stem": "Sample stem",
+            "options": {"A": "1/6", "B": "1/3", "C": "1/2", "D": "2/3"},
+            "hint_text": "Count outcomes > 4",
+        }
+        view = attempt_view(rec, q)
+        self.assertEqual(view["correct_option"], "B")
+        self.assertEqual(view["explanation"], "Because 2/6 = 1/3.")
+        self.assertEqual(view["stem"], "Sample stem")
+        self.assertEqual(view["options"]["B"], "1/3")
+        self.assertIsNone(view["predicted_prob"])

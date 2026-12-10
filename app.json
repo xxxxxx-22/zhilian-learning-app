@@ -4,8 +4,28 @@
     "slug": "zhilian",
     "version": "1.0.0",
     "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#E7F1F0"
+    },
     "android": {
-      "package": "com.zhilian.practice"
-    }
+      "package": "com.zhilian.practice",
+      "versionCode": 1,
+      "edgeToEdgeEnabled": true,
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#086356"
+      },
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE"
+      ]
+    },
+    "plugins": [
+      "./plugins/withAndroidCleartextTraffic.cjs"
+    ]
   }
 }
