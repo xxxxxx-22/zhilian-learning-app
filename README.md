@@ -51,7 +51,6 @@
     <li><a href="#getting-started">运行、联调与打包指南</a></li>
     <li><a href="#project-structure">项目结构</a></li>
     <li><a href="#roadmap">版本与路线图</a></li>
-    <li><a href="#acknowledgments">致谢</a></li>
   </ol>
 </details>
 
@@ -225,22 +224,6 @@
 - [ ] 扩充正式采集批次样本并发布真实模型评估对比报告
 - [ ] 支持按知识点自定义题量与专项限时测验模式
 - [ ] 增加深色模式主题与多主题题库扩展能力
-
-<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
-
----
-
-<!-- ACKNOWLEDGMENTS -->
-<a id="acknowledgments"></a>
-## 致谢
-
-本项目的界面设计与工程实现参考了以下优秀的开源生态与设计体系：
-
-* [Expo](https://expo.dev/) & [React Native](https://reactnative.dev/)
-* [FastAPI](https://fastapi.tiangolo.com/) & [PocketBase](https://pocketbase.io/)
-* [Orange Data Mining](https://orangedatamining.com/)
-* [Android Compose Samples](https://github.com/android/compose-samples) · [Ionic Framework](https://ionicframework.com/) · [Liquid Glass UI](https://liquidglass.onemorethink.dev/)
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
 
 <p align="right">(<a href="#readme-top">返回顶部</a>)</p>
 

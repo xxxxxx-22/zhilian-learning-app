@@ -51,7 +51,6 @@
     <li><a href="#getting-started">Development &amp; Deployment</a></li>
     <li><a href="#project-structure">Project Structure</a></li>
     <li><a href="#roadmap">Version &amp; Roadmap</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
   </ol>
 </details>
 
@@ -225,20 +224,6 @@ To keep this README focused on product capabilities, **all local setup instructi
 - [ ] Real pilot batch evaluation report and cross-validated model comparison
 - [ ] Custom topic/length timed quiz mode
 - [ ] Dark theme support and multi-topic question bank expansion
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-<!-- ACKNOWLEDGMENTS -->
-<a id="acknowledgments"></a>
-## Acknowledgments
-
-* [Expo](https://expo.dev/) & [React Native](https://reactnative.dev/)
-* [FastAPI](https://fastapi.tiangolo.com/) & [PocketBase](https://pocketbase.io/)
-* [Orange Data Mining](https://orangedatamining.com/)
-* [Android Compose Samples](https://github.com/android/compose-samples) · [Ionic Framework](https://ionicframework.com/) · [Liquid Glass UI](https://liquidglass.onemorethink.dev/)
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
