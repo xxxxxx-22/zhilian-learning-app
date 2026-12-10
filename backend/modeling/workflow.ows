@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<scheme version="2.0" title="知练 · 按参与者分组评估" description="打开导出工具生成的 training_data.tab，使用 fold_id 做按参与者分组的交叉验证。完整概率基线、Brier 和导出模型以项目训练命令为准。">
+  <nodes>
+    <node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" title="导入 training_data.tab" position="(110.0, 95.0)" />
+    <node id="1" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" title="按 fold_id 分组评估" position="(390.0, 230.0)" />
+    <node id="2" name="Constant" qualified_name="Orange.widgets.model.owconstant.OWConstant" project_name="Orange3" title="常数基线" position="(110.0, 185.0)" />
+    <node id="3" name="Logistic Regression" qualified_name="Orange.widgets.model.owlogisticregression.OWLogisticRegression" project_name="Orange3" title="逻辑回归" position="(227.0, 280.0)" />
+    <node id="4" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" title="浅决策树" position="(112.0, 355.0)" />
+    <node id="5" name="Naive Bayes" qualified_name="Orange.widgets.model.ownaivebayes.OWNaiveBayes" project_name="Orange3" title="朴素贝叶斯" position="(231.0, 410.0)" />
+    <node id="6" name="ROC Analysis" qualified_name="Orange.widgets.evaluate.owrocanalysis.OWROCAnalysis" project_name="Orange3" title="ROC 曲线" position="(585.0, 154.0)" />
+    <node id="7" name="Confusion Matrix" qualified_name="Orange.widgets.evaluate.owconfusionmatrix.OWConfusionMatrix" project_name="Orange3" title="混淆矩阵" position="(585.0, 315.0)" />
+    <node id="8" name="Preprocess" qualified_name="Orange.widgets.data.owpreprocess.OWPreprocess" project_name="Orange3" title="回归预处理" position="(110.0, 268.0)" />
+  </nodes>
+  <links>
+    <link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" />
+    <link id="1" source_node_id="2" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" />
+    <link id="2" source_node_id="3" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" />
+    <link id="3" source_node_id="4" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" />
+    <link id="4" source_node_id="5" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" />
+    <link id="5" source_node_id="1" sink_node_id="6" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" />
+    <link id="6" source_node_id="1" sink_node_id="7" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" />
+    <link id="7" source_node_id="8" sink_node_id="3" source_channel="Preprocessor" sink_channel="Preprocessor" enabled="true" />
+  </links>
+  <annotations>
+    <text id="0" type="text/plain" rect="(310.0, 340.0, 230.0, 80.0)" font-family="Sans Serif" font-size="12">选择 Cross validation by feature，确认分组列为 fold_id。该列是元数据。</text>
+  </annotations>
+  <node_properties>
+    <properties node_id="0" format="literal">{'recent_paths': [], '__version__': 3}</properties>
+    <properties node_id="1" format="literal">{'resampling': 1, '__version__': 4}</properties>
+    <properties node_id="4" format="literal">{'limit_depth': True, 'max_depth': 4, 'min_leaf': 5, 'min_internal': 10, 'limit_majority': True, 'sufficient_majority': 100}</properties>
+    <properties node_id="8" format="literal">{'storedsettings': {'preprocessors': [('orange.preprocess.impute', {}), ('orange.preprocess.scale', {'method': 2})]}, '__version__': 2}</properties>
+  </node_properties>
+</scheme>

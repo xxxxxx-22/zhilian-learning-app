@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "知练",
+    "slug": "zhilian",
+    "version": "1.0.0",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.zhilian.practice"
+    }
+  }
+}
