@@ -229,6 +229,7 @@
 
 <!-- MARKDOWN LINKS & IMAGES -->
 [version-shield]: https://img.shields.io/badge/Version-v1.0.0-086356?style=for-the-badge
+[changelog-anchor]: #changelog-anchor
 [platform-shield]: https://img.shields.io/badge/Platform-Android%20%7C%20Web-12806E?style=for-the-badge
 [expo-shield]: https://img.shields.io/badge/Expo-58-1B1F23?style=for-the-badge&logo=expo&logoColor=white
 [expo-url]: https://expo.dev/
