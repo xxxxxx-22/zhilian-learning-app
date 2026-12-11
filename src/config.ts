@@ -50,6 +50,18 @@ function safeNormalize(raw: string): string {
   }
 }
 
+export function resolveDefaultServerUrl(envApiUrl: string, webOrigin?: string): string {
+  const fromEnv = safeNormalize(envApiUrl);
+  if (fromEnv) return fromEnv;
+  const fromWeb = safeNormalize(webOrigin ?? '');
+  if (!fromWeb) return '';
+  try {
+    const parsed = new URL(fromWeb);
+    if (!isLoopbackHost(fromWeb) || parsed.port === '8000') return fromWeb;
+  } catch {}
+  return '';
+}
+
 async function safeGet(storage: StorageAdapter, key: string): Promise<string | null> {
   try {
     return await storage.getItem(key);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   STORAGE_KEYS, clearCustomServer, clearStoredAccount, isLoopbackHost, loadInitialServer, loadStoredAccount,
-  normalizeServerUrl, saveModePreference, saveServerConfig, saveStoredAccount,
+  normalizeServerUrl, resolveDefaultServerUrl, saveModePreference, saveServerConfig, saveStoredAccount,
 } from '../src/config.ts';
 import { ApiError, buildSubmission, createApi, latestPredictions, recordAttempt } from '../src/online.ts';
 import { editQuestionInput, startQuestionInput } from '../src/practice.ts';
@@ -130,4 +130,12 @@ test('health probe reads the service mode without authentication', async context
   assert.deepEqual(health, { status: 'ok', mode: 'auto', model_loaded: true });
   assert.equal(fetchMock.mock.calls[0].arguments[0], 'https://practice.invalid/api/health');
   assert.equal(fetchMock.mock.calls[0].arguments[1].headers.Authorization, undefined);
+});
+
+test('default server URL auto-detects same-origin web hosting without affecting dev server', () => {
+  assert.equal(resolveDefaultServerUrl('http://10.0.2.2:8000/', 'http://47.123.3.22:8000'), 'http://10.0.2.2:8000');
+  assert.equal(resolveDefaultServerUrl('', 'http://47.123.3.22:8000'), 'http://47.123.3.22:8000');
+  assert.equal(resolveDefaultServerUrl('', 'http://127.0.0.1:8000'), 'http://127.0.0.1:8000');
+  assert.equal(resolveDefaultServerUrl('', 'http://localhost:8081'), '');
+  assert.equal(resolveDefaultServerUrl('', undefined), '');
 });

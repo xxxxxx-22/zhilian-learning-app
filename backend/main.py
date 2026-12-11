@@ -6,6 +6,7 @@ import threading
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -13,6 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictBool, StrictInt
 
 from backend.pocketbase import PocketBaseError, PocketBaseStore, participant_email, pb_string
@@ -39,6 +41,7 @@ class Settings:
     mode: str = "collect_only"
     model_path: str = ""
     cors_origins: tuple[str, ...] = ()
+    web_dir: str = ""
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -52,6 +55,7 @@ class Settings:
             cors_origins=tuple(
                 origin.strip() for origin in os.getenv("ZHILIAN_CORS_ORIGINS", "").split(",") if origin.strip()
             ),
+            web_dir=os.getenv("ZHILIAN_WEB_DIR", "").strip(),
         )
 
 
@@ -357,6 +361,10 @@ def create_app(settings: Settings | None = None, store: PocketBaseStore | None =
             "attempts": [attempt_view(row, questions_by_id.get(row["question_id"])) for row in rows],
             "name": display_name(user),
         }
+
+    web_root = Path(settings.web_dir) if settings.web_dir else Path(__file__).resolve().parents[1] / "dist-web"
+    if (web_root / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=str(web_root), html=True), name="web")
 
     return app
 

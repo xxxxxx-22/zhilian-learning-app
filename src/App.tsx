@@ -6,6 +6,7 @@ import {
   clearStoredAccount,
   loadInitialServer,
   normalizeServerUrl,
+  resolveDefaultServerUrl,
   saveModePreference,
   saveServerConfig,
   type AppMode,
@@ -39,15 +40,10 @@ import { ReduceMotion, palette } from './ui/tokens';
 type OfflineScreen = 'entry' | MainTab | 'practice' | 'drill' | 'formulas';
 type Boot = ServerState & { mode: AppMode };
 
-function safeDefaultUrl() {
-  try {
-    return normalizeServerUrl(apiUrl);
-  } catch {
-    return '';
-  }
-}
-
-const defaultServerUrl = safeDefaultUrl();
+const defaultServerUrl = resolveDefaultServerUrl(
+  apiUrl,
+  Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : undefined,
+);
 const modeNames: Record<string, string> = { collect_only: '采集模式', auto: '自动模式' };
 
 function useStudyStore(scope: string) {
