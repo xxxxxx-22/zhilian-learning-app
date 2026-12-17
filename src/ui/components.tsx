@@ -1,31 +1,120 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
+  Easing,
   Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
   type StyleProp,
+  type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { AlertIcon, ChevronIcon } from './Icons';
 import {
   ReduceMotion,
-  dockShadow,
   elevatedShadow,
   glassShadow,
   palette,
+  primaryLensShadow,
   radius,
   space,
   tabularNums,
   touchMin,
   type,
+  webGlassBlur,
 } from './tokens';
+
+const fluidEase = Easing.bezier(0.16, 1, 0.3, 1);
+
+// Living static dual-lens optical mesh behind every translucent glass plane.
+export function AmbientCanvas() {
+  return (
+    <View aria-hidden style={styles.ambientRoot}>
+      <View style={styles.ambientOrbMint} />
+      <View style={styles.ambientOrbCerulean} />
+      <View style={styles.ambientOrbCaustic} />
+    </View>
+  );
+}
+
+// Authored fluid display heading inspired by Liquid Type (motionin.design).
+export function LiquidHeading({
+  text,
+  style,
+}: {
+  text: string;
+  style?: StyleProp<TextStyle>;
+}) {
+  const reduceMotion = useContext(ReduceMotion);
+  const chars = Array.from(text);
+  const animatePerChar = !reduceMotion && chars.length <= 10;
+  const progress = useRef(chars.map(() => new Animated.Value(1))).current;
+
+  useEffect(() => {
+    if (!animatePerChar) {
+      progress.forEach(v => v.setValue(1));
+      return;
+    }
+    const anims = progress.slice(0, chars.length).map((val, idx) => {
+      val.setValue(0);
+      return Animated.timing(val, {
+        toValue: 1,
+        duration: 460,
+        delay: idx * 32,
+        easing: fluidEase,
+        isInteraction: false,
+        useNativeDriver: Platform.OS !== 'web',
+      });
+    });
+    const run = Animated.parallel(anims);
+    run.start();
+    return () => run.stop();
+  }, [animatePerChar, chars.length, progress, text]);
+
+  if (!animatePerChar || progress.length !== chars.length) {
+    return (
+      <Text accessibilityRole="header" style={[type.display, style]}>
+        {text}
+      </Text>
+    );
+  }
+
+  return (
+    <View accessibilityRole="header" accessibilityLabel={text} style={styles.liquidRow}>
+      {chars.map((char, idx) => {
+        const p = progress[idx];
+        return (
+          <Animated.Text
+            key={`${char}-${idx}`}
+            aria-hidden
+            style={[
+              type.display,
+              style,
+              {
+                opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0.68, 1] }),
+                transform: [
+                  { translateY: p.interpolate({ inputRange: [0, 1], outputRange: [7, 0] }) },
+                  { scaleX: p.interpolate({ inputRange: [0, 0.55, 1], outputRange: [0.88, 1.03, 1] }) },
+                  { scaleY: p.interpolate({ inputRange: [0, 0.55, 1], outputRange: [1.14, 0.98, 1] }) },
+                ],
+              },
+            ]}
+          >
+            {char}
+          </Animated.Text>
+        );
+      })}
+    </View>
+  );
+}
 
 export function BrandLockup() {
   return (
     <View style={styles.brandLockup}>
       <View aria-hidden style={styles.brandMark}>
+        <View style={styles.brandSheen} />
         <View style={[styles.brandRing, styles.brandRingLeft]} />
         <View style={[styles.brandRing, styles.brandRingRight]} />
       </View>
@@ -69,6 +158,7 @@ export function GlassButton({
   disabled = false,
   variant = 'filled',
   compact = false,
+  icon,
   accessibilityLabel,
 }: {
   label: string;
@@ -76,6 +166,7 @@ export function GlassButton({
   disabled?: boolean;
   variant?: ButtonVariant;
   compact?: boolean;
+  icon?: ReactNode;
   accessibilityLabel?: string;
 }) {
   const reduceMotion = useContext(ReduceMotion);
@@ -89,8 +180,8 @@ export function GlassButton({
     }
     Animated.spring(scale, {
       toValue,
-      speed: 36,
-      bounciness: 4,
+      speed: 42,
+      bounciness: 3,
       isInteraction: false,
       useNativeDriver: Platform.OS !== 'web',
     }).start();
@@ -123,6 +214,7 @@ export function GlassButton({
           focused && styles.focused,
         ]}
       >
+        {icon}
         <Text
           numberOfLines={1}
           style={[
@@ -144,11 +236,13 @@ export function NavPill({
   label,
   onPress,
   disabled = false,
+  back = false,
   accessibilityLabel,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  back?: boolean;
   accessibilityLabel?: string;
 }) {
   const [focused, setFocused] = useState(false);
@@ -163,11 +257,13 @@ export function NavPill({
       android_ripple={{ color: palette.rippleTonal }}
       style={({ pressed }) => [
         styles.navPill,
+        back && styles.navPillBack,
         disabled && styles.navPillDisabled,
         pressed && !disabled && styles.pressed,
         focused && styles.focused,
       ]}
     >
+      {back ? <ChevronIcon color={palette.primary} size={15} direction="left" /> : null}
       <Text numberOfLines={1} style={styles.navPillLabel}>
         {label}
       </Text>
@@ -180,11 +276,13 @@ export function TopBar({
   right,
   title,
   subtitle,
+  liquid = false,
 }: {
   left: ReactNode;
   right?: ReactNode;
   title?: string;
   subtitle?: string;
+  liquid?: boolean;
 }) {
   return (
     <View style={styles.topBar}>
@@ -194,10 +292,14 @@ export function TopBar({
       </View>
       {title ? (
         <View style={styles.topBarTitleBlock}>
-          <Text accessibilityRole="header" style={type.display}>
-            {title}
-          </Text>
-          {subtitle ? <Text style={type.label}>{subtitle}</Text> : null}
+          {liquid ? (
+            <LiquidHeading text={title} />
+          ) : (
+            <Text accessibilityRole="header" style={type.display}>
+              {title}
+            </Text>
+          )}
+          {subtitle ? <Text style={styles.topBarSubtitle}>{subtitle}</Text> : null}
         </View>
       ) : null}
     </View>
@@ -208,10 +310,12 @@ export function GlassProgressBar({
   completed,
   total,
   label = '已完成题数',
+  tone = 'primary',
 }: {
   completed: number;
   total: number;
   label?: string;
+  tone?: 'primary' | 'cerulean' | 'probe';
 }) {
   const reduceMotion = useContext(ReduceMotion);
   const ratio = total > 0 ? Math.max(0, Math.min(1, completed / total)) : 0;
@@ -224,7 +328,8 @@ export function GlassProgressBar({
     }
     Animated.timing(progress, {
       toValue: ratio,
-      duration: 240,
+      duration: 280,
+      easing: fluidEase,
       isInteraction: false,
       useNativeDriver: false,
     }).start();
@@ -244,7 +349,14 @@ export function GlassProgressBar({
       aria-valuenow={completed}
       style={styles.progressTrack}
     >
-      <Animated.View style={[styles.progressFill, { width: widthInterpolate }]} />
+      <Animated.View
+        style={[
+          styles.progressFill,
+          tone === 'cerulean' && styles.progressFillCerulean,
+          tone === 'probe' && styles.progressFillProbe,
+          { width: widthInterpolate },
+        ]}
+      />
     </View>
   );
 }
@@ -268,18 +380,27 @@ export function TimerPill({ startedAt, responseTime }: { startedAt: number; resp
   return (
     <View style={[styles.timerPill, !active && styles.timerPillStopped]}>
       <View aria-hidden style={[styles.timerDot, !active && styles.timerDotStopped]} />
-      <Text style={[styles.timerText, tabularNums]}>
-        用时 {minutesDisplay}:{secondsDisplay}
+      <Text style={[styles.timerText, !active && styles.timerTextStopped, tabularNums]}>
+        {minutesDisplay}:{secondsDisplay}
       </Text>
     </View>
   );
 }
 
-type ChipTone = 'primary' | 'neutral' | 'info' | 'success' | 'warning' | 'error';
+export type ChipTone = 'primary' | 'neutral' | 'info' | 'success' | 'warning' | 'error' | 'review' | 'probe';
 
-export function StatusChip({ label, tone = 'neutral' }: { label: string; tone?: ChipTone }) {
+export function StatusChip({
+  label,
+  tone = 'neutral',
+  icon,
+}: {
+  label: string;
+  tone?: ChipTone;
+  icon?: ReactNode;
+}) {
   return (
     <View style={[styles.chip, chipToneStyles[tone]]}>
+      {icon}
       <Text numberOfLines={1} style={[styles.chipLabel, chipTextStyles[tone]]}>
         {label}
       </Text>
@@ -299,7 +420,7 @@ export function NoticeBanner({
   if (!message) return null;
   const isError = tone === 'error';
   const isWarning = tone === 'warning';
-  const badge = isError ? '!' : isWarning ? '提示' : '说明';
+  const iconColor = isError ? palette.error : isWarning ? palette.warning : palette.info;
 
   return (
     <View
@@ -312,38 +433,20 @@ export function NoticeBanner({
         !isError && !isWarning && styles.bannerInfo,
       ]}
     >
-      <View style={styles.bannerHeader}>
-        <View
-          style={[
-            styles.bannerBadge,
-            isError && styles.bannerBadgeError,
-            isWarning && styles.bannerBadgeWarning,
-            !isError && !isWarning && styles.bannerBadgeInfo,
-          ]}
-        >
-          <Text style={styles.bannerBadgeText}>{badge}</Text>
-        </View>
-        {title ? (
-          <Text
-            style={[
-              styles.bannerTitle,
-              isError && styles.bannerTitleError,
-              isWarning && styles.bannerTitleWarning,
-              !isError && !isWarning && styles.bannerTitleInfo,
-            ]}
-          >
-            {title}
-          </Text>
-        ) : null}
+      <View style={styles.bannerIconWrap}>
+        <AlertIcon color={iconColor} size={17} />
       </View>
-      <Text style={styles.bannerMessage}>{message}</Text>
+      <View style={styles.bannerCopy}>
+        {title ? <Text style={[styles.bannerTitle, { color: iconColor }]}>{title}</Text> : null}
+        <Text style={styles.bannerMessage}>{message}</Text>
+      </View>
     </View>
   );
 }
 
 export function AnimatedReveal({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const reduceMotion = useContext(ReduceMotion);
-  const opacity = useRef(new Animated.Value(reduceMotion ? 1 : 0.4)).current;
+  const opacity = useRef(new Animated.Value(reduceMotion ? 1 : 0.72)).current;
   const translateY = useRef(new Animated.Value(reduceMotion ? 0 : 6)).current;
 
   useEffect(() => {
@@ -352,18 +455,20 @@ export function AnimatedReveal({ children, style }: { children: ReactNode; style
       translateY.setValue(0);
       return;
     }
-    opacity.setValue(0.4);
+    opacity.setValue(0.72);
     translateY.setValue(6);
     const anim = Animated.parallel([
       Animated.timing(opacity, {
         toValue: 1,
-        duration: 180,
+        duration: 210,
+        easing: fluidEase,
         isInteraction: false,
         useNativeDriver: Platform.OS !== 'web',
       }),
       Animated.timing(translateY, {
         toValue: 0,
-        duration: 180,
+        duration: 240,
+        easing: fluidEase,
         isInteraction: false,
         useNativeDriver: Platform.OS !== 'web',
       }),
@@ -376,12 +481,14 @@ export function AnimatedReveal({ children, style }: { children: ReactNode; style
 }
 
 const chipToneStyles: Record<ChipTone, ViewStyle> = {
-  primary: { backgroundColor: palette.primaryContainer, borderColor: '#BCEAD9' },
-  neutral: { backgroundColor: palette.surfaceTonal, borderColor: palette.borderSubtle },
+  primary: { backgroundColor: palette.primaryContainer, borderColor: palette.primaryBorder },
+  neutral: { backgroundColor: 'rgba(255, 255, 255, 0.62)', borderColor: palette.borderSubtle },
   info: { backgroundColor: palette.infoContainer, borderColor: palette.infoBorder },
   success: { backgroundColor: palette.successContainer, borderColor: palette.successBorder },
   warning: { backgroundColor: palette.warningContainer, borderColor: palette.warningBorder },
   error: { backgroundColor: palette.errorContainer, borderColor: palette.errorBorder },
+  review: { backgroundColor: palette.reviewContainer, borderColor: palette.reviewBorder },
+  probe: { backgroundColor: palette.probeContainer, borderColor: palette.probeBorder },
 };
 
 const chipTextStyles: Record<ChipTone, { color: string }> = {
@@ -391,11 +498,58 @@ const chipTextStyles: Record<ChipTone, { color: string }> = {
   success: { color: palette.success },
   warning: { color: palette.warning },
   error: { color: palette.error },
+  review: { color: palette.review },
+  probe: { color: palette.probe },
 };
 
 const styles = StyleSheet.create({
+  ambientRoot: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    overflow: 'hidden',
+    backgroundColor: palette.canvas,
+    backgroundImage: palette.canvasGradient,
+    pointerEvents: 'none',
+  },
+  ambientOrbMint: {
+    position: 'absolute',
+    top: -120,
+    left: -90,
+    width: 420,
+    height: 420,
+    borderRadius: 210,
+    backgroundImage: 'radial-gradient(circle, rgba(114, 226, 195, 0.56) 0%, rgba(114, 226, 195, 0.18) 46%, transparent 72%)',
+  },
+  ambientOrbCerulean: {
+    position: 'absolute',
+    top: 110,
+    right: -130,
+    width: 460,
+    height: 460,
+    borderRadius: 230,
+    backgroundImage: 'radial-gradient(circle, rgba(108, 199, 242, 0.50) 0%, rgba(108, 199, 242, 0.15) 48%, transparent 72%)',
+  },
+  ambientOrbCaustic: {
+    position: 'absolute',
+    bottom: -140,
+    left: 40,
+    width: 480,
+    height: 380,
+    borderRadius: 240,
+    backgroundImage: 'radial-gradient(circle, rgba(138, 232, 212, 0.44) 0%, rgba(188, 236, 250, 0.16) 50%, transparent 74%)',
+  },
+
+  liquidRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+  },
+
   brandLockup: {
-    minHeight: touchMin,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -403,17 +557,27 @@ const styles = StyleSheet.create({
   brandMark: {
     width: 36,
     height: 36,
-    borderRadius: 12,
+    borderRadius: 13,
     backgroundColor: palette.primary,
     backgroundImage: palette.primaryGradient,
     borderWidth: 1,
-    borderColor: '#FFFFFF99',
-    boxShadow: '0px 4px 10px #125B532E',
+    borderColor: 'rgba(255, 255, 255, 0.65)',
+    overflow: 'hidden',
+    boxShadow: '0px 6px 14px rgba(8, 99, 86, 0.24), inset 0px 1px 0px rgba(176, 252, 232, 0.85)',
+  },
+  brandSheen: {
+    position: 'absolute',
+    top: -10,
+    left: -8,
+    width: 34,
+    height: 22,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
   },
   brandRing: {
     position: 'absolute',
-    width: 15,
-    height: 15,
+    width: 14.5,
+    height: 14.5,
     top: 9.5,
     borderRadius: 8,
     borderWidth: 1.5,
@@ -421,23 +585,23 @@ const styles = StyleSheet.create({
   brandRingLeft: {
     left: 6.5,
     borderColor: '#F5FFFC',
-    backgroundColor: '#FFFFFF28',
+    backgroundColor: 'rgba(255, 255, 255, 0.20)',
   },
   brandRingRight: {
-    left: 12.5,
-    borderColor: '#C4F4E8',
-    backgroundColor: '#9EF4E938',
+    left: 13,
+    borderColor: '#AEE8FF',
+    backgroundColor: 'rgba(134, 224, 255, 0.26)',
   },
   brandText: {
     color: palette.ink,
     fontSize: 19,
     fontWeight: '800',
-    letterSpacing: 0.8,
+    letterSpacing: 0.4,
   },
 
   cardBase: {
-    borderRadius: radius.xl,
-    padding: space.lg,
+    borderRadius: radius.xxl,
+    padding: space.xl,
     gap: space.md,
     borderWidth: 1,
   },
@@ -446,12 +610,15 @@ const styles = StyleSheet.create({
     backgroundImage: palette.surfaceGlassGradient,
     borderColor: palette.glassRim,
     borderTopColor: palette.glassRimTop,
+    ...webGlassBlur(22, 175),
     ...glassShadow,
   },
   cardElevated: {
     backgroundColor: palette.surfaceElevated,
-    borderColor: palette.borderSubtle,
+    backgroundImage: palette.surfaceElevatedGradient,
+    borderColor: palette.glassRim,
     borderTopColor: palette.glassRimTop,
+    ...webGlassBlur(24, 180),
     ...elevatedShadow,
   },
   cardModel: {
@@ -459,11 +626,13 @@ const styles = StyleSheet.create({
     backgroundImage: palette.surfaceModelGradient,
     borderColor: palette.borderModel,
     borderTopColor: palette.glassRimTop,
+    ...webGlassBlur(22, 170),
     ...glassShadow,
   },
   cardTonal: {
     backgroundColor: palette.surfaceTonal,
     borderColor: palette.borderSubtle,
+    ...webGlassBlur(16, 150),
   },
 
   buttonFrame: {
@@ -474,36 +643,40 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   buttonBase: {
-    minHeight: 52,
-    paddingHorizontal: space.lg,
+    minHeight: 54,
+    paddingHorizontal: space.xl,
     paddingVertical: space.md,
-    borderRadius: radius.lg,
+    borderRadius: radius.pill,
     borderWidth: 1,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
     overflow: 'hidden',
   },
   buttonCompact: {
     minHeight: touchMin,
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
   },
   buttonFilled: {
     backgroundColor: palette.primary,
     backgroundImage: palette.primaryGradient,
-    borderColor: '#096154',
+    borderColor: 'rgba(6, 78, 68, 0.72)',
     borderTopColor: palette.primaryTopRim,
-    ...dockShadow,
+    ...primaryLensShadow,
   },
   buttonTonal: {
-    backgroundColor: '#F6FCFB',
-    backgroundImage: 'linear-gradient(160deg, #FFFFFF, #E6F5F2)',
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
+    backgroundImage: 'linear-gradient(160deg, rgba(255,255,255,0.92), rgba(226,246,241,0.72))',
     borderColor: palette.glassRim,
+    borderTopColor: palette.glassRimTop,
+    ...webGlassBlur(18, 165),
     ...glassShadow,
   },
   buttonGhost: {
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(255, 255, 255, 0.28)',
     borderColor: palette.border,
   },
   buttonDisabled: {
@@ -511,13 +684,13 @@ const styles = StyleSheet.create({
     backgroundImage: 'none',
     borderColor: palette.disabledBorder,
     borderTopColor: palette.disabledBorder,
-    elevation: 0,
     boxShadow: 'none',
   },
   buttonLabel: {
     fontSize: 16,
     lineHeight: 22,
     fontWeight: '700',
+    letterSpacing: 0.1,
   },
   buttonLabelCompact: {
     fontSize: 14,
@@ -530,24 +703,32 @@ const styles = StyleSheet.create({
     color: palette.primary,
   },
   buttonLabelDisabled: {
-    color: palette.inkSecondary,
+    color: palette.inkMuted,
   },
 
   navPill: {
     minHeight: touchMin,
-    paddingHorizontal: 14,
+    paddingHorizontal: 15,
     borderRadius: radius.pill,
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#EFF9F7',
-    backgroundImage: 'linear-gradient(160deg, #FFFFFF, #E4F3F0)',
+    gap: 5,
+    backgroundColor: 'rgba(255, 255, 255, 0.68)',
+    backgroundImage: 'linear-gradient(160deg, rgba(255,255,255,0.92), rgba(232,247,244,0.68))',
     borderWidth: 1,
     borderColor: palette.glassRim,
+    borderTopColor: palette.glassRimTop,
     overflow: 'hidden',
+    ...webGlassBlur(18, 170),
     ...glassShadow,
   },
+  navPillBack: {
+    paddingLeft: 11,
+    paddingRight: 15,
+  },
   navPillDisabled: {
-    opacity: 0.55,
+    opacity: 0.5,
   },
   navPillLabel: {
     color: palette.primary,
@@ -580,56 +761,80 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   topBarTitleBlock: {
-    gap: space.xs,
+    gap: 4,
+    marginTop: 2,
+  },
+  topBarSubtitle: {
+    color: palette.inkSecondary,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '500',
   },
 
   progressTrack: {
     height: 7,
     width: '100%',
     borderRadius: radius.pill,
-    backgroundColor: '#D6E8E5',
+    backgroundColor: 'rgba(12, 84, 74, 0.11)',
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
     borderRadius: radius.pill,
     backgroundColor: palette.primary,
-    backgroundImage: 'linear-gradient(90deg, #16907C, #086356)',
+    backgroundImage: 'linear-gradient(90deg, #27B398 0%, #086356 100%)',
+  },
+  progressFillCerulean: {
+    backgroundColor: palette.cerulean,
+    backgroundImage: 'linear-gradient(90deg, #4AB2E8 0%, #125B8A 100%)',
+  },
+  progressFillProbe: {
+    backgroundColor: palette.probe,
+    backgroundImage: 'linear-gradient(90deg, #6E74D6 0%, #3B3F94 100%)',
   },
 
   timerPill: {
-    minHeight: 34,
+    minHeight: 38,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
+    gap: 7,
+    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radius.pill,
-    backgroundColor: palette.primaryContainer,
+    backgroundColor: 'rgba(255, 255, 255, 0.66)',
     borderWidth: 1,
-    borderColor: '#C2ECE0',
+    borderColor: palette.glassRim,
+    ...webGlassBlur(16, 160),
+    ...glassShadow,
   },
   timerPillStopped: {
-    backgroundColor: palette.surfaceTonal,
+    backgroundColor: 'rgba(232, 245, 242, 0.56)',
     borderColor: palette.borderSubtle,
+    boxShadow: 'none',
   },
   timerDot: {
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: palette.primary,
+    backgroundColor: palette.primaryBright,
   },
   timerDotStopped: {
     backgroundColor: palette.inkMuted,
   },
   timerText: {
-    color: palette.primary,
+    color: palette.ink,
     fontSize: 13,
     lineHeight: 18,
     fontWeight: '700',
   },
+  timerTextStopped: {
+    color: palette.inkSecondary,
+  },
 
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.pill,
@@ -638,15 +843,18 @@ const styles = StyleSheet.create({
   },
   chipLabel: {
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16,
     fontWeight: '700',
   },
 
   banner: {
-    padding: space.md,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     borderRadius: radius.md,
     borderWidth: 1,
-    gap: 6,
+    gap: 10,
   },
   bannerError: {
     backgroundColor: palette.errorContainer,
@@ -660,44 +868,17 @@ const styles = StyleSheet.create({
     backgroundColor: palette.infoContainer,
     borderColor: palette.infoBorder,
   },
-  bannerHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
+  bannerIconWrap: {
+    paddingTop: 2,
   },
-  bannerBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-  },
-  bannerBadgeError: {
-    backgroundColor: palette.error,
-  },
-  bannerBadgeWarning: {
-    backgroundColor: palette.warning,
-  },
-  bannerBadgeInfo: {
-    backgroundColor: palette.info,
-  },
-  bannerBadgeText: {
-    color: palette.onPrimary,
-    fontSize: 11,
-    lineHeight: 15,
-    fontWeight: '800',
+  bannerCopy: {
+    flex: 1,
+    gap: 2,
   },
   bannerTitle: {
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '700',
-  },
-  bannerTitleError: {
-    color: palette.error,
-  },
-  bannerTitleWarning: {
-    color: palette.warning,
-  },
-  bannerTitleInfo: {
-    color: palette.info,
   },
   bannerMessage: {
     color: palette.ink,

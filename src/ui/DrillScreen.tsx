@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AppState, Platform, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
-import { knowledgeNames } from '../learning';
 import type { Option } from '../practice';
 import { reduceDrill, startDrill, type DrillState, type ReviewQuestion } from '../study';
 import {
@@ -9,12 +8,22 @@ import {
   GlassCard,
   GlassProgressBar,
   NavPill,
-  StatusChip,
   TimerPill,
   TopBar,
 } from './components';
-import { BookmarkIcon } from './Icons';
-import { dockShadow, palette, radius, space, tabularNums, touchMin, type } from './tokens';
+import { BookmarkIcon, CheckIcon, ChevronIcon, CloseIcon } from './Icons';
+import {
+  dockShadow,
+  glassShadow,
+  knowledgeShortNames,
+  palette,
+  radius,
+  space,
+  tabularNums,
+  touchMin,
+  type,
+  webGlassBlur,
+} from './tokens';
 
 const options: Option[] = ['A', 'B', 'C', 'D'];
 
@@ -102,62 +111,53 @@ export function DrillScreen({
 
   return (
     <View style={styles.root}>
-      <ScrollView ref={scroll} contentContainerStyle={styles.scrollContent}>
+      <ScrollView ref={scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.column}>
           <TopBar
-            left={<NavPill label="‹ 退出重练" onPress={onExit} accessibilityLabel="退出巩固重练" />}
-            right={(
-              <View style={styles.topRight}>
-                <StatusChip label="巩固重练" tone="warning" />
-                {current && showTimer ? (
-                  <TimerPill
-                    key={state.index}
-                    startedAt={state.input.startedAt}
-                    responseTime={state.submitted?.response_time_ms}
-                  />
-                ) : null}
-              </View>
-            )}
+            left={<NavPill back label="退出重练" onPress={onExit} accessibilityLabel="退出巩固重练" />}
+            right={
+              current && showTimer ? (
+                <TimerPill
+                  key={state.index}
+                  startedAt={state.input.startedAt}
+                  responseTime={state.submitted?.response_time_ms}
+                />
+              ) : null
+            }
           />
 
-          <GlassCard variant="glass" style={styles.progressCard}>
+          <View style={styles.progressStrip}>
             <View style={styles.progressTop}>
-              <Text style={styles.progressTitle}>本地巩固模式</Text>
+              <Text style={styles.progressTitle}>本地巩固 · 不计入采集</Text>
               <Text style={[styles.progressMeta, tabularNums]}>
-                {finished ? `已完成 ${total} 题` : `第 ${state.index + 1} 题 / 共 ${total} 题`}
+                {finished ? `已完成 ${total} 题` : `${state.index + 1} / ${total}`}
               </Text>
             </View>
             <GlassProgressBar completed={completed} total={total} label="巩固重练进度" />
-            <Text style={type.caption}>不计入正式采集实验记录，答对的错题会自动标记为“已攻克”。</Text>
-          </GlassCard>
+          </View>
 
           {current ? (
-            <GlassCard variant="elevated" style={styles.questionCard}>
-              <View style={styles.questionMeta}>
-                <View style={styles.metaBadges}>
-                  <StatusChip label={knowledgeNames[current.knowledge_point]} tone="primary" />
-                  <StatusChip
-                    label={current.difficulty_level === 1 ? '基础题' : '进阶题'}
-                    tone={current.difficulty_level === 1 ? 'neutral' : 'info'}
-                  />
+            <>
+              <GlassCard variant="elevated" style={styles.questionCard}>
+                <View style={styles.questionMeta}>
+                  <Text style={styles.metaText}>
+                    {knowledgeShortNames[current.knowledge_point]} · {current.difficulty_level === 1 ? '基础' : '进阶'}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={bookmarked ? '取消收藏' : '收藏本题'}
+                    onPress={() => onToggleBookmark(current.question_id)}
+                    android_ripple={{ color: palette.rippleTonal, borderless: true }}
+                    style={({ pressed }) => [styles.bookmarkBtn, pressed && styles.pressed]}
+                  >
+                    <BookmarkIcon color={bookmarked ? palette.primary : palette.inkMuted} filled={bookmarked} />
+                  </Pressable>
                 </View>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={bookmarked ? '取消收藏' : '收藏本题'}
-                  onPress={() => onToggleBookmark(current.question_id)}
-                  android_ripple={{ color: palette.rippleTonal, borderless: true }}
-                  style={({ pressed }) => [styles.bookmarkBtn, pressed && styles.pressed]}
-                >
-                  <BookmarkIcon
-                    color={bookmarked ? palette.primary : palette.inkMuted}
-                    filled={bookmarked}
-                  />
-                </Pressable>
-              </View>
 
-              <Text accessibilityRole="header" style={styles.stem}>
-                {current.stem}
-              </Text>
+                <Text accessibilityRole="header" style={styles.stem}>
+                  {current.stem}
+                </Text>
+              </GlassCard>
 
               <View accessibilityRole="radiogroup" accessibilityLabel="单选题选项" style={styles.options}>
                 {options.map(option => {
@@ -191,18 +191,22 @@ export function DrillScreen({
                           wrong && styles.optionTileWrong,
                         ]}
                       >
-                        <Text
-                          style={[
-                            styles.optionLetter,
-                            (selected || correct || wrong) && styles.optionLetterActive,
-                          ]}
-                        >
+                        <Text style={[styles.optionLetter, (selected || correct || wrong) && styles.optionLetterActive]}>
                           {option}
                         </Text>
                       </View>
                       <Text style={styles.optionText}>{current.options[option]}</Text>
-                      {correct ? <StatusChip label="正确" tone="success" /> : null}
-                      {wrong ? <StatusChip label="选错" tone="error" /> : null}
+                      <View aria-hidden style={styles.optionTail}>
+                        {correct ? (
+                          <View style={[styles.outcomeDot, styles.outcomeDotOk]}>
+                            <CheckIcon color={palette.onPrimary} size={13} />
+                          </View>
+                        ) : wrong ? (
+                          <View style={[styles.outcomeDot, styles.outcomeDotErr]}>
+                            <CloseIcon color={palette.onPrimary} size={13} />
+                          </View>
+                        ) : null}
+                      </View>
                     </Pressable>
                   );
                 })}
@@ -215,15 +219,9 @@ export function DrillScreen({
                     state.submitted.is_correct ? styles.feedbackCorrect : styles.feedbackWrong,
                   ]}
                 >
-                  <View style={styles.feedbackHeader}>
-                    <StatusChip
-                      label={state.submitted.is_correct ? '已攻克本题' : '仍需巩固'}
-                      tone={state.submitted.is_correct ? 'success' : 'error'}
-                    />
-                    {!state.submitted.is_correct ? (
-                      <Text style={styles.verdictAnswer}>正确答案：{current.correct_option}</Text>
-                    ) : null}
-                  </View>
+                  <Text style={[styles.verdictTitle, { color: state.submitted.is_correct ? palette.success : palette.error }]}>
+                    {state.submitted.is_correct ? '已攻克本题' : `仍需巩固 · 正确答案 ${current.correct_option}`}
+                  </Text>
                   <Text style={type.body}>{current.explanation}</Text>
                 </AnimatedReveal>
               ) : current.hint_text ? (
@@ -235,24 +233,22 @@ export function DrillScreen({
                     android_ripple={{ color: palette.rippleTonal }}
                     style={({ pressed }) => [styles.hintPill, pressed && styles.pressed]}
                   >
-                    <Text style={styles.hintPillText}>
-                      {state.input.hintOpen ? '收起提示' : '查看提示'}
-                    </Text>
+                    <Text style={styles.hintPillText}>{state.input.hintOpen ? '收起提示' : '查看提示'}</Text>
+                    <ChevronIcon color={palette.primary} size={14} direction={state.input.hintOpen ? 'up' : 'down'} />
                   </Pressable>
                   {state.input.hintOpen ? (
                     <AnimatedReveal style={styles.hintBox}>
-                      <StatusChip label="解题提示" tone="warning" />
+                      <Text style={styles.hintTitle}>解题提示</Text>
                       <Text style={type.body}>{current.hint_text}</Text>
                     </AnimatedReveal>
                   ) : null}
                 </View>
               ) : null}
-            </GlassCard>
+            </>
           ) : (
             <GlassCard variant="elevated" style={styles.completionCard}>
-              <StatusChip label="巩固完成" tone="success" />
-              <Text accessibilityRole="header" style={type.headline}>
-                本轮攻克 {correctCount} / {total} 题
+              <Text accessibilityRole="header" style={type.display}>
+                攻克 {correctCount} / {total}
               </Text>
               <Text style={styles.helperText}>
                 答对的题目已自动标记为“已攻克”，未答对的题目仍会保留在待攻克错题列表中。
@@ -276,23 +272,17 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: space.lg,
     paddingTop: space.md,
-    paddingBottom: space.xl,
+    paddingBottom: 120,
   },
   column: {
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
-    gap: space.md,
+    gap: 14,
   },
-  topRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-  },
-  progressCard: {
-    paddingVertical: space.md,
-    paddingHorizontal: space.lg,
-    gap: space.sm,
+  progressStrip: {
+    paddingHorizontal: 4,
+    gap: 8,
   },
   progressTop: {
     flexDirection: 'row',
@@ -300,30 +290,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   progressTitle: {
-    color: palette.ink,
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  progressMeta: {
     color: palette.inkSecondary,
     fontSize: 13,
     fontWeight: '700',
   },
+  progressMeta: {
+    color: palette.ink,
+    fontSize: 13,
+    fontWeight: '800',
+  },
   questionCard: {
-    padding: space.lg,
-    gap: space.lg,
+    padding: 22,
+    gap: 12,
+    borderRadius: radius.xxl,
   },
   questionMeta: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    gap: space.sm,
   },
-  metaBadges: {
-    flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space.sm,
+  metaText: {
+    color: palette.inkSecondary,
+    fontSize: 13,
+    fontWeight: '600',
   },
   bookmarkBtn: {
     width: touchMin,
@@ -331,36 +320,41 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: -8,
+    marginRight: -12,
+    marginVertical: -12,
   },
   stem: {
     color: palette.ink,
     fontSize: 20,
-    lineHeight: 30,
+    lineHeight: 31,
     fontWeight: '700',
   },
   options: { gap: 10 },
   option: {
-    minHeight: 56,
+    minHeight: 60,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
-    paddingVertical: 10,
-    paddingHorizontal: space.md,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: palette.border,
-    backgroundColor: '#F9FCFB',
+    gap: 12,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: palette.glassRim,
+    borderTopColor: palette.glassRimTop,
+    backgroundColor: palette.surfaceOption,
+    backgroundImage: palette.surfaceGlassGradient,
+    ...webGlassBlur(18, 165),
+    ...glassShadow,
   },
-  optionSelected: { borderColor: palette.primary, backgroundColor: palette.primaryContainer },
-  optionCorrect: { borderColor: palette.success, backgroundColor: palette.successContainer },
-  optionWrong: { borderColor: palette.error, backgroundColor: palette.errorContainer },
-  optionDimmed: { opacity: 0.65 },
+  optionSelected: { borderWidth: 1.5, borderColor: palette.primaryBright, backgroundColor: palette.surfaceOptionSelected },
+  optionCorrect: { borderWidth: 1.5, borderColor: palette.success, backgroundColor: palette.successContainer, backgroundImage: 'none' },
+  optionWrong: { borderWidth: 1.5, borderColor: palette.error, backgroundColor: palette.errorContainer, backgroundImage: 'none' },
+  optionDimmed: { opacity: 0.54 },
   optionTile: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     borderRadius: radius.sm,
-    backgroundColor: '#E5F2F0',
+    backgroundColor: 'rgba(12, 84, 74, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -370,60 +364,64 @@ const styles = StyleSheet.create({
   optionLetter: { color: palette.inkSecondary, fontSize: 14, fontWeight: '800' },
   optionLetterActive: { color: palette.onPrimary },
   optionText: { flex: 1, color: palette.ink, fontSize: 16, lineHeight: 24, fontWeight: '500' },
+  optionTail: { width: 24, alignItems: 'center', justifyContent: 'center' },
+  outcomeDot: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  outcomeDotOk: { backgroundColor: palette.success },
+  outcomeDotErr: { backgroundColor: palette.error },
   feedbackBox: {
-    padding: space.md,
-    borderRadius: radius.md,
+    padding: 18,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    gap: space.sm,
+    gap: 8,
+    ...webGlassBlur(18, 165),
   },
   feedbackCorrect: { backgroundColor: palette.successContainer, borderColor: palette.successBorder },
   feedbackWrong: { backgroundColor: palette.errorContainer, borderColor: palette.errorBorder },
-  feedbackHeader: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
-  verdictAnswer: { color: palette.error, fontSize: 14, fontWeight: '700' },
-  hintWrap: { gap: space.sm },
+  verdictTitle: { fontSize: 15, fontWeight: '800' },
+  hintWrap: { gap: 10 },
   hintPill: {
-    minHeight: touchMin,
+    minHeight: 44,
     alignSelf: 'flex-start',
-    paddingHorizontal: 14,
+    paddingHorizontal: 15,
     borderRadius: radius.pill,
-    backgroundColor: palette.surfaceTonal,
+    backgroundColor: 'rgba(255, 255, 255, 0.62)',
     borderWidth: 1,
-    borderColor: palette.borderSubtle,
-    justifyContent: 'center',
+    borderColor: palette.glassRim,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
-  hintPillText: { color: palette.primary, fontSize: 14, fontWeight: '700' },
+  hintPillText: { color: palette.primary, fontSize: 13, fontWeight: '700' },
   hintBox: {
-    padding: space.md,
-    borderRadius: radius.md,
+    padding: 16,
+    borderRadius: radius.lg,
     backgroundColor: palette.warningContainer,
     borderWidth: 1,
     borderColor: palette.warningBorder,
-    gap: space.sm,
+    gap: 6,
   },
-  completionCard: {
-    padding: space.xl,
-    gap: space.md,
-  },
-  helperText: {
-    color: palette.inkSecondary,
-    fontSize: 14,
-    lineHeight: 22,
-  },
+  hintTitle: { color: palette.warning, fontSize: 13, fontWeight: '800' },
+  completionCard: { padding: 24, gap: 12, borderRadius: radius.xxl },
+  helperText: { color: palette.inkSecondary, fontSize: 14, lineHeight: 22 },
   dockWrap: {
-    paddingHorizontal: space.lg,
-    paddingTop: space.xs,
-    paddingBottom: space.md,
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 12,
+    alignItems: 'center',
+    pointerEvents: 'box-none',
   },
   dock: {
-    alignSelf: 'center',
     width: '100%',
     maxWidth: 640,
     padding: 8,
-    borderRadius: radius.xl,
+    borderRadius: 28,
     backgroundColor: palette.surfaceDock,
     backgroundImage: palette.surfaceDockGradient,
     borderWidth: 1,
     borderColor: palette.glassRim,
+    borderTopColor: palette.glassRimTop,
+    ...webGlassBlur(26, 190),
     ...dockShadow,
   },
   pressed: { opacity: 0.85 },

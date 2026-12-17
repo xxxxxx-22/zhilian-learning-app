@@ -11,13 +11,26 @@ import {
   View,
   type ImageStyle,
 } from 'react-native';
-import { summarizeAttempts } from '../learning';
 import { isLoopbackHost } from '../config';
+import { summarizeAttempts } from '../learning';
 import type { Attempt } from '../practice';
-import { BrandLockup, GlassButton, GlassCard, NavPill, NoticeBanner, StatusChip, TopBar, AnimatedReveal } from './components';
-import { FormulaIcon, ReviewIcon } from './Icons';
 import {
+  AnimatedReveal,
+  BrandLockup,
+  GlassButton,
+  GlassCard,
+  LiquidHeading,
+  NavPill,
+  NoticeBanner,
+  StatusChip,
+  TopBar,
+} from './components';
+import { ChevronIcon, FormulaIcon, ReviewIcon } from './Icons';
+import {
+  APP_VERSION,
+  floatingNavClearance,
   formatAccuracy,
+  glassShadow,
   knowledgeShortNames,
   palette,
   radius,
@@ -25,10 +38,10 @@ import {
   tabularNums,
   touchMin,
   type,
+  webGlassBlur,
 } from './tokens';
 
 const probabilityArt = require('../../assets/probability-glass.jpg');
-const knowledgeIds = Object.keys(knowledgeShortNames) as Attempt['knowledge_point'][];
 
 export type ServerConfig = {
   serverUrl: string;
@@ -65,19 +78,24 @@ function ServerConfigPanel({ mode, config }: { mode: 'offline' | 'online'; confi
   const canReset = Boolean(config.onReset && config.defaultServerUrl && config.serverUrl !== config.defaultServerUrl);
 
   return (
-    <GlassCard variant="tonal" style={styles.serverCard}>
-      <View style={styles.serverHeader}>
+    <GlassCard variant="glass" style={styles.serverCard}>
+      <Pressable
+        accessibilityRole="button"
+        aria-expanded={expanded}
+        onPress={() => setExpanded(current => !current)}
+        style={styles.serverHeader}
+      >
         <View style={styles.serverCopy}>
-          <Text style={styles.serverLabel}>{isOnline ? '当前服务' : '在线练习'}</Text>
+          <Text style={styles.serverLabel}>{isOnline ? '当前服务' : '在线服务'}</Text>
           <Text numberOfLines={1} style={styles.serverValue}>
-            {isOnline ? config.serverUrl : '当前使用离线样题，可连接练习服务器'}
+            {isOnline ? config.serverUrl : '离线样题模式 · 点击连接服务器'}
           </Text>
         </View>
-        <NavPill
-          label={expanded ? '收起' : isOnline ? '修改服务地址' : '连接在线服务'}
-          onPress={() => setExpanded(current => !current)}
-        />
-      </View>
+        <View style={styles.serverToggle}>
+          <Text style={styles.serverToggleText}>{expanded ? '收起' : isOnline ? '修改' : '连接'}</Text>
+          <ChevronIcon color={palette.primary} size={14} direction={expanded ? 'up' : 'down'} />
+        </View>
+      </Pressable>
 
       {expanded ? (
         <AnimatedReveal style={styles.serverBody}>
@@ -85,7 +103,7 @@ function ServerConfigPanel({ mode, config }: { mode: 'offline' | 'online'; confi
           <View style={[styles.inputShell, focused && styles.inputShellFocused]}>
             <TextInput
               accessibilityLabel="服务地址"
-              placeholder="例如 http://192.168.1.10:8000"
+              placeholder="例如 http://47.123.3.22:8000"
               placeholderTextColor={palette.inkMuted}
               keyboardType="url"
               autoCapitalize="none"
@@ -101,7 +119,7 @@ function ServerConfigPanel({ mode, config }: { mode: 'offline' | 'online'; confi
           {showLoopbackHint ? (
             <NoticeBanner
               tone="warning"
-              message="安卓真机请填写电脑的局域网 IP（如 http://192.168.x.x:8000），模拟器请用 http://10.0.2.2:8000。"
+              message="安卓真机请填写服务器公网 IP 或局域网 IP（如 http://192.168.x.x:8000），模拟器请用 http://10.0.2.2:8000。"
             />
           ) : null}
           {result ? <NoticeBanner tone={result.tone} message={result.message} /> : null}
@@ -116,7 +134,7 @@ function ServerConfigPanel({ mode, config }: { mode: 'offline' | 'online'; confi
             />
             <GlassButton
               compact
-              label={isOnline ? '保存地址' : '保存并进入登录'}
+              label={isOnline ? '保存地址' : '保存并登录'}
               disabled={working || !draft.trim()}
               onPress={() => {
                 void attempt(async () => {
@@ -181,41 +199,33 @@ export function EntryScreen({
   const canSubmit = isOnline ? Boolean(code?.trim()) && !busy && !restoring : !busy;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={styles.entryScrollContent}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         <View style={styles.column}>
           <TopBar
             left={<BrandLockup />}
             right={<StatusChip label={isOnline ? '在线练习' : '离线预览'} tone={isOnline ? 'primary' : 'neutral'} />}
-            title={isOnline ? '进入知练' : '本地测试账号'}
-            subtitle="概率基础 · 自适应单选练习"
           />
 
           <GlassCard variant="glass" style={styles.heroCard}>
             <View style={styles.coverFrame}>
-              <Image
-                source={probabilityArt}
-                style={styles.coverImage}
-                resizeMode="cover"
-                accessible={false}
-              />
+              <Image source={probabilityArt} style={styles.coverImage} resizeMode="cover" accessible={false} />
+              <View aria-hidden style={styles.coverFade} />
             </View>
 
             <View style={styles.heroBody}>
-              <Text accessibilityRole="header" style={type.headline}>
-                {isOnline ? '使用练习码登录' : '测试学员'}
-              </Text>
-              <Text style={styles.helperText}>
-                {isOnline
-                  ? '输入分配的个人练习码即可开始或继续练习，系统会同步作答进度与学习统计。'
-                  : '当前为本地样题预览模式，包含 12 道概率基础样题，可用于离线体验答题与学习概览。'}
-              </Text>
+              <View style={styles.heroHeadingGroup}>
+                <LiquidHeading text={isOnline ? '进入知练' : '离线体验'} />
+                <Text style={styles.helperText}>
+                  {isOnline
+                    ? '概率基础自适应练习 · 输入个人练习码开始或继续。'
+                    : '含 12 道样题与 8 道变式/探针题，可在本地完整体验三档信心反馈。'}
+                </Text>
+              </View>
 
               {isOnline ? (
                 <View style={styles.formGroup}>
@@ -259,13 +269,18 @@ export function EntryScreen({
                   <NoticeBanner message={error} tone="error" />
 
                   <GlassButton
-                    label={restoring ? '正在恢复登录状态…' : busy ? '正在登录…' : '登录'}
+                    label={restoring ? '正在恢复登录…' : busy ? '正在登录…' : '登录进入'}
                     disabled={!canSubmit}
                     onPress={onSubmit}
+                    icon={!restoring && !busy ? <ChevronIcon color={canSubmit ? palette.onPrimary : palette.inkMuted} size={15} direction="right" /> : undefined}
                   />
                 </View>
               ) : (
-                <GlassButton label="使用测试账号进入" onPress={onSubmit} />
+                <GlassButton
+                  label="以测试学员进入"
+                  onPress={onSubmit}
+                  icon={<ChevronIcon color={palette.onPrimary} size={15} direction="right" />}
+                />
               )}
             </View>
           </GlassCard>
@@ -274,8 +289,8 @@ export function EntryScreen({
 
           <Text style={styles.footnote}>
             {isOnline
-              ? '无需填写姓名或学号，仅记录本题作答与答题行为用于个性化练习。'
-              : '提示：未配置在线服务地址时自动运行离线样题。'}
+              ? `无需姓名或学号 · 仅记录作答与把握度用于练习分析 · v${APP_VERSION}`
+              : `未配置在线服务地址时自动运行离线样题 · v${APP_VERSION}`}
           </Text>
         </View>
       </ScrollView>
@@ -313,7 +328,7 @@ export function HomeScreen({
   const summary = summarizeAttempts(attempts);
 
   return (
-    <ScrollView contentContainerStyle={styles.scrollContent}>
+    <ScrollView contentContainerStyle={styles.homeScrollContent} showsVerticalScrollIndicator={false}>
       <View style={styles.column}>
         <TopBar
           left={<BrandLockup />}
@@ -324,22 +339,15 @@ export function HomeScreen({
                   {accountName}
                 </Text>
               </View>
-              {onSignOut ? (
-                <NavPill label="退出账号" onPress={onSignOut} disabled={busy} />
-              ) : null}
+              {onSignOut ? <NavPill label="退出" onPress={onSignOut} disabled={busy} accessibilityLabel="退出账号" /> : null}
             </View>
           )}
-          title="选择练习主题"
         />
 
         <GlassCard variant="glass" style={styles.heroCard}>
-          <View style={styles.coverFrameCompact}>
-            <Image
-              source={probabilityArt}
-              style={styles.coverImage}
-              resizeMode="cover"
-              accessible={false}
-            />
+          <View style={styles.coverFrameHome}>
+            <Image source={probabilityArt} style={styles.coverImage} resizeMode="cover" accessible={false} />
+            <View aria-hidden style={styles.coverFade} />
             <View style={styles.coverOverlayTag}>
               <Text style={styles.coverOverlayText}>{questionCountLabel}</Text>
             </View>
@@ -348,56 +356,39 @@ export function HomeScreen({
           <View style={styles.heroBody}>
             <View style={styles.topicHeader}>
               <View style={styles.topicTitleRow}>
-                <Text accessibilityRole="header" style={type.headline}>
-                  概率基础
-                </Text>
+                <LiquidHeading text="概率基础" />
                 {summary.currentStreak >= 2 ? (
-                  <StatusChip label={`连对 ${summary.currentStreak} 题`} tone="success" />
+                  <StatusChip label={`连对 ${summary.currentStreak}`} tone="success" />
                 ) : null}
               </View>
-              <Text style={styles.helperText}>
-                围绕古典概型、条件概率、独立性与方差性质进行针对性单选训练。
+              <Text style={styles.topicTopicsLine}>
+                古典概型 · 条件概率 · 独立与互斥 · 期望与方差
               </Text>
-            </View>
-
-            <View style={styles.chipRow}>
-              {knowledgeIds.map(id => (
-                <StatusChip key={id} label={knowledgeShortNames[id]} tone="neutral" />
-              ))}
+              <Text style={styles.helperText}>
+                提交时顺手标记把握度，系统会在合适节点安排变式核实与反例探针。
+              </Text>
             </View>
 
             {summary.count > 0 ? (
               <View style={styles.inlineStats}>
                 <View style={styles.inlineStatCell}>
+                  <Text style={[styles.inlineStatValue, tabularNums]}>{summary.count}</Text>
                   <Text style={type.caption}>累计已答</Text>
-                  <Text style={[styles.inlineStatValue, tabularNums]}>{summary.count} 题</Text>
                 </View>
                 <View style={styles.inlineStatDivider} />
                 <View style={styles.inlineStatCell}>
-                  <Text style={type.caption}>历史正确率</Text>
-                  <Text style={[styles.inlineStatValue, tabularNums]}>
+                  <Text style={[styles.inlineStatValue, styles.inlineStatPrimary, tabularNums]}>
                     {formatAccuracy(summary.accuracy)}
                   </Text>
+                  <Text style={type.caption}>历史正确率</Text>
                 </View>
                 <View style={styles.inlineStatDivider} />
                 <View style={styles.inlineStatCell}>
-                  <Text style={type.caption}>平均耗时</Text>
                   <Text style={[styles.inlineStatValue, tabularNums]}>
-                    {summary.averageTimeMs === null
-                      ? '—'
-                      : `${(summary.averageTimeMs / 1000).toFixed(1)} 秒`}
+                    {summary.averageTimeMs === null ? '—' : `${(summary.averageTimeMs / 1000).toFixed(1)}s`}
                   </Text>
+                  <Text style={type.caption}>平均耗时</Text>
                 </View>
-              </View>
-            ) : null}
-
-            {summary.weakestKnowledgePoint ? (
-              <View style={styles.weakBar}>
-                <StatusChip label="薄弱提示" tone="warning" />
-                <Text style={styles.weakText}>
-                  {knowledgeShortNames[summary.weakestKnowledgePoint.id]} 正确率{' '}
-                  {formatAccuracy(summary.weakestKnowledgePoint.accuracy)}
-                </Text>
               </View>
             ) : null}
 
@@ -410,46 +401,61 @@ export function HomeScreen({
               label={busy ? '正在加载…' : practiceLabel}
               disabled={busy}
               onPress={onStartPractice}
+              icon={!busy ? <ChevronIcon color={palette.onPrimary} size={15} direction="right" /> : undefined}
             />
           </View>
         </GlassCard>
 
-        <View style={styles.quickRow}>
-          <GlassCard variant="elevated" style={styles.quickCard}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="错题巩固"
-              disabled={busy || !onOpenReview}
-              onPress={onOpenReview}
-              android_ripple={{ color: palette.rippleTonal }}
-              style={({ pressed }) => [styles.quickPress, pressed && !busy && styles.pressed]}
-            >
-              <View style={styles.quickIconBox}>
-                <ReviewIcon color={palette.primary} size={20} />
-              </View>
-              <Text style={type.subtitle}>错题巩固</Text>
-              <Text style={type.caption}>
-                {pendingMistakesCount > 0 ? `待攻克 ${pendingMistakesCount} 题` : '暂无待攻克错题'}
-              </Text>
-            </Pressable>
-          </GlassCard>
+        {summary.weakestKnowledgePoint ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onOpenReview}
+            style={({ pressed }) => [styles.weakStrip, pressed && styles.pressed]}
+          >
+            <View style={styles.weakDot} />
+            <Text style={styles.weakText}>
+              建议关注：{knowledgeShortNames[summary.weakestKnowledgePoint.id]}（{formatAccuracy(summary.weakestKnowledgePoint.accuracy)}）
+            </Text>
+            <ChevronIcon color={palette.warning} size={14} direction="right" />
+          </Pressable>
+        ) : null}
 
-          <GlassCard variant="elevated" style={styles.quickCard}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="公式速查"
-              disabled={busy || !onOpenFormulas}
-              onPress={onOpenFormulas}
-              android_ripple={{ color: palette.rippleTonal }}
-              style={({ pressed }) => [styles.quickPress, pressed && !busy && styles.pressed]}
-            >
-              <View style={styles.quickIconBox}>
-                <FormulaIcon color={palette.primary} size={20} />
-              </View>
-              <Text style={type.subtitle}>公式速查</Text>
-              <Text style={type.caption}>4 大考点速记</Text>
-            </Pressable>
-          </GlassCard>
+        <View style={styles.quickRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="错题巩固"
+            disabled={busy || !onOpenReview}
+            onPress={onOpenReview}
+            android_ripple={{ color: palette.rippleTonal }}
+            style={({ pressed }) => [styles.quickCard, pressed && !busy && styles.pressed]}
+          >
+            <View style={styles.quickIconBox}>
+              <ReviewIcon color={palette.primary} size={19} />
+            </View>
+            <Text style={type.subtitle}>错题巩固</Text>
+            <Text style={type.caption}>
+              {summary.highConfWrongCount > 0
+                ? `${pendingMistakesCount} 题待攻克 · ${summary.highConfWrongCount} 复查`
+                : pendingMistakesCount > 0
+                  ? `待攻克 ${pendingMistakesCount} 题`
+                  : '暂无待攻克错题'}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="公式速查"
+            disabled={busy || !onOpenFormulas}
+            onPress={onOpenFormulas}
+            android_ripple={{ color: palette.rippleTonal }}
+            style={({ pressed }) => [styles.quickCard, pressed && !busy && styles.pressed]}
+          >
+            <View style={[styles.quickIconBox, styles.quickIconCerulean]}>
+              <FormulaIcon color={palette.cerulean} size={19} />
+            </View>
+            <Text style={type.subtitle}>公式速查</Text>
+            <Text style={type.caption}>4 大考点与易错点</Text>
+          </Pressable>
         </View>
       </View>
     </ScrollView>
@@ -460,54 +466,70 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-  scrollContent: {
+  entryScrollContent: {
     paddingHorizontal: space.lg,
     paddingTop: space.md,
-    paddingBottom: space.xxl,
+    paddingBottom: 40,
+  },
+  homeScrollContent: {
+    paddingHorizontal: space.lg,
+    paddingTop: space.md,
+    paddingBottom: floatingNavClearance,
   },
   column: {
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
-    gap: space.lg,
+    gap: 12,
   },
   heroCard: {
-    padding: space.sm,
+    padding: 0,
     gap: 0,
+    overflow: 'hidden',
+    borderRadius: 32,
   },
   coverFrame: {
     width: '100%',
-    aspectRatio: 1.65,
-    maxHeight: 245,
-    borderRadius: radius.lg,
-    backgroundColor: '#CEEDE7',
+    aspectRatio: 1.72,
+    maxHeight: 240,
+    backgroundColor: '#C5EAE2',
     overflow: 'hidden',
   },
-  coverFrameCompact: {
+  coverFrameHome: {
     width: '100%',
-    aspectRatio: 1.85,
-    maxHeight: 210,
-    borderRadius: radius.lg,
-    backgroundColor: '#CEEDE7',
+    aspectRatio: 2.35,
+    maxHeight: 156,
+    backgroundColor: '#C5EAE2',
     overflow: 'hidden',
   },
   coverImage: {
     position: 'absolute',
     top: 0,
+    right: 0,
+    bottom: 0,
     left: 0,
     width: '100%',
     height: '100%',
   } satisfies ImageStyle,
+  coverFade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 76,
+    backgroundImage: 'linear-gradient(180deg, rgba(247,252,251,0) 0%, rgba(246,252,251,0.78) 100%)',
+  },
   coverOverlayTag: {
     position: 'absolute',
-    left: space.md,
-    bottom: space.md,
-    paddingHorizontal: 11,
-    paddingVertical: 5,
+    left: 16,
+    top: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: radius.pill,
-    backgroundColor: '#FFFFFFEB',
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
     borderWidth: 1,
-    borderColor: '#FFFFFF',
+    borderColor: palette.glassRimTop,
+    ...webGlassBlur(16, 170),
   },
   coverOverlayText: {
     color: palette.ink,
@@ -516,21 +538,37 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   heroBody: {
-    paddingHorizontal: space.md,
-    paddingTop: space.lg,
-    paddingBottom: space.md,
-    gap: space.md,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 16,
+    gap: 12,
+  },
+  heroHeadingGroup: {
+    gap: 6,
   },
   topicHeader: {
-    gap: space.xs,
+    gap: 6,
+  },
+  topicTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: space.sm,
+  },
+  topicTopicsLine: {
+    color: palette.primary,
+    fontSize: 13,
+    lineHeight: 19,
+    fontWeight: '600',
   },
   helperText: {
     color: palette.inkSecondary,
     fontSize: 14,
-    lineHeight: 22,
+    lineHeight: 21,
   },
   formGroup: {
-    gap: space.sm,
+    gap: 12,
   },
   inputLabel: {
     color: palette.ink,
@@ -543,14 +581,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1.2,
     borderColor: palette.border,
-    backgroundColor: palette.surfaceElevated,
-    paddingLeft: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.78)',
+    paddingLeft: 16,
     paddingRight: 6,
   },
   inputShellFocused: {
-    borderColor: palette.primary,
+    borderColor: palette.primaryBright,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
   },
   inputShellError: {
     borderColor: palette.error,
@@ -565,7 +604,7 @@ const styles = StyleSheet.create({
   inputToggle: {
     minWidth: touchMin,
     minHeight: touchMin,
-    paddingHorizontal: space.md,
+    paddingHorizontal: 12,
     borderRadius: radius.sm,
     justifyContent: 'center',
     alignItems: 'center',
@@ -578,86 +617,96 @@ const styles = StyleSheet.create({
   footnote: {
     color: palette.inkMuted,
     fontSize: 12,
-    lineHeight: 19,
+    lineHeight: 18,
     textAlign: 'center',
     paddingHorizontal: space.sm,
   },
+
   serverCard: {
-    padding: space.md,
-    gap: space.md,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    borderRadius: radius.xl,
+    gap: 12,
   },
   serverHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    flexWrap: 'wrap',
     gap: space.sm,
+    minHeight: 40,
   },
   serverCopy: {
-    flexShrink: 1,
-    flexGrow: 1,
+    flex: 1,
     gap: 2,
-    minWidth: 140,
   },
   serverLabel: {
-    color: palette.inkSecondary,
+    color: palette.inkMuted,
     fontSize: 12,
-    lineHeight: 17,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   serverValue: {
     color: palette.ink,
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 13,
+    lineHeight: 19,
     fontWeight: '600',
   },
+  serverToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255, 255, 255, 0.62)',
+  },
+  serverToggleText: {
+    color: palette.primary,
+    fontSize: 12,
+    fontWeight: '700',
+  },
   serverBody: {
-    gap: space.sm,
+    gap: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderColor: palette.borderSubtle,
   },
   serverActions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: space.sm,
-    paddingTop: space.xs,
+    gap: 8,
+    paddingTop: 2,
   },
 
   accountRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
+    gap: 8,
   },
   accountPill: {
-    minHeight: 36,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    minHeight: 38,
+    paddingHorizontal: 13,
     borderRadius: radius.pill,
-    backgroundColor: '#F5FFFC',
+    backgroundColor: 'rgba(255, 255, 255, 0.60)',
     borderWidth: 1,
     borderColor: palette.glassRim,
     justifyContent: 'center',
-    maxWidth: 150,
+    maxWidth: 136,
   },
   accountText: {
-    color: palette.primary,
+    color: palette.ink,
     fontSize: 13,
-    lineHeight: 18,
     fontWeight: '700',
   },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space.sm,
-  },
+
   inlineStats: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: space.md,
-    paddingVertical: space.md,
-    borderRadius: radius.md,
-    backgroundColor: palette.surfaceTonal,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: radius.lg,
+    backgroundColor: 'rgba(255, 255, 255, 0.56)',
     borderWidth: 1,
-    borderColor: palette.borderSubtle,
+    borderColor: palette.glassRim,
   },
   inlineStatCell: {
     flex: 1,
@@ -666,66 +715,80 @@ const styles = StyleSheet.create({
   },
   inlineStatDivider: {
     width: 1,
-    height: 28,
-    backgroundColor: palette.border,
+    height: 30,
+    backgroundColor: palette.borderSubtle,
   },
   inlineStatValue: {
     color: palette.ink,
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: 22,
+    lineHeight: 28,
     fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+  inlineStatPrimary: {
+    color: palette.primary,
   },
 
-  topicTitleRow: {
+  weakStrip: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: space.sm,
-  },
-  weakBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: space.sm,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    borderRadius: radius.md,
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
+    borderRadius: radius.lg,
     backgroundColor: palette.warningContainer,
     borderWidth: 1,
     borderColor: palette.warningBorder,
+    ...webGlassBlur(16, 160),
+  },
+  weakDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: palette.warningBright,
   },
   weakText: {
-    color: palette.ink,
+    flex: 1,
+    color: palette.warning,
     fontSize: 13,
     lineHeight: 19,
-    fontWeight: '600',
+    fontWeight: '700',
   },
+
   quickRow: {
     flexDirection: 'row',
-    gap: space.md,
+    gap: 12,
   },
   quickCard: {
     flex: 1,
-    padding: 0,
-    overflow: 'hidden',
-  },
-  quickPress: {
-    minHeight: 88,
-    padding: space.md,
-    gap: 4,
+    minHeight: 86,
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    gap: 3,
     justifyContent: 'center',
+    borderRadius: radius.xl,
+    backgroundColor: palette.surfaceElevated,
+    backgroundImage: palette.surfaceElevatedGradient,
+    borderWidth: 1,
+    borderColor: palette.glassRim,
+    borderTopColor: palette.glassRimTop,
+    overflow: 'hidden',
+    ...webGlassBlur(20, 170),
+    ...glassShadow,
   },
   quickIconBox: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     borderRadius: radius.sm,
     backgroundColor: palette.primaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 4,
+    marginBottom: 6,
+  },
+  quickIconCerulean: {
+    backgroundColor: palette.ceruleanContainer,
   },
   pressed: {
-    opacity: 0.85,
+    opacity: 0.86,
   },
 });

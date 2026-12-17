@@ -1,5 +1,5 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { knowledgeNames, summarizeAttempts } from '../learning';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { knowledgeNames, summarizeAttempts, type KnowledgePoint } from '../learning';
 import type { OnlineAttempt } from '../online';
 import type { Attempt } from '../practice';
 import {
@@ -12,9 +12,12 @@ import {
   StatusChip,
   TopBar,
 } from './components';
+import { CheckIcon, ChevronIcon, CloseIcon } from './Icons';
 import {
+  floatingNavClearance,
   formatAccuracy,
   formatReasonLabel,
+  knowledgeShortNames,
   palette,
   radius,
   space,
@@ -30,6 +33,8 @@ export function OverviewScreen({
   busy = false,
   error = '',
   onRetry,
+  onInspectKnowledgePoint,
+  onInspectHighConfWrong,
 }: {
   attempts: readonly Attempt[];
   backLabel?: string;
@@ -38,75 +43,97 @@ export function OverviewScreen({
   busy?: boolean;
   error?: string;
   onRetry?: () => void;
+  onInspectKnowledgePoint?: (kp: KnowledgePoint) => void;
+  onInspectHighConfWrong?: () => void;
 }) {
   const summary = summarizeAttempts(attempts);
-  const metrics = [
-    { label: '总正确率', value: formatAccuracy(summary.accuracy), highlight: true },
-    { label: '累计答题', value: `${summary.count} 题`, highlight: false },
-    { label: '近 5 题正确率', value: formatAccuracy(summary.recentAccuracy), highlight: false },
-    {
-      label: '平均耗时',
-      value: summary.averageTimeMs === null ? '—' : `${(summary.averageTimeMs / 1000).toFixed(1)} 秒`,
-      highlight: false,
-    },
-  ];
 
   return (
-    <ScrollView contentContainerStyle={styles.scrollContent}>
+    <ScrollView
+      contentContainerStyle={[styles.scrollContent, !onBack && styles.scrollWithDock]}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.column}>
         <TopBar
           left={
             onBack && backLabel ? (
-              <NavPill label={`‹ ${backLabel}`} onPress={onBack} disabled={busy} />
+              <NavPill back label={backLabel} onPress={onBack} disabled={busy} />
             ) : (
               <BrandLockup />
             )
           }
           title="学习概览"
-          subtitle="客观作答统计与模型预测参考"
+          subtitle="客观作答统计与模型估计参考分离呈现"
         />
 
-        {busy ? (
-          <NoticeBanner message="正在更新作答记录…" tone="info" />
-        ) : null}
-
+        {busy ? <NoticeBanner message="正在更新作答记录…" tone="info" /> : null}
         <NoticeBanner message={error} tone="error" />
-        {error && onRetry ? (
-          <GlassButton label="重新加载" onPress={onRetry} variant="tonal" />
-        ) : null}
+        {error && onRetry ? <GlassButton label="重新加载" onPress={onRetry} variant="tonal" /> : null}
 
-        <GlassCard variant="elevated">
+        <GlassCard variant="elevated" style={styles.plane}>
           <View style={styles.cardHeader}>
-            <Text accessibilityRole="header" style={type.title}>
-              实际表现
-            </Text>
+            <Text accessibilityRole="header" style={type.title}>实际表现</Text>
             <StatusChip label="客观统计" tone="primary" />
           </View>
 
           {summary.count === 0 ? (
-            <View style={styles.emptyBox}>
+            <View style={styles.emptyBlock}>
               <Text style={type.subtitle}>还没有完成题目</Text>
               <Text style={styles.secondaryText}>
-                完成第 1 道题后，这里会汇总你的累计题数、近期正确率、平均耗时以及 4 个知识点的掌握分布。
+                完成第 1 道题后，这里会汇总你的累计题数、正确率、平均耗时以及 4 个知识点的信心与追问记录。
               </Text>
             </View>
           ) : (
-            <View style={styles.metricGrid}>
-              {metrics.map(({ label, value, highlight }) => (
-                <View key={label} style={[styles.metricTile, highlight && styles.metricTileHighlight]}>
-                  <Text style={type.label}>{label}</Text>
-                  <Text style={[styles.metricValue, tabularNums]}>{value}</Text>
+            <>
+              <View style={styles.heroMetricRow}>
+                <View style={styles.heroPrimary}>
+                  <Text style={[styles.heroValue, tabularNums]}>{formatAccuracy(summary.accuracy)}</Text>
+                  <Text style={styles.heroLabel}>
+                    总正确率 · 累计 {summary.count} 题
+                  </Text>
                 </View>
-              ))}
-            </View>
+                {summary.highConfWrongCount > 0 && onInspectHighConfWrong ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={onInspectHighConfWrong}
+                    style={({ pressed }) => [styles.reviewPill, pressed && styles.pressed]}
+                  >
+                    <Text style={[styles.reviewPillValue, tabularNums]}>{summary.highConfWrongCount}</Text>
+                    <Text style={styles.reviewPillLabel}>值得复查</Text>
+                    <ChevronIcon color={palette.review} size={13} direction="right" />
+                  </Pressable>
+                ) : null}
+              </View>
+
+              <View style={styles.subMetricStrip}>
+                <View style={styles.subMetricCell}>
+                  <Text style={[styles.subMetricValue, tabularNums]}>{formatAccuracy(summary.recentAccuracy)}</Text>
+                  <Text style={type.caption}>近 5 题</Text>
+                </View>
+                <View style={styles.subMetricDivider} />
+                <View style={styles.subMetricCell}>
+                  <Text style={[styles.subMetricValue, tabularNums]}>
+                    {summary.averageTimeMs === null ? '—' : `${(summary.averageTimeMs / 1000).toFixed(1)}s`}
+                  </Text>
+                  <Text style={type.caption}>平均耗时</Text>
+                </View>
+                <View style={styles.subMetricDivider} />
+                <View style={styles.subMetricCell}>
+                  <Text style={[styles.subMetricValue, tabularNums]}>
+                    {summary.currentStreak} / {summary.bestStreak}
+                  </Text>
+                  <Text style={type.caption}>连对 / 最高</Text>
+                </View>
+              </View>
+            </>
           )}
 
           {summary.recentTimeline.length > 0 ? (
-            <View style={styles.timelineBox}>
+            <View style={styles.timelineBlock}>
               <View style={styles.timelineHeader}>
-                <Text style={styles.sectionTitle}>近期作答走势</Text>
+                <Text style={styles.sectionLabel}>近期作答走势</Text>
                 <Text style={[type.caption, tabularNums]}>
-                  当前连对 {summary.currentStreak} · 最高 {summary.bestStreak}
+                  提示 {formatAccuracy(summary.hintRate)} · 改选 {formatAccuracy(summary.optionChangeRate)}
                 </Text>
               </View>
               <View style={styles.timelineRow}>
@@ -116,46 +143,78 @@ export function OverviewScreen({
                     accessibilityLabel={ok ? '答对' : '答错'}
                     style={[styles.timelineDot, ok ? styles.timelineDotOk : styles.timelineDotErr]}
                   >
-                    <Text style={[styles.timelineDotText, ok ? styles.timelineTextOk : styles.timelineTextErr]}>
-                      {ok ? '对' : '错'}
-                    </Text>
+                    {ok
+                      ? <CheckIcon color={palette.success} size={11} />
+                      : <CloseIcon color={palette.error} size={10} />}
                   </View>
                 ))}
               </View>
-              <Text style={[type.caption, tabularNums]}>
-                提示使用率 {formatAccuracy(summary.hintRate)} · 选项改选率 {formatAccuracy(summary.optionChangeRate)}
-              </Text>
             </View>
           ) : null}
-
-          <Text accessibilityRole="header" style={styles.sectionTitle}>
-            知识点正确率
-          </Text>
-
-          <View style={styles.list}>
-            {summary.knowledgePoints.map(({ name, count, accuracy }) => (
-              <View key={name} style={styles.knowledgeRow}>
-                <View style={styles.knowledgeTop}>
-                  <Text style={styles.knowledgeName}>{name}</Text>
-                  <Text style={[styles.knowledgeStat, tabularNums]}>
-                    {count ? `${formatAccuracy(accuracy)} · ${count} 题` : '未作答'}
-                  </Text>
-                </View>
-                <GlassProgressBar
-                  completed={accuracy === null ? 0 : Math.round(accuracy * 100)}
-                  total={100}
-                  label={`${name}正确率`}
-                />
-              </View>
-            ))}
-          </View>
         </GlassCard>
 
-        <GlassCard variant="model">
+        <GlassCard variant="glass" style={styles.plane}>
           <View style={styles.cardHeader}>
-            <Text accessibilityRole="header" style={type.title}>
-              模型估计
-            </Text>
+            <Text accessibilityRole="header" style={type.title}>知识点与信心回顾</Text>
+            {summary.followupTotalCount > 0 ? (
+              <Text style={[type.caption, tabularNums]}>
+                追问对 {summary.followupCorrectCount}/{summary.followupTotalCount}
+              </Text>
+            ) : null}
+          </View>
+
+          <View style={styles.list}>
+            {summary.knowledgePoints.map((kp, idx) => {
+              const interactive = Boolean(onInspectKnowledgePoint && kp.count > 0);
+              const content = (
+                <View style={[styles.knowledgeRow, idx === 0 && styles.knowledgeRowFirst]}>
+                  <View style={styles.knowledgeTop}>
+                    <Text style={styles.knowledgeName}>{knowledgeShortNames[kp.id]}</Text>
+                    <View style={styles.knowledgeRight}>
+                      <Text style={[styles.knowledgeStat, tabularNums]}>
+                        {kp.count ? `${formatAccuracy(kp.accuracy)} · ${kp.count} 题` : '未作答'}
+                      </Text>
+                      {interactive ? <ChevronIcon color={palette.inkMuted} size={13} direction="right" /> : null}
+                    </View>
+                  </View>
+                  <GlassProgressBar
+                    completed={kp.accuracy === null ? 0 : Math.round(kp.accuracy * 100)}
+                    total={100}
+                    label={`${kp.name}正确率`}
+                  />
+                  {kp.ratedCount > 0 ? (
+                    <Text style={[styles.confLine, tabularNums]}>
+                      高信心 {kp.highConfCount} 次（错 {kp.highConfWrongCount}）· 非高信心答对 {kp.lowConfCorrectCount}
+                      {kp.followupTotalCount > 0 ? ` · 追问 ${kp.followupCorrectCount}/${kp.followupTotalCount}` : ''}
+                    </Text>
+                  ) : null}
+                </View>
+              );
+
+              return interactive ? (
+                <Pressable
+                  key={kp.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`查看${kp.name}原题记录`}
+                  onPress={() => onInspectKnowledgePoint?.(kp.id)}
+                  style={({ pressed }) => pressed && styles.pressed}
+                >
+                  {content}
+                </Pressable>
+              ) : (
+                <View key={kp.id}>{content}</View>
+              );
+            })}
+          </View>
+
+          <Text style={type.caption}>
+            单次失误不代表没学会{onInspectKnowledgePoint ? '，点按已作答知识点可回看原题。' : '。'}
+          </Text>
+        </GlassCard>
+
+        <GlassCard variant="model" style={styles.plane}>
+          <View style={styles.cardHeader}>
+            <Text accessibilityRole="header" style={type.title}>模型估计</Text>
             <StatusChip label="算法参考" tone="info" />
           </View>
 
@@ -165,36 +224,28 @@ export function OverviewScreen({
 
           {predictions.length > 0 ? (
             <View style={styles.list}>
-              {predictions.map(prediction => (
-                <View key={prediction.knowledge_point} style={styles.modelRow}>
+              {predictions.map((prediction, idx) => (
+                <View key={prediction.knowledge_point} style={[styles.modelRow, idx === 0 && styles.knowledgeRowFirst]}>
                   <View style={styles.knowledgeTop}>
-                    <Text style={styles.knowledgeName}>
-                      {knowledgeNames[prediction.knowledge_point]}
-                    </Text>
+                    <Text style={styles.knowledgeName}>{knowledgeNames[prediction.knowledge_point]}</Text>
                     <View style={styles.modelRight}>
                       <StatusChip label={formatReasonLabel(prediction.decision_reason)} tone="info" />
-                      <Text style={[styles.modelProb, tabularNums]}>
-                        {formatAccuracy(prediction.predicted_prob)}
-                      </Text>
+                      <Text style={[styles.modelProb, tabularNums]}>{formatAccuracy(prediction.predicted_prob)}</Text>
                     </View>
                   </View>
-                  <View style={styles.modelTrack}>
-                    <View
-                      style={[
-                        styles.modelFill,
-                        { width: `${Math.round((prediction.predicted_prob ?? 0) * 100)}%` },
-                      ]}
-                    />
-                  </View>
+                  <GlassProgressBar
+                    completed={Math.round((prediction.predicted_prob ?? 0) * 100)}
+                    total={100}
+                    tone="cerulean"
+                    label={`${knowledgeNames[prediction.knowledge_point]}模型估计`}
+                  />
                 </View>
               ))}
             </View>
           ) : (
-            <View style={styles.modelEmpty}>
-              <Text style={styles.secondaryText}>
-                暂无预测记录。当前处于离线样题、采集阶段或冷启动阶段，模型启用后将在此展示各知识点的最新预测概率。
-              </Text>
-            </View>
+            <Text style={styles.modelEmptyText}>
+              暂无预测记录。当前处于离线样题、采集阶段或冷启动阶段，模型启用后将在此展示各知识点的最新预测概率。
+            </Text>
           )}
         </GlassCard>
       </View>
@@ -206,13 +257,21 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: space.lg,
     paddingTop: space.md,
-    paddingBottom: space.xxl,
+    paddingBottom: 40,
+  },
+  scrollWithDock: {
+    paddingBottom: floatingNavClearance,
   },
   column: {
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
-    gap: space.lg,
+    gap: 16,
+  },
+  plane: {
+    padding: 20,
+    gap: 16,
+    borderRadius: radius.xxl,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -220,129 +279,98 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  emptyBox: {
-    padding: space.lg,
-    borderRadius: radius.md,
-    backgroundColor: palette.surfaceTonal,
-    borderWidth: 1,
-    borderColor: palette.borderSubtle,
-    gap: space.xs,
+  emptyBlock: {
+    paddingVertical: 10,
+    gap: 4,
   },
   secondaryText: {
     color: palette.inkSecondary,
     fontSize: 14,
     lineHeight: 21,
   },
-  metricGrid: {
+  heroMetricRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space.sm,
-  },
-  metricTile: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    padding: space.md,
-    gap: space.xs,
-    borderRadius: radius.md,
-    backgroundColor: palette.surfaceTonal,
-    borderWidth: 1,
-    borderColor: palette.borderSubtle,
-  },
-  metricTileHighlight: {
-    backgroundColor: palette.primaryContainer,
-    borderColor: '#BCEAD9',
-  },
-  metricValue: {
-    color: palette.ink,
-    fontSize: 25,
-    lineHeight: 33,
-    fontWeight: '800',
-  },
-  sectionTitle: {
-    color: palette.ink,
-    fontSize: 16,
-    lineHeight: 23,
-    fontWeight: '700',
-    marginTop: space.xs,
-  },
-  list: {
-    gap: space.xs,
-  },
-  knowledgeRow: {
-    paddingVertical: space.sm,
-    borderTopWidth: 1,
-    borderColor: palette.borderSubtle,
-    gap: space.sm,
-  },
-  knowledgeTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
     flexWrap: 'wrap',
-    gap: space.sm,
+    gap: 12,
   },
-  knowledgeName: {
-    color: palette.ink,
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: '600',
+  heroPrimary: {
+    gap: 2,
   },
-  knowledgeStat: {
+  heroValue: {
+    color: palette.primary,
+    fontSize: 44,
+    lineHeight: 50,
+    fontWeight: '800',
+    letterSpacing: -1,
+  },
+  heroLabel: {
     color: palette.inkSecondary,
     fontSize: 13,
-    lineHeight: 19,
-    fontWeight: '700',
+    fontWeight: '600',
   },
-  modelRow: {
-    paddingVertical: space.sm,
-    borderTopWidth: 1,
-    borderColor: palette.borderModel,
-    gap: space.sm,
-  },
-  modelRight: {
+  reviewPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: radius.pill,
+    backgroundColor: palette.reviewContainer,
+    borderWidth: 1,
+    borderColor: palette.reviewBorder,
   },
-  modelProb: {
-    color: palette.info,
-    fontSize: 15,
-    lineHeight: 21,
+  reviewPillValue: {
+    color: palette.review,
+    fontSize: 16,
     fontWeight: '800',
   },
-  modelTrack: {
-    height: 6,
-    width: '100%',
-    borderRadius: radius.pill,
-    backgroundColor: '#D6E7F5',
-    overflow: 'hidden',
+  reviewPillLabel: {
+    color: palette.review,
+    fontSize: 12,
+    fontWeight: '700',
   },
-  modelFill: {
-    height: '100%',
-    borderRadius: radius.pill,
-    backgroundColor: palette.info,
-  },
-  modelEmpty: {
-    padding: space.md,
-    borderRadius: radius.md,
-    backgroundColor: '#FFFFFFB8',
-    borderWidth: 1,
-    borderColor: palette.borderModel,
-  },
-  timelineBox: {
-    padding: space.md,
-    borderRadius: radius.md,
-    backgroundColor: palette.surfaceTonal,
-    borderWidth: 1,
+  subMetricStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingTop: 14,
+    borderTopWidth: 1,
     borderColor: palette.borderSubtle,
-    gap: space.sm,
+  },
+  subMetricCell: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
+  },
+  subMetricDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: palette.borderSubtle,
+  },
+  subMetricValue: {
+    color: palette.ink,
+    fontSize: 19,
+    lineHeight: 24,
+    fontWeight: '800',
+  },
+  timelineBlock: {
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderColor: palette.borderSubtle,
+    gap: 10,
   },
   timelineHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: space.xs,
+    gap: 4,
+  },
+  sectionLabel: {
+    color: palette.ink,
+    fontSize: 13,
+    fontWeight: '700',
   },
   timelineRow: {
     flexDirection: 'row',
@@ -352,7 +380,7 @@ const styles = StyleSheet.create({
   timelineDot: {
     width: 24,
     height: 24,
-    borderRadius: radius.sm,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -365,15 +393,71 @@ const styles = StyleSheet.create({
     backgroundColor: palette.errorContainer,
     borderColor: palette.errorBorder,
   },
-  timelineDotText: {
-    fontSize: 11,
-    lineHeight: 14,
+  list: {
+    gap: 0,
+  },
+  knowledgeRow: {
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderColor: palette.borderSubtle,
+    gap: 8,
+  },
+  knowledgeRowFirst: {
+    borderTopWidth: 0,
+    paddingTop: 4,
+  },
+  knowledgeTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: space.sm,
+  },
+  knowledgeName: {
+    color: palette.ink,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  knowledgeRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  knowledgeStat: {
+    color: palette.inkSecondary,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  confLine: {
+    color: palette.inkMuted,
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: '500',
+  },
+  modelRow: {
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderColor: palette.borderModel,
+    gap: 8,
+  },
+  modelRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  modelProb: {
+    color: palette.cerulean,
+    fontSize: 15,
     fontWeight: '800',
   },
-  timelineTextOk: {
-    color: palette.success,
+  modelEmptyText: {
+    color: palette.inkSecondary,
+    fontSize: 13,
+    lineHeight: 20,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderColor: palette.borderModel,
   },
-  timelineTextErr: {
-    color: palette.error,
+  pressed: {
+    opacity: 0.84,
   },
 });

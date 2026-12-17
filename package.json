@@ -1,12 +1,12 @@
 {
   "name": "zhilian",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
+    "android": "expo run:android",
     "web": "expo start --web",
     "test": "node --test",
     "typecheck": "tsc --noEmit"

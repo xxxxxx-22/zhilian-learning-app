@@ -137,6 +137,60 @@ class PracticeApiTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/history", headers=pilot).json()["attempts"], [])
         self.assertNotEqual(self.client.post("/api/sessions", headers=headers).json()["session_id"], start["session_id"])
 
+    def test_confidence_and_extra_followup_extend_round_past_base_limit(self):
+        # Mark one sample base question as an anchor with both a variant and a probe.
+        anchor = self.store.records("questions", filter="is_sample=true", sort="code")[-1]
+        self.store.create("questions", {
+            "code": f"{anchor['code']}-p", "topic": "probability_basics",
+            "knowledge_point": anchor["knowledge_point"], "difficulty_level": 2,
+            "stem": "Probe", "options": {"A": "0", "B": "1", "C": "2", "D": "3"},
+            "hint_text": "H", "correct_option": "B", "explanation": "E",
+            "is_sample": True, "item_role": "probe", "anchor_code": anchor["code"],
+        })
+        headers = self.authenticate("DEMO-2026")
+        start = self.client.post("/api/sessions", headers=headers).json()
+        self.assertEqual(start["total"], 12)
+        sid = start["session_id"]
+        seen = []
+        current = start["next"]
+        while current["question"] is not None:
+            res = self.client.post(
+                f"/api/sessions/{sid}/submit", headers=headers,
+                json={**self.answer(current, "B"), "confidence": "sure"},
+            )
+            self.assertEqual(res.status_code, 200, res.text)
+            body = res.json()
+            self.assertEqual(body["attempt"]["confidence"], "sure")
+            seen.append(body["attempt"])
+            current = self.client.get(f"/api/sessions/{sid}/next", headers=headers).json()
+        self.assertEqual(len(seen), 13)
+        self.assertEqual(sum(1 for a in seen if a["item_role"] == "base"), 12)
+        probes = [a for a in seen if a["item_role"] == "probe"]
+        self.assertEqual(len(probes), 1)
+        self.assertEqual(probes[0]["anchor_question_id"], anchor["id"])
+        # Legacy request omitting confidence stays null (never coerced to guess).
+        start2 = self.client.post("/api/sessions", headers=headers).json()
+        res2 = self.client.post(
+            f"/api/sessions/{start2['session_id']}/submit", headers=headers,
+            json=self.answer(start2["next"], "B"),
+        ).json()
+        self.assertIsNone(res2["attempt"]["confidence"])
+        # Reject unknown confidence value and mismatched confidence on replay.
+        self.assertEqual(
+            self.client.post(
+                f"/api/sessions/{start2['session_id']}/submit", headers=headers,
+                json={**self.answer(start2["next"], "B"), "confidence": "guess"},
+            ).status_code,
+            409,
+        )
+        self.assertEqual(
+            self.client.post(
+                f"/api/sessions/{start2['session_id']}/submit", headers=headers,
+                json={**self.answer(start2["next"], "B"), "confidence": "invalid"},
+            ).status_code,
+            422,
+        )
+
     def test_zero_probability_remains_distinct_from_no_prediction(self):
         headers = self.authenticate()
         question = next(iter(self.store.collections["questions"].values()))

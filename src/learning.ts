@@ -1,4 +1,4 @@
-import type { Attempt } from './practice.ts';
+import type { Attempt, Confidence } from './practice.ts';
 
 export type KnowledgePoint = Attempt['knowledge_point'];
 
@@ -9,9 +9,43 @@ export const knowledgeNames: Record<KnowledgePoint, string> = {
   expectation_variance: '期望与方差性质',
 };
 
+export const confidenceLabels: Record<Confidence, string> = {
+  guess: '纯靠猜测',
+  unsure: '不太确定',
+  sure: '很有把握',
+};
+
+export function isHighConfWrong(attempt: Pick<Attempt, 'confidence' | 'is_correct'>): boolean {
+  return attempt.confidence === 'sure' && !attempt.is_correct;
+}
+
+export function isLowConfCorrect(attempt: Pick<Attempt, 'confidence' | 'is_correct'>): boolean {
+  return (attempt.confidence === 'guess' || attempt.confidence === 'unsure') && attempt.is_correct;
+}
+
 function accuracy(attempts: readonly Attempt[]) {
   if (!attempts.length) return null;
   return attempts.filter(({ is_correct }) => is_correct).length / attempts.length;
+}
+
+function confidenceCounts(rows: readonly Attempt[]) {
+  let ratedCount = 0;
+  let highConfCount = 0;
+  let highConfWrongCount = 0;
+  let lowConfCorrectCount = 0;
+  let followupTotalCount = 0;
+  let followupCorrectCount = 0;
+  for (const row of rows) {
+    if (row.confidence === 'guess' || row.confidence === 'unsure' || row.confidence === 'sure') ratedCount += 1;
+    if (row.confidence === 'sure') highConfCount += 1;
+    if (isHighConfWrong(row)) highConfWrongCount += 1;
+    if (isLowConfCorrect(row)) lowConfCorrectCount += 1;
+    if (row.item_role === 'variant' || row.item_role === 'probe') {
+      followupTotalCount += 1;
+      if (row.is_correct) followupCorrectCount += 1;
+    }
+  }
+  return { ratedCount, highConfCount, highConfWrongCount, lowConfCorrectCount, followupTotalCount, followupCorrectCount };
 }
 
 export function summarizeAttempts(attempts: readonly Attempt[]) {
@@ -31,14 +65,15 @@ export function summarizeAttempts(attempts: readonly Attempt[]) {
 
   const knowledgePoints = (Object.entries(knowledgeNames) as [KnowledgePoint, string][]).map(([id, name]) => {
     const rows = attempts.filter(({ knowledge_point }) => knowledge_point === id);
-    return { id, name, count: rows.length, accuracy: accuracy(rows) };
+    return { id, name, count: rows.length, accuracy: accuracy(rows), ...confidenceCounts(rows) };
   });
 
   const imperfect = knowledgePoints.filter(
-    (kp): kp is { id: KnowledgePoint; name: string; count: number; accuracy: number } =>
+    (kp): kp is (typeof knowledgePoints)[number] & { accuracy: number } =>
       kp.count > 0 && kp.accuracy !== null && kp.accuracy < 1,
   );
   imperfect.sort((a, b) => (a.accuracy !== b.accuracy ? a.accuracy - b.accuracy : b.count - a.count));
+  const totals = confidenceCounts(attempts);
 
   return {
     count,
@@ -51,10 +86,7 @@ export function summarizeAttempts(attempts: readonly Attempt[]) {
     bestStreak,
     recentTimeline: attempts.slice(-12).map(row => row.is_correct),
     weakestKnowledgePoint: imperfect[0] ?? null,
-    knowledgePoints: knowledgePoints.map(({ name, count: kpCount, accuracy: kpAccuracy }) => ({
-      name,
-      count: kpCount,
-      accuracy: kpAccuracy,
-    })),
+    ...totals,
+    knowledgePoints,
   };
 }

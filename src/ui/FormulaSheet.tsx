@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { formulaGuideList } from '../formulas';
 import type { KnowledgePoint } from '../learning';
-import { AnimatedReveal, GlassCard, NavPill, StatusChip, TopBar } from './components';
-import { palette, radius, space, touchMin, type } from './tokens';
+import { AnimatedReveal, GlassCard, NavPill, TopBar } from './components';
+import { ChevronIcon } from './Icons';
+import { palette, radius, space, tabularNums, touchMin, type } from './tokens';
 
 export function FormulaAccordionList({ defaultOpenFirst = false }: { defaultOpenFirst?: boolean }) {
   const [openId, setOpenId] = useState<KnowledgePoint | null>(
@@ -27,40 +28,40 @@ export function FormulaAccordionList({ defaultOpenFirst = false }: { defaultOpen
               <View style={styles.headerCopy}>
                 <View style={styles.headerTitleRow}>
                   <Text style={type.subtitle}>{guide.name}</Text>
-                  <StatusChip label={`${guide.formulas.length} 条公式`} tone="primary" />
+                  <Text style={styles.countMeta}>{guide.formulas.length} 条</Text>
                 </View>
                 <Text numberOfLines={expanded ? undefined : 2} style={styles.summary}>
                   {guide.summary}
                 </Text>
               </View>
-              <Text style={styles.chevron}>{expanded ? '收起 ▴' : '展开 ▾'}</Text>
+              <View style={styles.chevronWrap}>
+                <ChevronIcon color={palette.primary} size={16} direction={expanded ? 'up' : 'down'} />
+              </View>
             </Pressable>
 
             {expanded ? (
               <AnimatedReveal style={styles.body}>
-                <View style={styles.formulaList}>
-                  {guide.formulas.map(entry => (
-                    <View key={entry.label} style={styles.formulaBox}>
-                      <Text style={styles.formulaLabel}>{entry.label}</Text>
-                      <Text style={styles.formulaExpr}>{entry.expr}</Text>
-                      <Text style={styles.formulaNote}>{entry.note}</Text>
-                    </View>
-                  ))}
-                </View>
+                {guide.formulas.map((entry, idx) => (
+                  <View key={entry.label} style={[styles.formulaRow, idx > 0 && styles.rowDivider]}>
+                    <Text style={styles.formulaLabel}>{entry.label}</Text>
+                    <Text style={[styles.formulaExpr, tabularNums]}>{entry.expr}</Text>
+                    <Text style={styles.formulaNote}>{entry.note}</Text>
+                  </View>
+                ))}
 
-                <View style={styles.pitfallBox}>
-                  <StatusChip label="常见易错点" tone="warning" />
+                <View style={[styles.calloutRow, styles.rowDivider]}>
+                  <Text style={styles.pitfallHeading}>常见易错点</Text>
                   {guide.pitfalls.map(item => (
-                    <Text key={item} style={styles.pitfallText}>
+                    <Text key={item} style={styles.calloutBody}>
                       · {item}
                     </Text>
                   ))}
                 </View>
 
-                <View style={styles.exampleBox}>
-                  <StatusChip label="例题速览" tone="info" />
+                <View style={[styles.calloutRow, styles.rowDivider]}>
+                  <Text style={styles.exampleHeading}>例题速览</Text>
                   <Text style={styles.examplePrompt}>{guide.example.prompt}</Text>
-                  <Text style={styles.exampleSolution}>{guide.example.solution}</Text>
+                  <Text style={styles.calloutSub}>{guide.example.solution}</Text>
                 </View>
               </AnimatedReveal>
             ) : null}
@@ -73,12 +74,12 @@ export function FormulaAccordionList({ defaultOpenFirst = false }: { defaultOpen
 
 export function FormulaScreen({ onBack }: { onBack: () => void }) {
   return (
-    <ScrollView contentContainerStyle={styles.scrollContent}>
+    <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
       <View style={styles.column}>
         <TopBar
-          left={<NavPill label="‹ 返回" onPress={onBack} accessibilityLabel="返回上一页" />}
-          title="公式与易错点速查"
-          subtitle="覆盖概率基础 4 大核心考点，随时查公式与典型陷阱"
+          left={<NavPill back label="返回" onPress={onBack} accessibilityLabel="返回上一页" />}
+          title="公式速查"
+          subtitle="覆盖概率基础 4 大核心考点与典型易错点"
         />
         <FormulaAccordionList defaultOpenFirst />
       </View>
@@ -90,107 +91,104 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: space.lg,
     paddingTop: space.md,
-    paddingBottom: space.xxl,
+    paddingBottom: 40,
   },
   column: {
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
-    gap: space.lg,
+    gap: 16,
   },
   list: {
-    gap: space.md,
+    gap: 12,
   },
   card: {
     padding: 0,
+    gap: 0,
+    borderRadius: radius.xl,
     overflow: 'hidden',
   },
   headerPress: {
     minHeight: touchMin,
-    padding: space.lg,
+    padding: 18,
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: space.md,
+    gap: 12,
   },
   headerCopy: {
     flex: 1,
-    gap: 6,
+    gap: 4,
   },
   headerTitleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: space.sm,
+    alignItems: 'baseline',
+    gap: 8,
+  },
+  countMeta: {
+    color: palette.primary,
+    fontSize: 12,
+    fontWeight: '700',
   },
   summary: {
     color: palette.inkSecondary,
     fontSize: 13,
     lineHeight: 20,
   },
-  chevron: {
-    color: palette.primary,
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: '700',
-    paddingTop: 2,
+  chevronWrap: {
+    paddingTop: 4,
   },
   body: {
-    paddingHorizontal: space.lg,
-    paddingBottom: space.lg,
-    gap: space.md,
+    paddingHorizontal: 18,
+    paddingBottom: 18,
     borderTopWidth: 1,
     borderColor: palette.borderSubtle,
-    paddingTop: space.md,
   },
-  formulaList: {
-    gap: space.sm,
-  },
-  formulaBox: {
-    padding: space.md,
-    borderRadius: radius.md,
-    backgroundColor: palette.surfaceTonal,
-    borderWidth: 1,
-    borderColor: palette.borderSubtle,
+  formulaRow: {
+    paddingVertical: 14,
     gap: 4,
+  },
+  rowDivider: {
+    borderTopWidth: 1,
+    borderColor: palette.borderSubtle,
   },
   formulaLabel: {
     color: palette.primary,
     fontSize: 12,
-    lineHeight: 17,
     fontWeight: '700',
   },
   formulaExpr: {
     color: palette.ink,
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 18,
+    lineHeight: 26,
     fontWeight: '800',
+    letterSpacing: 0.2,
+    paddingVertical: 2,
   },
   formulaNote: {
     color: palette.inkSecondary,
     fontSize: 13,
     lineHeight: 19,
   },
-  pitfallBox: {
-    padding: space.md,
-    borderRadius: radius.md,
-    backgroundColor: palette.warningContainer,
-    borderWidth: 1,
-    borderColor: palette.warningBorder,
+  calloutRow: {
+    paddingTop: 14,
+    paddingBottom: 4,
     gap: 6,
   },
-  pitfallText: {
+  pitfallHeading: {
+    color: palette.warning,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  exampleHeading: {
+    color: palette.cerulean,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  calloutBody: {
     color: palette.ink,
     fontSize: 13,
     lineHeight: 20,
-  },
-  exampleBox: {
-    padding: space.md,
-    borderRadius: radius.md,
-    backgroundColor: palette.infoContainer,
-    borderWidth: 1,
-    borderColor: palette.infoBorder,
-    gap: 6,
   },
   examplePrompt: {
     color: palette.ink,
@@ -198,7 +196,7 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     fontWeight: '700',
   },
-  exampleSolution: {
+  calloutSub: {
     color: palette.inkSecondary,
     fontSize: 13,
     lineHeight: 20,

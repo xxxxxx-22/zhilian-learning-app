@@ -20,12 +20,16 @@ from pydantic import BaseModel, Field, StrictBool, StrictInt
 from backend.pocketbase import PocketBaseError, PocketBaseStore, participant_email, pb_string
 
 
+APP_VERSION = "1.1.0"
 TOPIC = "probability_basics"
 AUTH_ERROR = "试用码无效或登录已过期。"
 SERVICE_ERROR = "作答服务暂时无法连接数据存储，请重试。"
 SESSION_NOT_FOUND = "没有找到该练习。"
 STALE_QUESTION = "题目已更新，请重新获取当前题。"
-PUBLIC_QUESTION_FIELDS = ("id", "topic", "knowledge_point", "difficulty_level", "stem", "options", "hint_text")
+PUBLIC_QUESTION_FIELDS = (
+    "id", "code", "topic", "knowledge_point", "difficulty_level", "item_role", "anchor_code",
+    "stem", "options", "hint_text",
+)
 PUBLIC_ATTEMPT_FIELDS = (
     "session_id", "question_id", "knowledge_point", "step_index", "selected_option", "is_correct",
     "response_time_ms", "used_hint", "option_change_count", "decision_reason", "mode",
@@ -70,6 +74,7 @@ class Submit(BaseModel):
     response_time_ms: StrictInt = Field(ge=0, le=86_400_000)
     used_hint: StrictBool
     option_change_count: StrictInt = Field(ge=0, le=100_000)
+    confidence: Literal["guess", "unsure", "sure"] | None = None
 
 
 def timestamp() -> str:
@@ -83,6 +88,9 @@ def display_name(user: dict) -> str:
 def attempt_view(record: dict, question: dict | None = None) -> dict:
     attempt = {field: record[field] for field in PUBLIC_ATTEMPT_FIELDS}
     attempt["predicted_prob"] = record["predicted_prob"] if record["has_prediction"] else None
+    attempt["confidence"] = record.get("confidence") or None
+    attempt["item_role"] = record.get("item_role") or "base"
+    attempt["anchor_question_id"] = record.get("anchor_question_id") or None
     # Review snapshot of an already-submitted attempt; never used for unanswered questions.
     feedback = record.get("feedback") or {}
     attempt["difficulty_level"] = record.get("difficulty_level", 1)
@@ -96,13 +104,17 @@ def attempt_view(record: dict, question: dict | None = None) -> dict:
     return attempt
 
 
-def next_view(pending: dict) -> dict:
+def next_view(pending: dict, *, base_completed: int = 0, followup_completed: int = 0) -> dict:
     question = pending["question"]
+    public_question = None if question is None else {
+        field: (question.get(field) or "base") if field == "item_role" else question.get(field, "")
+        for field in PUBLIC_QUESTION_FIELDS
+    }
     return {
         **{key: pending[key] for key in ("step_index", "predicted_prob", "decision_reason", "mode", "candidates")},
-        "question": None if question is None else {
-            field: question.get(field, "") for field in PUBLIC_QUESTION_FIELDS
-        },
+        "base_completed": base_completed,
+        "followup_completed": followup_completed,
+        "question": public_question,
     }
 
 
@@ -186,11 +198,12 @@ class PracticeService:
                 questions = self._questions(is_test)
                 if not questions:
                     raise HTTPException(409, "概率基础题库还没有可用题目。")
+                base_count = sum(1 for q in questions if (q.get("item_role") or "base") == "base")
                 try:
                     session = self.store.create("sessions", {
                         "user_id": user["id"], "topic": TOPIC,
                         "mode": self._mode(self.history(user)), "is_test": is_test,
-                        "limit_count": min(12 if is_test else 24, len(questions)), "started_at": timestamp(),
+                        "limit_count": min(12 if is_test else 24, base_count or len(questions)), "started_at": timestamp(),
                     })
                 except PocketBaseError as error:
                     if error.status_code not in (400, 409):
@@ -211,24 +224,27 @@ class PracticeService:
     def _next(self, session: dict, user: dict, *, questions: list[dict] | None = None) -> dict:
         session_history = self._session_attempts(session)
         step_index = len(session_history) + 1
+        base_completed = sum(1 for row in session_history if (row.get("item_role") or "base") == "base")
+        followup_completed = len(session_history) - base_completed
         closed = {
             "question": None, "predicted_prob": None, "decision_reason": "session_complete",
-            "mode": session["mode"], "step_index": step_index, "candidates": [],
+            "mode": session["mode"], "step_index": step_index,
+            "base_completed": base_completed, "followup_completed": followup_completed, "candidates": [],
         }
-        if session.get("ended_at") or step_index > session["limit_count"]:
+        if session.get("ended_at"):
             self._finish(session)
             return closed
 
         pending = session.get("pending")
         if pending and pending["step_index"] == step_index:
-            return next_view(pending)
+            return next_view(pending, base_completed=base_completed, followup_completed=followup_completed)
 
         from backend.modeling import recommend
 
         history = self.history(user)
         result = recommend(
             self._mode(history), history, self._questions(session["is_test"]) if questions is None else questions,
-            session_history, step_index, self.model, seed=session["id"],
+            session_history, step_index, self.model, seed=session["id"], base_limit=session["limit_count"],
         )
         if result["question"] is None:
             self._finish(session)
@@ -236,12 +252,14 @@ class PracticeService:
 
         pending = {**result, "step_index": step_index}
         self.store.update("sessions", session["id"], {"pending": pending, "mode": result["mode"]})
-        return next_view(pending)
+        return next_view(pending, base_completed=base_completed, followup_completed=followup_completed)
 
     def _submitted(self, session: dict, record: dict, answer: Submit) -> dict:
-        if record["question_id"] != answer.question_id or record["selected_option"] != answer.selected_option:
+        if (record["question_id"] != answer.question_id
+                or record["selected_option"] != answer.selected_option
+                or (record.get("confidence") or None) != answer.confidence):
             raise HTTPException(409, STALE_QUESTION)
-        if answer.step_index == session["limit_count"]:
+        if record["feedback"].get("session_complete", answer.step_index == session["limit_count"]):
             self._finish(session)
         return {"attempt": attempt_view(record), **record["feedback"]}
 
@@ -259,15 +277,48 @@ class PracticeService:
                     or answer.step_index != len(attempts) + 1):
                 raise HTTPException(409, STALE_QUESTION)
 
+            from backend.modeling import followup_for
+
             question = pending["question"]
             probability = pending["predicted_prob"]
-            feedback = {"correct_option": question["correct_option"], "explanation": question["explanation"]}
+            item_role = question.get("item_role") or "base"
+            is_correct = answer.selected_option == question["correct_option"]
+            questions = self._questions(session["is_test"])
+            anchor_question_id = ""
+            if item_role != "base":
+                anchor_code = question.get("anchor_code")
+                anchor_q = next((q for q in questions if anchor_code and q.get("code") == anchor_code), None)
+                anchor_question_id = anchor_q["id"] if anchor_q else next(
+                    (row["question_id"] for row in reversed(attempts) if (row.get("item_role") or "base") == "base"),
+                    "",
+                )
+            done = {row["question_id"] for row in attempts} | {question["id"]}
+            followup = followup_for(
+                {"question_id": question["id"], "step_index": answer.step_index,
+                 "is_correct": is_correct, "confidence": answer.confidence, "item_role": item_role},
+                questions, done,
+            )
+            base_done_after = sum(1 for row in attempts if (row.get("item_role") or "base") == "base") + (
+                1 if item_role == "base" else 0
+            )
+            has_more_base = base_done_after < session["limit_count"] and any(
+                q["id"] not in done and (q.get("item_role") or "base") == "base" for q in questions
+            )
+            next_role = followup["item_role"] if followup else ("base" if has_more_base else None)
+            feedback = {
+                "correct_option": question["correct_option"],
+                "explanation": question["explanation"],
+                "next_role": next_role,
+                "session_complete": next_role is None,
+            }
+            payload = {**answer.model_dump(), "confidence": answer.confidence or ""}
             try:
                 record = self.store.create("attempts", {
-                    **answer.model_dump(),
+                    **payload,
                     "session_id": session_id, "user_id": user["id"], "is_test": session["is_test"],
                     "knowledge_point": question["knowledge_point"], "difficulty_level": question["difficulty_level"],
-                    "is_correct": answer.selected_option == feedback["correct_option"],
+                    "item_role": item_role, "anchor_question_id": anchor_question_id,
+                    "is_correct": is_correct,
                     "has_prediction": probability is not None,
                     "predicted_prob": 0 if probability is None else probability,
                     "decision_reason": pending["decision_reason"], "mode": pending["mode"], "feedback": feedback,
@@ -332,7 +383,7 @@ def create_app(settings: Settings | None = None, store: PocketBaseStore | None =
     @app.get("/api/health")
     def health() -> dict:
         service.store.health()
-        return {"status": "ok", "mode": settings.mode, "model_loaded": service.model is not None}
+        return {"status": "ok", "version": APP_VERSION, "mode": settings.mode, "model_loaded": service.model is not None}
 
     @app.post("/api/login")
     def login(request: Login) -> dict:

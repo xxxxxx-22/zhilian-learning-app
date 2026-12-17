@@ -12,8 +12,16 @@ import {
   type AppMode,
   type ServerState,
 } from './config';
+import { isHighConfWrong, type KnowledgePoint } from './learning';
 import { apiUrl, createApi, latestPredictions, useOnlinePractice } from './online';
-import { reducePractice, startPractice } from './practice';
+import {
+  getCurrentOfflineQuestion,
+  getNextOfflineFollowup,
+  reducePractice,
+  startPractice,
+  type Confidence,
+  type ItemRole,
+} from './practice';
 import { questions } from './questions';
 import { appStorage } from './storage';
 import {
@@ -28,13 +36,14 @@ import {
   type StudyPreferences,
 } from './study';
 import { BottomNav, type MainTab } from './ui/BottomNav';
+import { AmbientCanvas } from './ui/components';
 import { DrillScreen } from './ui/DrillScreen';
 import { FormulaScreen } from './ui/FormulaSheet';
 import { EntryScreen, HomeScreen, type ServerConfig } from './ui/LandingScreens';
 import { OverviewScreen } from './ui/OverviewScreen';
 import { PracticeScreen } from './ui/PracticeScreen';
 import { ProfileScreen } from './ui/ProfileScreen';
-import { ReviewScreen } from './ui/ReviewScreen';
+import { ReviewScreen, type ReviewPreset } from './ui/ReviewScreen';
 import { ReduceMotion, palette } from './ui/tokens';
 
 type OfflineScreen = 'entry' | MainTab | 'practice' | 'drill' | 'formulas';
@@ -45,6 +54,16 @@ const defaultServerUrl = resolveDefaultServerUrl(
   Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : undefined,
 );
 const modeNames: Record<string, string> = { collect_only: '采集模式', auto: '自动模式' };
+
+const WEB_SURFACE_CSS = `
+html, body, #root { height: 100%; max-width: 100%; overflow-x: hidden; background: ${palette.canvas}; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: rgba(23, 154, 131, 0.22); color: ${palette.ink}; }
+input, textarea { caret-color: ${palette.primary}; }
+input:focus, button:focus-visible { outline-offset: 2px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(18, 92, 82, 0.20); border-radius: 999px; }
+`;
 
 function useStudyStore(scope: string) {
   const [data, setData] = useState<StudyData>(defaultStudyData);
@@ -108,7 +127,15 @@ export default function App() {
   const [reduceMotion, setReduceMotion] = useState(true);
 
   useEffect(() => {
-    if (Platform.OS === 'web') document.documentElement.lang = 'zh-CN';
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.documentElement.lang = 'zh-CN';
+      if (!document.getElementById('zhilian-surface-css')) {
+        const style = document.createElement('style');
+        style.id = 'zhilian-surface-css';
+        style.textContent = WEB_SURFACE_CSS;
+        document.head.appendChild(style);
+      }
+    }
     let active = true;
     AccessibilityInfo.isReduceMotionEnabled().then(enabled => {
       if (active) setReduceMotion(enabled);
@@ -124,9 +151,12 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar barStyle="dark-content" />
       <ReduceMotion.Provider value={reduceMotion}>
-        <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.screen}>
-          <Root />
-        </SafeAreaView>
+        <View style={styles.root}>
+          <AmbientCanvas />
+          <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.screen}>
+            <Root />
+          </SafeAreaView>
+        </View>
       </ReduceMotion.Provider>
     </SafeAreaProvider>
   );
@@ -137,7 +167,7 @@ function Root() {
 
   useEffect(() => {
     let active = true;
-    loadInitialServer(appStorage, apiUrl).then(
+    loadInitialServer(appStorage, defaultServerUrl).then(
       value => { if (active) setBoot(value); },
       () => { if (active) setBoot({ serverUrl: defaultServerUrl, isCustom: false, mode: defaultServerUrl ? 'online' : 'offline' }); },
     );
@@ -150,7 +180,8 @@ function Root() {
     try {
       const health = await createApi(url).health();
       const name = modeNames[health.mode] ?? health.mode;
-      return `连接成功 · ${name}${health.mode === 'auto' ? (health.model_loaded ? '（模型已加载）' : '（模型未加载）') : ''}`;
+      const version = health.version ? ` · v${health.version}` : '';
+      return `连接成功 · ${name}${health.mode === 'auto' ? (health.model_loaded ? '（模型已加载）' : '（模型未加载）') : ''}${version}`;
     } catch (failure) {
       throw new Error(failure instanceof Error && failure.message ? failure.message : '无法连接练习服务。');
     }
@@ -159,12 +190,12 @@ function Root() {
   if (!boot) return null;
 
   const saveServer = async (raw: string) => {
-    const next = await saveServerConfig(appStorage, raw, apiUrl);
+    const next = await saveServerConfig(appStorage, raw, defaultServerUrl);
     if (next.serverUrl !== boot.serverUrl) await clearStoredAccount(appStorage).catch(() => {});
     setBoot({ ...next, mode: 'online' });
   };
   const resetServer = async () => {
-    const next = await clearCustomServer(appStorage, apiUrl);
+    const next = await clearCustomServer(appStorage, defaultServerUrl);
     const mode: AppMode = next.serverUrl ? 'online' : 'offline';
     await saveModePreference(appStorage, mode).catch(() => {});
     await clearStoredAccount(appStorage).catch(() => {});
@@ -193,6 +224,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
   const [practice, dispatch] = useReducer(reducePractice, undefined, () => startPractice(performance.now()));
   const [screen, setScreen] = useState<OfflineScreen>('entry');
   const [drillItems, setDrillItems] = useState<ReviewQuestion[]>([]);
+  const [reviewPreset, setReviewPreset] = useState<ReviewPreset | null>(null);
   const pausedAt = useRef<number | null>(practice.startedAt);
   const overviewBack = useRef<'home' | 'practice'>('home');
   const subBack = useRef<MainTab>('home');
@@ -224,16 +256,22 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
     openScreen('drill');
   }, [openScreen]);
 
+  const inspectKp = useCallback((kp: KnowledgePoint) => {
+    setReviewPreset({ tab: 'all', kp, onlyHighConfWrong: false, nonce: Date.now() });
+    openScreen('review');
+  }, [openScreen]);
+
+  const inspectHighConfWrong = useCallback(() => {
+    setReviewPreset({ tab: 'mistakes', kp: 'all', onlyHighConfWrong: true, nonce: Date.now() });
+    openScreen('review');
+  }, [openScreen]);
+
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'entry' || screen === 'home') return false;
-      if (screen === 'drill' || screen === 'formulas') {
-        openScreen(subBack.current);
-      } else if (screen === 'overview') {
-        openScreen(overviewBack.current);
-      } else {
-        openScreen('home');
-      }
+      if (screen === 'drill' || screen === 'formulas') openScreen(subBack.current);
+      else if (screen === 'overview') openScreen(overviewBack.current);
+      else openScreen('home');
       return true;
     });
     return () => listener.remove();
@@ -252,7 +290,8 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
     return () => listener.remove();
   }, []);
 
-  const practiceLabel = practice.questionIndex === questions.length
+  const currentQuestion = getCurrentOfflineQuestion(practice);
+  const practiceLabel = !currentQuestion
     ? '查看本轮结果'
     : practice.attempts.length > practice.roundStartIndex || practice.selectedOption
       ? '继续练习'
@@ -263,11 +302,29 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
   }
 
   if (screen === 'practice') {
-    const question = questions[practice.questionIndex];
     const attempts = practice.attempts.slice(practice.roundStartIndex);
-    const attempt = attempts[practice.questionIndex];
-    const questionId = question ? `probability-${practice.questionIndex + 1}` : undefined;
+    const slotIndex = practice.questionIndex + practice.followupCount;
+    const attempt = attempts[slotIndex];
+    const questionId = currentQuestion
+      ? (currentQuestion.item_role === 'base' ? `probability-${practice.questionIndex + 1}` : currentQuestion.code)
+      : undefined;
+    const nextFollowup = currentQuestion && attempt ? getNextOfflineFollowup(currentQuestion, attempt) : null;
+    const nextRole: ItemRole | null = nextFollowup
+      ? nextFollowup.item_role
+      : practice.questionIndex + 1 < questions.length
+        ? 'base'
+        : null;
+    const baseCompleted = !currentQuestion
+      ? questions.length
+      : practice.activeFollowupCode
+        ? practice.questionIndex + 1
+        : practice.questionIndex;
+    const followupCompleted = attempts.filter(item => item.item_role === 'variant' || item.item_role === 'probe').length;
+    const previousConfidence = currentQuestion && currentQuestion.item_role !== 'base'
+      ? attempts.filter(item => (item.item_role ?? 'base') === 'base').at(-1)?.confidence ?? null
+      : null;
     const roundWrongAttempts = attempts.filter(item => !item.is_correct);
+    const roundHighConfWrongCount = attempts.filter(isHighConfWrong).length;
     const roundAverageTimeMs = attempts.length
       ? attempts.reduce((sum, item) => sum + item.response_time_ms, 0) / attempts.length
       : null;
@@ -275,26 +332,41 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
     return (
       <PracticeScreen
         input={practice}
-        question={question ?? null}
+        question={currentQuestion}
         questionId={questionId}
         feedback={
-          question && attempt
-            ? { attempt, correct_option: question.correct_option, explanation: question.explanation }
+          currentQuestion && attempt
+            ? {
+                attempt,
+                correct_option: currentQuestion.correct_option,
+                explanation: currentQuestion.explanation,
+                next_role: nextRole,
+                session_complete: nextRole === null,
+              }
             : null
         }
-        step={practice.questionIndex + 1}
+        step={slotIndex + 1}
         total={questions.length}
+        baseCompleted={baseCompleted}
+        followupCompleted={followupCompleted}
         completed={attempts.length}
         correctCount={attempts.filter(item => item.is_correct).length}
+        previousConfidence={previousConfidence}
         showTimer={study.data.preferences.showTimer}
         haptics={study.data.preferences.haptics}
         bookmarked={questionId ? study.data.bookmarks.includes(questionId) : false}
         onToggleBookmark={study.toggleBookmark}
         roundWrongCount={roundWrongAttempts.length}
+        roundHighConfWrongCount={roundHighConfWrongCount}
         roundAverageTimeMs={roundAverageTimeMs}
         onReviewMistakes={() => startDrill(buildReviewItems(roundWrongAttempts), 'review')}
         onEdit={dispatch}
-        onAdvance={() => dispatch({ type: !question ? 'restart' : attempt ? 'next' : 'submit', now: performance.now() })}
+        onAdvance={(confidence?: Confidence | null) => {
+          const now = performance.now();
+          if (!currentQuestion) dispatch({ type: 'restart', now });
+          else if (attempt) dispatch({ type: 'next', now });
+          else dispatch({ type: 'submit', now, confidence: confidence ?? null });
+        }}
         onHome={() => openScreen('home')}
         onOverview={() => openScreen('overview')}
       />
@@ -337,7 +409,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
         {activeTab === 'home' ? (
           <HomeScreen
             accountName="测试学员"
-            questionCountLabel={`4 个知识点 · ${questions.length} 道单选`}
+            questionCountLabel={`4 个考点 · ${questions.length} 主干 + 追问`}
             practiceLabel={practiceLabel}
             attempts={practice.attempts}
             pendingMistakesCount={mistakeSummary.pendingMistakes.length}
@@ -353,12 +425,17 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
             attempts={practice.attempts}
             bookmarks={study.data.bookmarks}
             masteredIds={study.data.masteredIds}
+            preset={reviewPreset}
             onToggleBookmark={study.toggleBookmark}
             onStartDrill={items => startDrill(items, 'review')}
             onGoPractice={() => openScreen('practice')}
           />
         ) : activeTab === 'overview' ? (
-          <OverviewScreen attempts={practice.attempts} />
+          <OverviewScreen
+            attempts={practice.attempts}
+            onInspectKnowledgePoint={inspectKp}
+            onInspectHighConfWrong={inspectHighConfWrong}
+          />
         ) : (
           <ProfileScreen
             mode="offline"
@@ -395,6 +472,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
   const [code, setCode] = useState('');
   const [tab, setTab] = useState<MainTab>('home');
   const [subScreen, setSubScreen] = useState<OnlineSubScreen>(null);
+  const [reviewPreset, setReviewPreset] = useState<ReviewPreset | null>(null);
   const { screen, round, history, back, busy, error } = online;
   const timers = useRef({ pause: online.pauseTimer, resume: online.resumeTimer });
   timers.current = { pause: online.pauseTimer, resume: online.resumeTimer };
@@ -462,7 +540,17 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
     const question = round.next.question;
     const label = round.stale ? '重新加载题目' : round.submission && !round.feedback ? '重试提交' : undefined;
     const roundAttempts = history.filter(item => item.session_id === round.session_id);
+    const liveFollowups = roundAttempts.filter(item => item.item_role === 'variant' || item.item_role === 'probe').length;
+    const baseCompleted = round.next.base_completed ?? Math.max(
+      0,
+      roundAttempts.filter(item => (item.item_role ?? 'base') === 'base').length - (round.feedback && (question?.item_role ?? 'base') === 'base' ? 1 : 0),
+    );
+    const followupCompleted = Math.max(round.next.followup_completed ?? 0, liveFollowups);
+    const previousConfidence = question && (question.item_role ?? 'base') !== 'base'
+      ? roundAttempts.filter(item => (item.item_role ?? 'base') === 'base').at(-1)?.confidence ?? null
+      : null;
     const roundWrongAttempts = roundAttempts.filter(item => !item.is_correct);
+    const roundHighConfWrongCount = roundAttempts.filter(isHighConfWrong).length;
     const roundAverageTimeMs = roundAttempts.length
       ? roundAttempts.reduce((sum, item) => sum + item.response_time_ms, 0) / roundAttempts.length
       : null;
@@ -475,8 +563,11 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         feedback={round.feedback}
         step={round.next.step_index}
         total={round.total}
-        completed={question ? round.next.step_index - (round.feedback ? 0 : 1) : round.total}
+        baseCompleted={baseCompleted}
+        followupCompleted={followupCompleted}
+        completed={roundAttempts.length}
         correctCount={roundAttempts.filter(item => item.is_correct).length}
+        previousConfidence={previousConfidence}
         responseTime={round.submission?.response_time_ms}
         decision={question ? round.next : undefined}
         showTimer={study.data.preferences.showTimer}
@@ -484,6 +575,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         bookmarked={question ? study.data.bookmarks.includes(question.id) : false}
         onToggleBookmark={study.toggleBookmark}
         roundWrongCount={roundWrongAttempts.length}
+        roundHighConfWrongCount={roundHighConfWrongCount}
         roundAverageTimeMs={roundAverageTimeMs}
         onReviewMistakes={() => {
           const drillList = buildReviewItems(roundWrongAttempts);
@@ -546,7 +638,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         {tab === 'home' ? (
           <HomeScreen
             accountName={online.account?.name ?? ''}
-            questionCountLabel={round ? `4 个知识点 · ${round.total} 道单选` : '4 个知识点 · 单选练习'}
+            questionCountLabel={round ? `4 个考点 · ${round.total} 主干 + 追问` : '4 个考点 · 主干 + 追问'}
             practiceLabel={round ? (round.next.question ? '继续练习' : '查看本轮结果') : '开始练习'}
             attempts={history}
             pendingMistakesCount={mistakeSummary.pendingMistakes.length}
@@ -565,6 +657,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
             attempts={history}
             bookmarks={study.data.bookmarks}
             masteredIds={study.data.masteredIds}
+            preset={reviewPreset}
             onToggleBookmark={study.toggleBookmark}
             onStartDrill={items => setSubScreen({ type: 'drill', items, backTab: 'review' })}
             onGoPractice={online.openPractice}
@@ -577,6 +670,14 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
             error={error}
             onRetry={() => {
               void online.refreshHistory();
+            }}
+            onInspectKnowledgePoint={kp => {
+              setReviewPreset({ tab: 'all', kp, onlyHighConfWrong: false, nonce: Date.now() });
+              setTab('review');
+            }}
+            onInspectHighConfWrong={() => {
+              setReviewPreset({ tab: 'mistakes', kp: 'all', onlyHighConfWrong: true, nonce: Date.now() });
+              setTab('review');
             }}
           />
         ) : (
@@ -610,10 +711,14 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
 }
 
 const styles = StyleSheet.create({
-  screen: {
+  root: {
     flex: 1,
     backgroundColor: palette.canvas,
-    backgroundImage: palette.canvasGradient,
+    overflow: 'hidden',
+  },
+  screen: {
+    flex: 1,
+    backgroundColor: 'transparent',
   },
   shell: {
     flex: 1,

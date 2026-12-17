@@ -4,9 +4,65 @@ from hashlib import sha256
 from .features import build_pre_attempt_features
 
 
-def recommend(mode, history, questions, session_history, step_index, model=None, *, seed=""):
+FOLLOWUP_CONFIDENCES = ("guess", "unsure", "sure")
+
+
+def followup_for(last_attempt, questions, done, *, questions_by_id=None):
+    """Return the paired variant/probe for a correct step 5+ base attempt, never chaining."""
+    if not last_attempt or (last_attempt.get("item_role") or "base") != "base":
+        return None
+    if last_attempt.get("is_correct") is not True or last_attempt.get("step_index", 0) < 5:
+        return None
+    confidence = last_attempt.get("confidence")
+    if confidence not in FOLLOWUP_CONFIDENCES:
+        return None
+    lookup = {q["id"]: q for q in questions} if questions_by_id is None else questions_by_id
+    anchor = lookup.get(last_attempt["question_id"])
+    anchor_code = anchor.get("code") if anchor else None
+    if not anchor_code:
+        return None
+    want_role = "probe" if confidence == "sure" else "variant"
+    return next(
+        (q for q in questions if q["id"] not in done
+         and q.get("item_role") == want_role and q.get("anchor_code") == anchor_code),
+        None,
+    )
+
+
+def recommend(mode, history, questions, session_history, step_index, model=None, *, seed="", base_limit=None):
     done = {row["question_id"] for row in session_history}
-    eligible = [question for question in questions if question["id"] not in done]
+    questions_by_id = {q["id"]: q for q in questions}
+    anchor_codes = {q.get("anchor_code") for q in questions if q.get("anchor_code")}
+
+    followup = followup_for(
+        session_history[-1] if session_history else None, questions, done, questions_by_id=questions_by_id
+    )
+    if followup is not None:
+        effective_mode = (
+            "collect_only" if mode == "collect_only"
+            else ("cold_start" if mode == "cold_start" or model is None or len(history) < 4 else "model_active")
+        )
+        probability = (
+            model([build_pre_attempt_features(history, followup, step_index)])[0]
+            if effective_mode == "model_active" else None
+        )
+        reason = "rule_high_conf_correct_probe" if followup.get("item_role") == "probe" else "rule_low_conf_correct_variant"
+        return {
+            "question": followup,
+            "predicted_prob": probability,
+            "decision_reason": reason,
+            "mode": effective_mode,
+            "candidates": [{"question_id": followup["id"], "knowledge_point": followup["knowledge_point"],
+                            "difficulty_level": followup["difficulty_level"], "predicted_prob": probability}],
+        }
+
+    base_history = [row for row in session_history if (row.get("item_role") or "base") == "base"]
+    if base_limit is not None and len(base_history) >= base_limit:
+        return {"question": None, "predicted_prob": None, "decision_reason": "session_complete", "mode": mode,
+                "candidates": []}
+
+    eligible = [question for question in questions
+                if question["id"] not in done and (question.get("item_role") or "base") == "base"]
     if not eligible:
         return {"question": None, "predicted_prob": None, "decision_reason": "no_candidates", "mode": mode,
                 "candidates": []}
@@ -16,15 +72,23 @@ def recommend(mode, history, questions, session_history, step_index, model=None,
 
     probabilities = [None] * len(eligible)
     if mode == "collect_only":
-        bucket_counts = Counter((row["knowledge_point"], row["difficulty_level"]) for row in session_history)
+        bucket_counts = Counter((row["knowledge_point"], row["difficulty_level"]) for row in base_history)
         previous = {row["question_id"] for row in history}
-        chosen = min(eligible, key=lambda q: (bucket_counts[q["knowledge_point"], q["difficulty_level"]],
-                                               q["id"] in previous, tie(q)))
+        # Keep the first 4 warmup items off anchor questions when paired follow-ups exist.
+        warmup = bool(anchor_codes) and len(session_history) < 4
+        chosen = min(eligible, key=lambda q: (
+            warmup and (q["difficulty_level"] != 1 or q.get("code") in anchor_codes),
+            bucket_counts[q["knowledge_point"], q["difficulty_level"]],
+            q["id"] in previous,
+            tie(q),
+        ))
         reason = "collect_balanced"
     elif mode == "cold_start" or model is None or len(history) < 4:
         mode, reason = "cold_start", "cold_start_rule"
         covered = {row["knowledge_point"] for row in history}
-        chosen = min(eligible, key=lambda q: (q["difficulty_level"] != 1, q["knowledge_point"] in covered, tie(q)))
+        chosen = min(eligible, key=lambda q: (
+            q["difficulty_level"] != 1, q["knowledge_point"] in covered, q.get("code") in anchor_codes, tie(q),
+        ))
     else:
         feature_rows = [build_pre_attempt_features(history, q, step_index) for q in eligible]
         probabilities = model(feature_rows)

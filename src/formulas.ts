@@ -44,7 +44,7 @@ export const formulaGuides: Record<KnowledgePoint, KnowledgeFormulaGuide> = {
     ],
     pitfalls: [
       '把非互斥事件的并集直接相加，漏减交集 P(A∩B)。',
-      '混淆“放回”与“不放回”抽样，组合数分母应分别为 n^k 与 C(n, k)。',
+      '混淆“放回”与“不放回”抽样，组合数分母应分别为 nᵏ 与 C(n, k)。',
     ],
     example: {
       prompt: '袋中有 3 红 2 白共 5 球，不放回任取 2 球，两球同色的概率？',

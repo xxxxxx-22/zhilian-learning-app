@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { KnowledgePoint } from '../learning';
-import type { Option } from '../practice';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { confidenceLabels, isHighConfWrong, type KnowledgePoint } from '../learning';
+import type { OnlineAttempt } from '../online';
+import type { Attempt, Confidence, ItemRole, Option } from '../practice';
 import {
   buildReviewItems,
   getBookmarkedQuestions,
@@ -9,16 +10,34 @@ import {
   type ReviewItem,
   type ReviewQuestion,
 } from '../study';
-import type { OnlineAttempt } from '../online';
-import type { Attempt } from '../practice';
 import { AnimatedReveal, BrandLockup, GlassButton, GlassCard, StatusChip, TopBar } from './components';
-import { BookmarkIcon } from './Icons';
-import { knowledgeShortNames, palette, radius, space, tabularNums, touchMin, type } from './tokens';
+import { BookmarkIcon, ChevronIcon } from './Icons';
+import {
+  ReduceMotion,
+  floatingNavClearance,
+  glassShadow,
+  knowledgeShortNames,
+  palette,
+  radius,
+  space,
+  tabularNums,
+  touchMin,
+  type,
+  webGlassBlur,
+} from './tokens';
 
-type ReviewTab = 'mistakes' | 'bookmarks' | 'all';
-type KpFilter = 'all' | KnowledgePoint;
+export type ReviewTab = 'mistakes' | 'bookmarks' | 'all';
+export type KpFilter = 'all' | KnowledgePoint;
+export type ReviewPreset = {
+  tab?: ReviewTab;
+  kp?: KpFilter;
+  onlyHighConfWrong?: boolean;
+  nonce: number;
+};
+
 const options: Option[] = ['A', 'B', 'C', 'D'];
 const kpList = Object.keys(knowledgeShortNames) as KnowledgePoint[];
+const SEG_PAD = 4;
 
 type DisplayEntry = ReviewQuestion & {
   key: string;
@@ -27,6 +46,8 @@ type DisplayEntry = ReviewQuestion & {
   response_time_ms?: number;
   used_hint?: boolean;
   option_change_count?: number;
+  confidence?: Confidence | null;
+  item_role?: ItemRole;
   mastered?: boolean;
 };
 
@@ -34,6 +55,7 @@ export function ReviewScreen({
   attempts,
   bookmarks,
   masteredIds,
+  preset = null,
   onToggleBookmark,
   onStartDrill,
   onGoPractice,
@@ -41,17 +63,57 @@ export function ReviewScreen({
   attempts: readonly (Attempt | OnlineAttempt)[];
   bookmarks: readonly string[];
   masteredIds: readonly string[];
+  preset?: ReviewPreset | null;
   onToggleBookmark: (questionId: string) => void;
   onStartDrill: (items: ReviewQuestion[]) => void;
   onGoPractice: () => void;
 }) {
+  const reduceMotion = useContext(ReduceMotion);
   const [tab, setTab] = useState<ReviewTab>('mistakes');
   const [kpFilter, setKpFilter] = useState<KpFilter>('all');
+  const [onlyReview, setOnlyReview] = useState(false);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const [segWidth, setSegWidth] = useState(0);
+  const thumbX = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!preset) return;
+    if (preset.tab) setTab(preset.tab);
+    if (preset.kp !== undefined) setKpFilter(preset.kp);
+    if (preset.onlyHighConfWrong !== undefined) setOnlyReview(preset.onlyHighConfWrong);
+  }, [preset]);
 
   const items = useMemo(() => buildReviewItems(attempts), [attempts]);
   const mistakeSummary = useMemo(() => getMistakeSummary(items, masteredIds), [items, masteredIds]);
   const bookmarkedQuestions = useMemo(() => getBookmarkedQuestions(items, bookmarks), [items, bookmarks]);
+  const highConfWrongCount = useMemo(
+    () => mistakeSummary.allMistakes.filter(item => isHighConfWrong(item)).length,
+    [mistakeSummary.allMistakes],
+  );
+
+  const tabs: { id: ReviewTab; label: string }[] = [
+    { id: 'mistakes', label: `错题 (${mistakeSummary.allMistakes.length})` },
+    { id: 'bookmarks', label: `收藏 (${bookmarkedQuestions.length})` },
+    { id: 'all', label: `全部 (${items.length})` },
+  ];
+  const activeTabIdx = tabs.findIndex(item => item.id === tab);
+  const eachSegW = segWidth > 0 ? segWidth / tabs.length : 0;
+
+  useEffect(() => {
+    if (eachSegW <= 0) return;
+    const target = activeTabIdx * eachSegW;
+    if (reduceMotion) {
+      thumbX.setValue(target);
+      return;
+    }
+    Animated.spring(thumbX, {
+      toValue: target,
+      speed: 28,
+      bounciness: 4,
+      isInteraction: false,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }, [activeTabIdx, eachSegW, reduceMotion, thumbX]);
 
   const rawEntries: DisplayEntry[] = useMemo(() => {
     if (tab === 'mistakes') return mistakeSummary.allMistakes;
@@ -70,6 +132,8 @@ export function ReviewScreen({
           response_time_ms: latest?.response_time_ms,
           used_hint: latest?.used_hint,
           option_change_count: latest?.option_change_count,
+          confidence: latest?.confidence ?? null,
+          item_role: latest?.item_role ?? 'base',
         };
       });
     }
@@ -77,33 +141,46 @@ export function ReviewScreen({
   }, [tab, mistakeSummary.allMistakes, bookmarkedQuestions, items]);
 
   const filtered = useMemo(
-    () => (kpFilter === 'all' ? rawEntries : rawEntries.filter(entry => entry.knowledge_point === kpFilter)),
-    [rawEntries, kpFilter],
+    () => rawEntries.filter(entry => {
+      if (onlyReview && !(entry.confidence === 'sure' && entry.is_correct === false)) return false;
+      if (kpFilter !== 'all' && entry.knowledge_point !== kpFilter) return false;
+      return true;
+    }),
+    [rawEntries, kpFilter, onlyReview],
   );
 
   const pendingMistakes = mistakeSummary.pendingMistakes;
   const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
 
   return (
-    <ScrollView contentContainerStyle={styles.scrollContent}>
+    <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
       <View style={styles.column}>
         <TopBar
           left={<BrandLockup />}
           right={
             mistakeSummary.masteredCount > 0 ? (
-              <StatusChip label={`已攻克 ${mistakeSummary.masteredCount} 题`} tone="success" />
+              <StatusChip label={`已攻克 ${mistakeSummary.masteredCount}`} tone="success" />
             ) : null
           }
-          title="错题本与记录"
+          title="错题本"
           subtitle={`已记录 ${items.length} 次作答 · 待攻克 ${pendingMistakes.length} 题`}
         />
 
-        <View accessibilityRole="tablist" style={styles.segmentRow}>
-          {[
-            { id: 'mistakes' as const, label: `错题本 (${mistakeSummary.allMistakes.length})` },
-            { id: 'bookmarks' as const, label: `收藏夹 (${bookmarkedQuestions.length})` },
-            { id: 'all' as const, label: `全部 (${items.length})` },
-          ].map(item => {
+        <View
+          accessibilityRole="tablist"
+          style={styles.segmentRow}
+          onLayout={event => {
+            const next = Math.max(0, event.nativeEvent.layout.width - SEG_PAD * 2 - 2);
+            if (Math.abs(next - segWidth) > 0.5) {
+              setSegWidth(next);
+              thumbX.setValue((next / tabs.length) * activeTabIdx);
+            }
+          }}
+        >
+          {eachSegW > 0 ? (
+            <Animated.View aria-hidden style={[styles.segmentThumb, { width: eachSegW, transform: [{ translateX: thumbX }] }]} />
+          ) : null}
+          {tabs.map(item => {
             const active = tab === item.id;
             return (
               <Pressable
@@ -112,11 +189,7 @@ export function ReviewScreen({
                 aria-selected={active}
                 onPress={() => setTab(item.id)}
                 android_ripple={{ color: palette.rippleTonal }}
-                style={({ pressed }) => [
-                  styles.segmentBtn,
-                  active && styles.segmentBtnActive,
-                  pressed && styles.pressed,
-                ]}
+                style={({ pressed }) => [styles.segmentBtn, pressed && styles.pressed]}
               >
                 <Text numberOfLines={1} style={[styles.segmentLabel, active && styles.segmentLabelActive]}>
                   {item.label}
@@ -126,25 +199,43 @@ export function ReviewScreen({
           })}
         </View>
 
-        <View style={styles.filterRow}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRail}>
           <Pressable
             accessibilityRole="button"
-            onPress={() => setKpFilter('all')}
+            onPress={() => {
+              setKpFilter('all');
+              setOnlyReview(false);
+            }}
             style={({ pressed }) => [
               styles.filterChip,
-              kpFilter === 'all' && styles.filterChipActive,
+              kpFilter === 'all' && !onlyReview && styles.filterChipActive,
               pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.filterText, kpFilter === 'all' && styles.filterTextActive]}>全部</Text>
+            <Text style={[styles.filterText, kpFilter === 'all' && !onlyReview && styles.filterTextActive]}>全部</Text>
           </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setOnlyReview(current => !current)}
+            style={({ pressed }) => [
+              styles.filterChip,
+              onlyReview && styles.filterChipReview,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={[styles.filterText, onlyReview && styles.filterTextReview]}>
+              值得复查{highConfWrongCount > 0 ? ` · ${highConfWrongCount}` : ''}
+            </Text>
+          </Pressable>
+
           {kpList.map(id => {
             const active = kpFilter === id;
             return (
               <Pressable
                 key={id}
                 accessibilityRole="button"
-                onPress={() => setKpFilter(id)}
+                onPress={() => setKpFilter(current => (current === id ? 'all' : id))}
                 style={({ pressed }) => [
                   styles.filterChip,
                   active && styles.filterChipActive,
@@ -157,56 +248,56 @@ export function ReviewScreen({
               </Pressable>
             );
           })}
-        </View>
+        </ScrollView>
 
         {tab === 'mistakes' && pendingMistakes.length > 0 ? (
-          <GlassCard variant="glass" style={styles.drillBanner}>
-            <View style={styles.drillBannerCopy}>
-              <Text style={type.subtitle}>错题专项巩固</Text>
-              <Text style={styles.helperText}>
-                还有 {pendingMistakes.length} 道错题待攻克。重练为本地巩固练习，不计入正式采集记录。
-              </Text>
+          <View style={styles.drillStrip}>
+            <View style={styles.drillStripCopy}>
+              <Text style={styles.drillStripTitle}>待攻克 {pendingMistakes.length} 道错题</Text>
+              <Text style={type.caption}>本地巩固，不计入正式采集记录</Text>
             </View>
-            <GlassButton
-              label={`开始错题重练（${pendingMistakes.length} 题）`}
-              onPress={() => onStartDrill(pendingMistakes)}
-            />
-          </GlassCard>
+            <GlassButton compact label="专项重练" onPress={() => onStartDrill(pendingMistakes)} />
+          </View>
         ) : null}
 
         {tab === 'bookmarks' && bookmarkedQuestions.length > 0 ? (
-          <GlassButton
-            label={`重练收藏题（${bookmarkedQuestions.length} 题）`}
-            variant="tonal"
-            onPress={() => onStartDrill(bookmarkedQuestions)}
-          />
+          <View style={styles.drillStrip}>
+            <View style={styles.drillStripCopy}>
+              <Text style={styles.drillStripTitle}>已收藏 {bookmarkedQuestions.length} 道重点题</Text>
+              <Text style={type.caption}>含主动收藏与建议巩固题</Text>
+            </View>
+            <GlassButton compact variant="tonal" label="重练收藏" onPress={() => onStartDrill(bookmarkedQuestions)} />
+          </View>
         ) : null}
 
         {filtered.length === 0 ? (
           <GlassCard variant="elevated" style={styles.emptyCard}>
             <Text style={type.subtitle}>
-              {tab === 'mistakes'
-                ? '当前筛选下没有错题'
-                : tab === 'bookmarks'
-                  ? '还没有收藏的题目'
-                  : '还没有作答记录'}
+              {onlyReview
+                ? '当前没有“值得复查”的题目'
+                : tab === 'mistakes'
+                  ? '当前筛选下没有错题'
+                  : tab === 'bookmarks'
+                    ? '还没有收藏的题目'
+                    : '还没有作答记录'}
             </Text>
             <Text style={styles.helperText}>
-              {tab === 'mistakes'
-                ? '保持当前节奏！答错的题目会自动汇总到这里，方便反复巩固。'
-                : tab === 'bookmarks'
-                  ? '在答题解析页或全部记录中点击书签图标，即可把重点题收进收藏夹。'
-                  : '完成第 1 道概率基础练习题后，这里会保存每道题的选项与完整解析。'}
+              {onlyReview
+                ? '“很有把握”但答错的题目会自动汇总在此，方便优先复查。'
+                : tab === 'mistakes'
+                  ? '保持当前节奏！答错的题目会自动汇总到这里，方便反复巩固。'
+                  : tab === 'bookmarks'
+                    ? '在答题解析页或记录中点击书签图标，即可把重点或低信心题收进收藏夹。'
+                    : '完成第 1 道概率基础练习题后，这里会保存每道题的选项与完整解析。'}
             </Text>
-            {items.length === 0 ? (
-              <GlassButton label="去练习" onPress={onGoPractice} />
-            ) : null}
+            {items.length === 0 ? <GlassButton label="去练习" onPress={onGoPractice} /> : null}
           </GlassCard>
         ) : (
           <View style={styles.list}>
             {filtered.map(entry => {
               const expanded = expandedKey === entry.key;
               const bookmarked = bookmarkSet.has(entry.question_id);
+              const highConfWrong = entry.confidence === 'sure' && entry.is_correct === false;
               const statusChip =
                 tab === 'mistakes'
                   ? entry.mastered
@@ -217,13 +308,17 @@ export function ReviewScreen({
                     : entry.is_correct
                       ? { label: '答对', tone: 'success' as const }
                       : { label: '答错', tone: 'error' as const };
+              const roleLabel = entry.item_role === 'variant' ? '变式' : entry.item_role === 'probe' ? '探针' : '';
 
               return (
                 <GlassCard key={entry.key} variant="elevated" style={styles.itemCard}>
                   <View style={styles.itemTop}>
                     <View style={styles.itemBadges}>
-                      <StatusChip label={knowledgeShortNames[entry.knowledge_point]} tone="primary" />
-                      <StatusChip label={entry.difficulty_level === 1 ? '基础' : '进阶'} tone="neutral" />
+                      <Text style={styles.itemMetaText}>
+                        {knowledgeShortNames[entry.knowledge_point]} · {entry.difficulty_level === 1 ? '基础' : '进阶'}
+                        {roleLabel ? ` · ${roleLabel}` : ''}
+                      </Text>
+                      {highConfWrong ? <StatusChip label="值得复查" tone="review" /> : null}
                       {statusChip ? <StatusChip label={statusChip.label} tone={statusChip.tone} /> : null}
                     </View>
                     <Pressable
@@ -233,10 +328,7 @@ export function ReviewScreen({
                       android_ripple={{ color: palette.rippleTonal, borderless: true }}
                       style={({ pressed }) => [styles.bookmarkBtn, pressed && styles.pressed]}
                     >
-                      <BookmarkIcon
-                        color={bookmarked ? palette.primary : palette.inkMuted}
-                        filled={bookmarked}
-                      />
+                      <BookmarkIcon color={bookmarked ? palette.primary : palette.inkMuted} filled={bookmarked} />
                     </Pressable>
                   </View>
 
@@ -250,13 +342,17 @@ export function ReviewScreen({
                     <View style={styles.metaRow}>
                       <Text style={[styles.metaText, tabularNums]}>
                         {entry.selected_option
-                          ? `你的选择 ${entry.selected_option} · 正确答案 ${entry.correct_option}`
-                          : `正确答案 ${entry.correct_option}`}
+                          ? `选 ${entry.selected_option} / 答 ${entry.correct_option}`
+                          : `答案 ${entry.correct_option}`}
+                        {entry.confidence ? ` · ${confidenceLabels[entry.confidence]}` : ''}
                         {entry.response_time_ms !== undefined
-                          ? ` · ${(entry.response_time_ms / 1000).toFixed(1)} 秒`
+                          ? ` · ${(entry.response_time_ms / 1000).toFixed(1)}s`
                           : ''}
                       </Text>
-                      <Text style={styles.expandText}>{expanded ? '收起解析 ▴' : '查看解析 ▾'}</Text>
+                      <View style={styles.expandRow}>
+                        <Text style={styles.expandText}>{expanded ? '收起' : '解析'}</Text>
+                        <ChevronIcon color={palette.primary} size={13} direction={expanded ? 'up' : 'down'} />
+                      </View>
                     </View>
                   </Pressable>
 
@@ -290,7 +386,7 @@ export function ReviewScreen({
                         })}
                       </View>
 
-                      <View style={styles.explanationBox}>
+                      <View style={styles.explanationBlock}>
                         <Text style={styles.explanationTitle}>解析</Text>
                         <Text style={type.body}>{entry.explanation}</Text>
                       </View>
@@ -310,80 +406,109 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: space.lg,
     paddingTop: space.md,
-    paddingBottom: space.xxl,
+    paddingBottom: floatingNavClearance,
   },
   column: {
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
-    gap: space.md,
+    gap: 14,
   },
   segmentRow: {
     flexDirection: 'row',
-    padding: 4,
-    borderRadius: radius.lg,
-    backgroundColor: palette.surfaceTonal,
+    padding: SEG_PAD,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255, 255, 255, 0.56)',
     borderWidth: 1,
-    borderColor: palette.borderSubtle,
-    gap: 4,
+    borderColor: palette.glassRim,
+    ...webGlassBlur(18, 170),
+    ...glassShadow,
+  },
+  segmentThumb: {
+    position: 'absolute',
+    left: SEG_PAD,
+    top: SEG_PAD,
+    bottom: SEG_PAD,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderWidth: 1,
+    borderColor: palette.glassRimTop,
+    boxShadow: '0px 3px 10px rgba(8, 99, 86, 0.12)',
   },
   segmentBtn: {
     flex: 1,
-    minHeight: touchMin,
-    borderRadius: radius.md,
+    minHeight: 42,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
-    overflow: 'hidden',
-  },
-  segmentBtnActive: {
-    backgroundColor: palette.surfaceElevated,
-    borderWidth: 1,
-    borderColor: palette.borderSubtle,
+    zIndex: 1,
   },
   segmentLabel: {
     color: palette.inkSecondary,
     fontSize: 13,
-    lineHeight: 18,
     fontWeight: '600',
   },
   segmentLabelActive: {
     color: palette.primary,
     fontWeight: '800',
   },
-  filterRow: {
+  filterRail: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space.sm,
+    gap: 8,
+    paddingVertical: 2,
   },
   filterChip: {
-    minHeight: 38,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    minHeight: 36,
+    paddingHorizontal: 13,
     borderRadius: radius.pill,
-    backgroundColor: '#F5FCFA',
+    backgroundColor: 'rgba(255, 255, 255, 0.62)',
     borderWidth: 1,
-    borderColor: palette.borderSubtle,
+    borderColor: palette.glassRim,
     justifyContent: 'center',
+    ...webGlassBlur(14, 155),
   },
   filterChipActive: {
     backgroundColor: palette.primary,
     borderColor: palette.primary,
   },
+  filterChipReview: {
+    backgroundColor: palette.reviewContainer,
+    borderColor: palette.reviewBorder,
+  },
   filterText: {
     color: palette.inkSecondary,
     fontSize: 12,
-    lineHeight: 17,
     fontWeight: '700',
   },
   filterTextActive: {
     color: palette.onPrimary,
   },
-  drillBanner: {
-    gap: space.md,
+  filterTextReview: {
+    color: palette.review,
   },
-  drillBannerCopy: {
-    gap: 4,
+  drillStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: radius.xl,
+    backgroundColor: 'rgba(255, 255, 255, 0.68)',
+    borderWidth: 1,
+    borderColor: palette.glassRim,
+    ...webGlassBlur(18, 170),
+    ...glassShadow,
+  },
+  drillStripCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  drillStripTitle: {
+    color: palette.ink,
+    fontSize: 14,
+    fontWeight: '800',
   },
   helperText: {
     color: palette.inkSecondary,
@@ -391,15 +516,17 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   emptyCard: {
-    padding: space.xl,
-    gap: space.md,
+    padding: 24,
+    gap: 12,
+    borderRadius: radius.xl,
   },
   list: {
-    gap: space.md,
+    gap: 12,
   },
   itemCard: {
-    padding: space.md,
-    gap: space.sm,
+    padding: 16,
+    gap: 10,
+    borderRadius: radius.xl,
   },
   itemTop: {
     flexDirection: 'row',
@@ -410,8 +537,14 @@ const styles = StyleSheet.create({
   itemBadges: {
     flex: 1,
     flexDirection: 'row',
+    alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 8,
+  },
+  itemMetaText: {
+    color: palette.inkSecondary,
+    fontSize: 12,
+    fontWeight: '700',
   },
   bookmarkBtn: {
     width: touchMin,
@@ -419,11 +552,11 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: -8,
-    marginTop: -6,
+    marginRight: -10,
+    marginVertical: -10,
   },
   itemPress: {
-    gap: space.sm,
+    gap: 10,
   },
   stem: {
     color: palette.ink,
@@ -439,22 +572,25 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   metaText: {
-    color: palette.inkSecondary,
+    color: palette.inkMuted,
     fontSize: 12,
-    lineHeight: 18,
     fontWeight: '600',
+  },
+  expandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
   },
   expandText: {
     color: palette.primary,
     fontSize: 12,
-    lineHeight: 18,
     fontWeight: '700',
   },
   detailBox: {
-    paddingTop: space.sm,
+    paddingTop: 12,
     borderTopWidth: 1,
     borderColor: palette.borderSubtle,
-    gap: space.md,
+    gap: 12,
   },
   optionList: {
     gap: 6,
@@ -462,11 +598,11 @@ const styles = StyleSheet.create({
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
-    paddingHorizontal: space.md,
+    gap: 10,
+    paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: radius.sm,
-    backgroundColor: '#F8FCFB',
+    backgroundColor: 'rgba(255, 255, 255, 0.56)',
     borderWidth: 1,
     borderColor: palette.borderSubtle,
   },
@@ -496,16 +632,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
   },
-  explanationBox: {
-    padding: space.md,
-    borderRadius: radius.md,
-    backgroundColor: palette.surfaceTonal,
+  explanationBlock: {
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderColor: palette.borderSubtle,
     gap: 4,
   },
   explanationTitle: {
     color: palette.primary,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '800',
   },
   pressed: {
     opacity: 0.85,

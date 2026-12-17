@@ -5,11 +5,13 @@ import {
   editQuestionInput,
   startQuestionInput,
   type Attempt,
+  type Confidence,
   type EditQuestion,
+  type ItemRole,
   type Option,
   type QuestionInput,
 } from './practice.ts';
-import { questions } from './questions.ts';
+import { findOfflineFollowupByCode, questions } from './questions.ts';
 
 export type ReviewQuestion = {
   question_id: string;
@@ -29,6 +31,8 @@ export type ReviewItem = ReviewQuestion & {
   response_time_ms: number;
   used_hint: boolean;
   option_change_count: number;
+  confidence?: Confidence | null;
+  item_role?: ItemRole;
   created?: string;
 };
 
@@ -72,9 +76,7 @@ export function defaultStudyData(): StudyData {
 
 function offlineQuestionById(questionId: string): ReviewQuestion | null {
   const match = /^probability-(\d+)$/.exec(questionId);
-  if (!match) return null;
-  const idx = Number(match[1]) - 1;
-  const q = questions[idx];
+  const q = match ? questions[Number(match[1]) - 1] : findOfflineFollowupByCode(questionId);
   if (!q) return null;
   return {
     question_id: questionId,
@@ -123,6 +125,8 @@ export function buildReviewItems(attempts: readonly (Attempt | OnlineAttempt)[])
       response_time_ms: attempt.response_time_ms,
       used_hint: attempt.used_hint,
       option_change_count: attempt.option_change_count,
+      confidence: attempt.confidence ?? null,
+      item_role: attempt.item_role ?? 'base',
       created: isOnlineAttempt(attempt) ? attempt.created : undefined,
     });
   }
