@@ -45,7 +45,7 @@
         <li><a href="#built-with">Built With</a></li>
       </ul>
     </li>
-    <li><a href="#core-features">Key Features (v1.0.0)</a></li>
+    <li><a href="#core-features">Key Features (v1.1.0)</a></li>
     <li><a href="#screenshots">Screenshots</a></li>
     <li><a href="#curriculum">Curriculum &amp; Question Bank</a></li>
     <li><a href="#getting-started">Development &amp; Deployment</a></li>
@@ -65,8 +65,8 @@
 The architecture strictly isolates **objective performance statistics** from **ML-estimated correctness probabilities**, prevents pre-attempt data leakage, and keeps local review drills separated from formal experiment collection data:
 
 - **Objective vs. Estimated Separation**: Overview separates factual accuracy and latency from model-predicted probability estimates.
-- **Leakage-Free Recommendation Loop**: 11 pre-attempt numerical features are computed strictly from attempts *before* question $t$, paired with rule guardrails.
-- **Offline Out-of-the-Box + Runtime Server Config**: Works offline immediately with 12 built-in sample questions, or connects to any LAN/HTTPS backend at runtime without rebuilding the APK.
+- **Leakage-Free Recommendation & Follow-Ups**: 11 pre-attempt numerical features are computed strictly from attempts *before* question $t$, paired with rule guardrails and non-chaining follow-ups keyed on pre-grading confidence.
+- **Offline Out-of-the-Box + Runtime Server Config**: Works offline immediately with 20 built-in sample questions (12 base + 8 variant/probe), auto-connects on same-origin hosted Web builds, or switches to any LAN/public backend at runtime without rebuilding the APK.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -84,22 +84,23 @@ The architecture strictly isolates **objective performance statistics** from **M
 
 <!-- CORE FEATURES -->
 <a id="core-features"></a>
-## Key Features (v1.0.0)
+## Key Features (v1.1.0)
 
-- **Material 3 Four-Tab Shell**
-  - Clean bottom navigation (**Practice / Mistakes / Overview / Profile**) with consistent-stroke geometric icons; automatically hides during active practice, drills, and full-screen formula lookup.
+- **Liquid Glass Redesign & Four-Tab Shell**
+  - Redesigned across `src/ui/` with zero new native dependencies: dual-lens Liquid Glass surfaces and ambient backdrop, a floating sliding-thumb bottom bar (**Practice / Mistakes / Overview / Profile**), consistent-stroke geometric icons, and reduced-motion support; automatically hides during active practice, drills, and full-screen formula lookup.
 - **Dual Mode & Runtime Server Configuration**
-  - Ships with 12 sample questions for instant offline use; includes an expandable **"Connect Online Server"** panel with `/api/health` probing, Android loopback-IP hints, persistent server URLs, and persistent login sessions across app restarts.
-- **Focused Practice & Behavioral Telemetry**
-  - Automatic per-question timer that **pauses while backgrounded or screen-locked**, tracking hint usage and option switches accurately; includes Android haptic vibration feedback, optional timer hiding, and one-tap question bookmarking.
-- **Adaptive Selection & Transparent Debug Panel**
-  - Supports `collect_only` (balanced coverage across knowledge point × difficulty), `cold_start` (first 4 baseline questions), and `model_active` (wrong-streak consolidation guardrail when $\ge 2$ consecutive misses occur + `[0.55, 0.80]` optimal zone targeting `0.68`), with an expandable candidate-score debug drawer.
+  - Ships with 12 base sample questions and 8 paired variant/probe items for instant offline use; same-origin Web builds served by FastAPI auto-connect automatically; includes an expandable **"Connect Online Server"** panel with `/api/health` probing (including `v1.1.0` version reporting), Android loopback-IP hints, persistent server URLs, and persistent login sessions across restarts.
+- **Focused Practice & 3-Tier Confidence Telemetry**
+  - After picking an option, tap **"Guess / Unsure / Sure"** directly to submit and capture confidence *before* grading; high-confidence wrong answers are flagged **"Worth Reviewing"**; the per-question timer **pauses while backgrounded or screen-locked**, tracking hint usage and option switches alongside Android haptics, optional timer hiding, and bookmarking. Progress separates `base x / N` from follow-up badges without incrementing the base counter during follow-ups.
+- **Adaptive Selection, Non-Chaining Follow-Ups & Debug Panel**
+  - Supports `collect_only` (balanced coverage across knowledge point × difficulty), `cold_start` (first 4 baseline questions), and `model_active` (wrong-streak consolidation guardrail when $\ge 2$ consecutive misses occur + `[0.55, 0.80]` optimal zone targeting `0.68`).
+  - Enables **non-chaining follow-ups** in both `collect_only` and `model_active`: the first 4 warmup steps avoid anchors and never trigger follow-ups; starting at step 5, answering an anchor correctly triggers a **variant** on low/medium confidence (`guess` / `unsure`) or a **counterexample probe** on high confidence (`sure`), served at most once per round and always returning to a base item afterward. An expandable recommendation drawer shows candidate scores and decision reasons.
 - **Mistake Notebook, Bookmarks & Local Drills**
-  - Filterable across **Mistakes / Bookmarks / All Attempts** and all 4 knowledge points with full expandable option breakdowns and explanations; run **local consolidation drills** that mark cleared mistakes as mastered without polluting backend study records.
+  - Filterable across **Mistakes / Bookmarks / All**, the **"Worth Reviewing"** high-confidence-wrong filter, and all 4 knowledge points with full expandable option breakdowns and explanations; run **local consolidation drills** that mark cleared mistakes as mastered without polluting backend study records.
 - **Probability Formula & Pitfall Quick Reference**
   - Structured Unicode formulas, common traps, and worked examples for all 4 topics, accessible from both the Home quick-action grid and Profile tab.
 - **Dual-Card Learning Overview**
-  - **Actual Performance** shows total/recent accuracy, average time, a **12-question recent outcome trend**, current/best streaks, hint & option-change rates, and per-topic progress bars; **Model Estimates** renders a distinct cool-blue card for pre-attempt predicted probabilities.
+  - **Actual Performance** shows total/recent accuracy, average time, a **12-question recent outcome trend**, current/best streaks, hint & option-change rates, and per-topic confidence, follow-up, and progress bars (tapping a topic jumps straight to the matching Mistake Notebook filter); **Model Estimates** renders a distinct cool-blue card for pre-attempt predicted probabilities.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -109,7 +110,7 @@ The architecture strictly isolates **objective performance statistics** from **M
 <a id="screenshots"></a>
 ## Screenshots
 
-Captured directly from the running mobile viewport:
+Captured directly from the running mobile viewport (currently showing `v1.0.0` screenshots; updated `v1.1.0` captures pending real-device walkthrough):
 
 <div align="center">
   <table>
@@ -155,7 +156,7 @@ Captured directly from the running mobile viewport:
 <a id="curriculum"></a>
 ## Curriculum & Question Bank
 
-The repository includes **36** Probability Basics multiple-choice questions with strict test/pilot isolation:
+The repository includes **60** Probability Basics multiple-choice questions (36 base + 24 paired follow-up items) with strict test/pilot isolation:
 
 | Code | Topic | Core Coverage |
 | :--- | :--- | :--- |
@@ -164,8 +165,8 @@ The repository includes **36** Probability Basics multiple-choice questions with
 | `independence` | Independence & Mutual Exclusivity | Independent product rule, distinguishing mutual exclusivity vs. independence, at-least-once |
 | `expectation_variance` | Expectation & Variance Properties | Bernoulli & discrete expectation, `E(aX+b)`, `D(aX+b) = a²D(X)` |
 
-- **Public Sample Bank (12 items)**: Available offline and for the `DEMO-2026` test account (2 basic + 1 advanced per topic).
-- **Formal Pilot Bank (24 items)**: Served exclusively to online pilot accounts; question endpoints never leak answers or explanations prior to submission.
+- **Public Sample Bank (20 items)**: Available offline and for the `DEMO-2026` test account — 12 base items (2 basic + 1 advanced per topic, including 1 anchor each) plus 8 paired follow-ups (4 variants + 4 probes); a round completes all 12 base items (**12–16 items** total).
+- **Formal Pilot Bank (40 items)**: Served exclusively to online pilot accounts — 24 base items (6 per topic, including 2 anchors each) plus 16 paired follow-ups (8 variants + 8 probes); a round completes all 24 base items (**24–32 items** total). Question endpoints never leak answers or explanations prior to submission.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -210,7 +211,15 @@ To keep this README focused on product capabilities, **all local setup instructi
 ## Version & Roadmap
 
 <a id="changelog-anchor"></a>
-### Current Release: `v1.0.0`
+### Current Release: `v1.1.0`
+
+- [x] 3-tier confidence direct-submit (`guess` / `unsure` / `sure`) with "Worth Reviewing" tagging and filtering for high-confidence misses
+- [x] Expanded bank to 60 items (+24 paired variant/probe follow-ups), with offline sample parity
+- [x] Non-chaining follow-up routing (4-step warmup off anchors, step 5+ triggers, once per round, capped base count)
+- [x] Zero-dependency Liquid Glass UI redesign, Overview → Mistake Notebook cross-tab jump, and `nᵏ` formula formatting fix
+- [x] Added PocketBase migration `1796867500_add_confidence_and_followups.js` (nullable `confidence` preserving legacy attempts), fixed same-origin Web auto-connect, and exposed `version` on `/api/health`
+
+### Previous Release: `v1.0.0`
 
 - [x] 4 Probability Basics topics, 36 questions, and strict test/pilot isolation
 - [x] Material 3 × Liquid Glass UI overhaul with 4-tab navigation
@@ -219,16 +228,17 @@ To keep this README focused on product capabilities, **all local setup instructi
 - [x] Recent 12-item outcome timeline, streaks, and separated Actual vs. Model Overview cards
 - [x] Signed standalone Android Release APK build pipeline
 
-### Planned (`v1.1+`)
+### Planned (`v1.2+`)
 
-- [ ] Real pilot batch evaluation report and cross-validated model comparison
+- [ ] Stage 1 pilot collection, paired follow-up statistics, and leakage-free confidence ablation report
+- [ ] Updated `v1.1.0` device screenshots
 - [ ] Custom topic/length timed quiz mode
 - [ ] Dark theme support and multi-topic question bank expansion
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
-[version-shield]: https://img.shields.io/badge/Version-v1.0.0-086356?style=for-the-badge
+[version-shield]: https://img.shields.io/badge/Version-v1.1.0-086356?style=for-the-badge
 [changelog-anchor]: #changelog-anchor
 [platform-shield]: https://img.shields.io/badge/Platform-Android%20%7C%20Web-12806E?style=for-the-badge
 [expo-shield]: https://img.shields.io/badge/Expo-58-1B1F23?style=for-the-badge&logo=expo&logoColor=white
