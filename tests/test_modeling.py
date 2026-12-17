@@ -52,6 +52,57 @@ class ModelingTest(unittest.TestCase):
         result = recommend("model_active", history[:-1], questions, [], 1, lambda _: self.fail("premature prediction"))
         self.assertEqual(result["mode"], "cold_start")
 
+    def test_followup_routing_handles_variant_probe_warmup_and_no_chaining(self):
+        points = ("classical_prob", "conditional_prob", "independence", "expectation_variance")
+        questions = [
+            {"id": f"{p}-b1", "code": f"{p}-1", "knowledge_point": p, "difficulty_level": 1, "item_role": "base"}
+            for p in points
+        ] + [
+            {"id": f"{p}-a", "code": f"{p}-a", "knowledge_point": p, "difficulty_level": 2, "item_role": "base"}
+            for p in points
+        ] + [
+            {"id": "cp-v", "code": "cp-v", "knowledge_point": "classical_prob", "difficulty_level": 2,
+             "item_role": "variant", "anchor_code": "classical_prob-a"},
+            {"id": "cp-p", "code": "cp-p", "knowledge_point": "classical_prob", "difficulty_level": 2,
+             "item_role": "probe", "anchor_code": "classical_prob-a"},
+        ]
+        # Warmup (steps 1..4) stays off anchors and picks basic questions first.
+        warmup_hist = []
+        for step in range(1, 5):
+            res = recommend("collect_only", warmup_hist, questions, warmup_hist, step, seed="s1")
+            q = res["question"]
+            self.assertEqual((q["item_role"], q["difficulty_level"]), ("base", 1))
+            warmup_hist.append({**q, "question_id": q["id"], "step_index": step, "is_correct": True, "confidence": "sure"})
+        # Non-high confidence correct on anchor -> variant (both collect_only and model_active).
+        anchor_row = {
+            "question_id": "classical_prob-a", "knowledge_point": "classical_prob", "difficulty_level": 2,
+            "item_role": "base", "step_index": 5, "is_correct": True, "confidence": "unsure",
+            "response_time_ms": 5000, "used_hint": False,
+        }
+        v_res = recommend("collect_only", [*warmup_hist, anchor_row], questions, [*warmup_hist, anchor_row], 6)
+        self.assertEqual((v_res["question"]["id"], v_res["decision_reason"]), ("cp-v", "rule_low_conf_correct_variant"))
+        # High confidence correct on anchor -> probe, with predicted_prob in model_active.
+        sure_row = {**anchor_row, "confidence": "sure"}
+        p_res = recommend(
+            "model_active",
+            [{**r, "response_time_ms": 5000, "used_hint": False} for r in warmup_hist] + [sure_row],
+            questions, [*warmup_hist, sure_row], 6, lambda _: [0.62],
+        )
+        self.assertEqual((p_res["question"]["id"], p_res["decision_reason"], p_res["predicted_prob"]),
+                         ("cp-p", "rule_high_conf_correct_probe", 0.62))
+        # High confidence wrong or follow-up itself never triggers another follow-up.
+        wrong_row = {**anchor_row, "is_correct": False, "confidence": "sure"}
+        w_res = recommend("collect_only", [*warmup_hist, wrong_row], questions, [*warmup_hist, wrong_row], 6)
+        self.assertEqual(w_res["question"]["item_role"], "base")
+        chain_row = {**v_res["question"], "question_id": "cp-v", "step_index": 6, "is_correct": True, "confidence": "sure"}
+        c_res = recommend("collect_only", [*warmup_hist, anchor_row, chain_row], questions,
+                          [*warmup_hist, anchor_row, chain_row], 7)
+        self.assertEqual(c_res["question"]["item_role"], "base")
+        # base_limit stops after all base questions once no follow-up is pending.
+        done_res = recommend("collect_only", [*warmup_hist, anchor_row, chain_row], questions,
+                             [*warmup_hist, anchor_row, chain_row], 7, base_limit=5)
+        self.assertIsNone(done_res["question"])
+
     def test_attempt_view_includes_review_snapshot_when_question_provided(self):
         rec = {
             **record(0, correct=False),
