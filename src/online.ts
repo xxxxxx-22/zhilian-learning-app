@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clearStoredAccount, loadStoredAccount, saveStoredAccount, type StorageAdapter } from './config.ts';
-import { editQuestionInput, startQuestionInput, type Attempt, type EditQuestion, type Option, type QuestionInput } from './practice.ts';
+import { editQuestionInput, startQuestionInput, type Attempt, type Confidence, type EditQuestion, type ItemRole, type Option, type QuestionInput } from './practice.ts';
 
 export const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '') ?? '';
 
 export type QuestionView = {
+  code?: string;
   stem: string;
   knowledge_point: Attempt['knowledge_point'];
   difficulty_level: 1 | 2;
+  item_role?: ItemRole;
+  anchor_code?: string;
   options: Record<Option, string>;
   hint_text: string;
 };
@@ -34,6 +37,8 @@ export type OnlineAttempt = Attempt & Prediction & {
 export type NextQuestion = Prediction & {
   question: (QuestionView & { id: string }) | null;
   step_index: number;
+  base_completed?: number;
+  followup_completed?: number;
   candidates: {
     question_id: string;
     knowledge_point: Attempt['knowledge_point'];
@@ -46,15 +51,19 @@ export type Feedback = {
   attempt: Attempt;
   correct_option: Option;
   explanation: string;
+  next_role?: ItemRole | null;
+  session_complete?: boolean;
 };
 
-export type HealthStatus = { status: string; mode: string; model_loaded: boolean };
+export type HealthStatus = { status: string; version?: string; mode: string; model_loaded: boolean };
 
 type OnlineFeedback = Feedback & { attempt: OnlineAttempt };
 type Account = { token: string; name: string };
 type Session = { session_id: string; mode: Mode; total: number; next: NextQuestion };
 type History = { name: string; attempts: OnlineAttempt[] };
-type Submission = Pick<Attempt, 'step_index' | 'question_id' | 'selected_option' | 'response_time_ms' | 'used_hint' | 'option_change_count'>;
+type Submission = Pick<Attempt, 'step_index' | 'question_id' | 'selected_option' | 'response_time_ms' | 'used_hint' | 'option_change_count'> & {
+  confidence: Confidence | null;
+};
 
 export class ApiError extends Error {
   readonly status: number;
@@ -109,7 +118,12 @@ export function createApi(baseUrl: string) {
   };
 }
 
-export function buildSubmission(next: NextQuestion, input: QuestionInput, now: number): Submission | null {
+export function buildSubmission(
+  next: NextQuestion,
+  input: QuestionInput,
+  now: number,
+  confidence: Confidence | null = null,
+): Submission | null {
   if (!next.question || !input.selectedOption) return null;
   return {
     step_index: next.step_index,
@@ -118,6 +132,7 @@ export function buildSubmission(next: NextQuestion, input: QuestionInput, now: n
     response_time_ms: Math.max(0, Math.round(now - input.startedAt)),
     used_hint: input.usedHint,
     option_change_count: input.optionChanges,
+    confidence,
   };
 }
 
@@ -301,7 +316,7 @@ export function useOnlinePractice(baseUrl: string = apiUrl, storage?: StorageAda
     } : current);
   }
 
-  function advance() {
+  function advance(confidence?: Confidence | null) {
     if (!account || !round || busyRef.current) return;
     const { token } = account;
     if (!round.next.question) {
@@ -319,7 +334,7 @@ export function useOnlinePractice(baseUrl: string = apiUrl, storage?: StorageAda
       });
       return;
     }
-    const submission = round.submission ?? buildSubmission(round.next, round.input, performance.now());
+    const submission = round.submission ?? buildSubmission(round.next, round.input, performance.now(), confidence ?? null);
     if (!submission) return;
     setRound({ ...round, submission });
     void run(async () => {

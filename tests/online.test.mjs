@@ -35,7 +35,9 @@ test('online submission records only the answer and locally measured behavior', 
     response_time_ms: 1600,
     used_hint: true,
     option_change_count: 1,
+    confidence: null,
   });
+  assert.equal(buildSubmission(next, input, 4000, 'sure')?.confidence, 'sure');
 });
 
 test('history uses session and step to dedupe a replay and takes each latest model prediction', () => {

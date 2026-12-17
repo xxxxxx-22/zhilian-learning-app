@@ -3,7 +3,16 @@ import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import type { StudyPreferences } from '../study';
 import { BrandLockup, GlassButton, GlassCard, NoticeBanner, StatusChip, TopBar } from './components';
 import { FormulaAccordionList } from './FormulaSheet';
-import { palette, radius, space, tabularNums, touchMin, type } from './tokens';
+import {
+  APP_VERSION,
+  floatingNavClearance,
+  palette,
+  radius,
+  space,
+  tabularNums,
+  touchMin,
+  type,
+} from './tokens';
 
 export function ProfileScreen({
   mode,
@@ -33,39 +42,37 @@ export function ProfileScreen({
   const isOnline = mode === 'online';
 
   return (
-    <ScrollView contentContainerStyle={styles.scrollContent}>
+    <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
       <View style={styles.column}>
         <TopBar
           left={<BrandLockup />}
-          right={<StatusChip label={isOnline ? '在线练习' : '离线预览'} tone={isOnline ? 'primary' : 'neutral'} />}
+          right={<StatusChip label={`${isOnline ? '在线' : '离线'} · v${APP_VERSION}`} tone={isOnline ? 'primary' : 'neutral'} />}
           title="我的"
-          subtitle="账号信息、练习偏好与概率速查"
+          subtitle="账号信息、练习偏好与概率公式速查"
         />
 
-        <GlassCard variant="glass">
-          <View style={styles.accountRow}>
-            <View style={styles.accountCopy}>
-              <Text style={type.headline}>{accountName}</Text>
-              <Text numberOfLines={1} style={styles.secondaryText}>
-                {isOnline && serverUrl ? `服务地址：${serverUrl}` : '离线样题模式 · 数据仅保存在本机'}
-              </Text>
-            </View>
+        <GlassCard variant="elevated" style={styles.plane}>
+          <View style={styles.accountCopy}>
+            <Text style={type.headline}>{accountName}</Text>
+            <Text numberOfLines={1} style={styles.secondaryText}>
+              {isOnline && serverUrl ? `服务地址：${serverUrl}` : '离线样题模式 · 数据仅保存在本机'}
+            </Text>
           </View>
 
-          <View style={styles.statGrid}>
+          <View style={styles.statStrip}>
             <View style={styles.statCell}>
+              <Text style={[styles.statValue, tabularNums]}>{attemptCount}</Text>
               <Text style={type.caption}>累计作答</Text>
-              <Text style={[styles.statValue, tabularNums]}>{attemptCount} 题</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statCell}>
+              <Text style={[styles.statValue, tabularNums]}>{bookmarkCount}</Text>
               <Text style={type.caption}>已收藏</Text>
-              <Text style={[styles.statValue, tabularNums]}>{bookmarkCount} 题</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statCell}>
+              <Text style={[styles.statValue, styles.statValuePrimary, tabularNums]}>{masteredCount}</Text>
               <Text style={type.caption}>已攻克</Text>
-              <Text style={[styles.statValue, tabularNums]}>{masteredCount} 题</Text>
             </View>
           </View>
 
@@ -76,10 +83,8 @@ export function ProfileScreen({
           />
         </GlassCard>
 
-        <GlassCard variant="elevated">
-          <Text accessibilityRole="header" style={type.title}>
-            练习偏好
-          </Text>
+        <GlassCard variant="glass" style={styles.plane}>
+          <Text accessibilityRole="header" style={type.title}>练习偏好</Text>
 
           <View style={styles.switchRow}>
             <View style={styles.switchCopy}>
@@ -98,7 +103,7 @@ export function ProfileScreen({
           <View style={[styles.switchRow, styles.switchRowBorder]}>
             <View style={styles.switchCopy}>
               <Text style={styles.switchTitle}>答题触感震动反馈</Text>
-              <Text style={styles.secondaryText}>在 Android 设备上选择选项和提交答案时提供轻震动反馈</Text>
+              <Text style={styles.secondaryText}>在 Android 设备上选择选项和按把握度提交时提供轻震动</Text>
             </View>
             <Switch
               accessibilityLabel="答题触感震动反馈"
@@ -118,12 +123,7 @@ export function ProfileScreen({
               <Text style={styles.switchTitle}>确认清空本机收藏与攻克记录？</Text>
               <Text style={styles.secondaryText}>此操作仅重置本机标记，不会删除服务器历史作答。</Text>
               <View style={styles.confirmActions}>
-                <GlassButton
-                  compact
-                  variant="ghost"
-                  label="取消"
-                  onPress={() => setConfirmClear(false)}
-                />
+                <GlassButton compact variant="ghost" label="取消" onPress={() => setConfirmClear(false)} />
                 <GlassButton
                   compact
                   label="确认清空"
@@ -148,9 +148,7 @@ export function ProfileScreen({
         </GlassCard>
 
         <View style={styles.formulaSection}>
-          <Text accessibilityRole="header" style={type.title}>
-            概率公式与易错点速查
-          </Text>
+          <Text accessibilityRole="header" style={type.title}>概率公式与易错点速查</Text>
           <FormulaAccordionList />
         </View>
       </View>
@@ -162,21 +160,20 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: space.lg,
     paddingTop: space.md,
-    paddingBottom: space.xxl,
+    paddingBottom: floatingNavClearance,
   },
   column: {
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
-    gap: space.lg,
+    gap: 16,
   },
-  accountRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  plane: {
+    padding: 20,
+    gap: 16,
+    borderRadius: radius.xxl,
   },
   accountCopy: {
-    flex: 1,
     gap: 4,
   },
   secondaryText: {
@@ -184,14 +181,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
   },
-  statGrid: {
+  statStrip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: space.md,
-    paddingHorizontal: space.sm,
-    borderRadius: radius.md,
-    backgroundColor: palette.surfaceTonal,
-    borderWidth: 1,
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
     borderColor: palette.borderSubtle,
   },
   statCell: {
@@ -202,24 +197,27 @@ const styles = StyleSheet.create({
   statDivider: {
     width: 1,
     height: 28,
-    backgroundColor: palette.border,
+    backgroundColor: palette.borderSubtle,
   },
   statValue: {
     color: palette.ink,
-    fontSize: 17,
-    lineHeight: 23,
+    fontSize: 22,
+    lineHeight: 28,
     fontWeight: '800',
+  },
+  statValuePrimary: {
+    color: palette.primary,
   },
   switchRow: {
     minHeight: touchMin,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space.md,
-    paddingVertical: space.xs,
+    gap: 12,
+    paddingVertical: 4,
   },
   switchRowBorder: {
-    paddingTop: space.md,
+    paddingTop: 14,
     borderTopWidth: 1,
     borderColor: palette.borderSubtle,
   },
@@ -234,19 +232,20 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   confirmBox: {
-    padding: space.md,
-    borderRadius: radius.md,
+    padding: 14,
+    borderRadius: radius.lg,
     backgroundColor: palette.warningContainer,
     borderWidth: 1,
     borderColor: palette.warningBorder,
-    gap: space.sm,
+    gap: 8,
   },
   confirmActions: {
     flexDirection: 'row',
-    gap: space.sm,
-    paddingTop: space.xs,
+    gap: 8,
+    paddingTop: 4,
   },
   formulaSection: {
-    gap: space.md,
+    gap: 12,
+    marginTop: 4,
   },
 });

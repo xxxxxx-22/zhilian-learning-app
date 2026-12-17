@@ -29,6 +29,9 @@ test('records only the first valid submission, including the time, hint and opti
     response_time_ms: 2500,
     used_hint: true,
     option_change_count: 1,
+    confidence: null,
+    item_role: 'base',
+    anchor_question_id: null,
   }]);
   assert.equal(reducePractice(state, { type: 'submit', now: 5000 }), state);
   assert.equal(reducePractice(state, { type: 'select', option: 'B' }), state);
@@ -85,4 +88,34 @@ test('overview derives actual results and excludes time spent away from the prac
   assert.deepEqual(summary.knowledgePoints.map(({ count, accuracy }) => [count, accuracy]), [
     [3, 2 / 3], [3, 1], [0, null], [0, null],
   ]);
+});
+
+test('offline practice triggers non-chaining variant or probe follow-ups on anchor questions', () => {
+  let state = startPractice(0);
+  // Advance past prob-01 (non-anchor)
+  state = reducePractice(state, { type: 'select', option: 'B' });
+  state = reducePractice(state, { type: 'submit', now: 500, confidence: 'sure' });
+  state = reducePractice(state, { type: 'next', now: 600 });
+  assert.equal(state.questionIndex, 1);
+  assert.equal(state.activeFollowupCode, null);
+
+  // prob-02 (anchor): unsure + correct -> prob-02-v
+  state = reducePractice(state, { type: 'select', option: 'B' });
+  state = reducePractice(state, { type: 'submit', now: 1200, confidence: 'unsure' });
+  state = reducePractice(state, { type: 'next', now: 1300 });
+  assert.equal(state.activeFollowupCode, 'prob-02-v');
+  assert.equal(state.questionIndex, 1);
+  assert.equal(state.followupCount, 1);
+
+  // Follow-up itself never chains even on sure + correct
+  state = reducePractice(state, { type: 'select', option: 'B' });
+  state = reducePractice(state, { type: 'submit', now: 2000, confidence: 'sure' });
+  state = reducePractice(state, { type: 'next', now: 2100 });
+  assert.equal(state.activeFollowupCode, null);
+  assert.equal(state.questionIndex, 2);
+
+  const summary = summarizeAttempts(state.attempts);
+  assert.equal(summary.lowConfCorrectCount, 1);
+  assert.equal(summary.followupTotalCount, 1);
+  assert.equal(summary.followupCorrectCount, 1);
 });
