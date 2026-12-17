@@ -304,6 +304,7 @@ export function HomeScreen({
   practiceLabel,
   attempts,
   pendingMistakesCount = 0,
+  highConfWrongCount = 0,
   busy = false,
   error = '',
   onStartPractice,
@@ -317,6 +318,7 @@ export function HomeScreen({
   practiceLabel: string;
   attempts: readonly Attempt[];
   pendingMistakesCount?: number;
+  highConfWrongCount?: number;
   busy?: boolean;
   error?: string;
   onStartPractice: () => void;
@@ -378,9 +380,9 @@ export function HomeScreen({
                 <View style={styles.inlineStatDivider} />
                 <View style={styles.inlineStatCell}>
                   <Text style={[styles.inlineStatValue, styles.inlineStatPrimary, tabularNums]}>
-                    {formatAccuracy(summary.accuracy)}
+                    {formatAccuracy(summary.baseAccuracy)}
                   </Text>
-                  <Text style={type.caption}>历史正确率</Text>
+                  <Text style={type.caption}>主干正确率</Text>
                 </View>
                 <View style={styles.inlineStatDivider} />
                 <View style={styles.inlineStatCell}>
@@ -414,7 +416,7 @@ export function HomeScreen({
           >
             <View style={styles.weakDot} />
             <Text style={styles.weakText}>
-              建议关注：{knowledgeShortNames[summary.weakestKnowledgePoint.id]}（{formatAccuracy(summary.weakestKnowledgePoint.accuracy)}）
+              建议关注：{knowledgeShortNames[summary.weakestKnowledgePoint.id]}（{formatAccuracy(summary.weakestKnowledgePoint.baseAccuracy ?? summary.weakestKnowledgePoint.accuracy)}）
             </Text>
             <ChevronIcon color={palette.warning} size={14} direction="right" />
           </Pressable>
@@ -434,8 +436,8 @@ export function HomeScreen({
             </View>
             <Text style={type.subtitle}>错题巩固</Text>
             <Text style={type.caption}>
-              {summary.highConfWrongCount > 0
-                ? `${pendingMistakesCount} 题待攻克 · ${summary.highConfWrongCount} 复查`
+              {highConfWrongCount > 0
+                ? `${pendingMistakesCount} 题待攻克 · ${highConfWrongCount} 复查`
                 : pendingMistakesCount > 0
                   ? `待攻克 ${pendingMistakesCount} 题`
                   : '暂无待攻克错题'}

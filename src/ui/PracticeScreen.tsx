@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
-import { confidenceLabels, isHighConfWrong, isLowConfCorrect } from '../learning';
+import { confidenceLabels, isHighConfWrong, isLowConfCorrect, type RoleBreakdown } from '../learning';
 import type { Feedback, NextQuestion, QuestionView } from '../online';
 import type { Confidence, EditQuestion, Option, QuestionInput } from '../practice';
 import {
@@ -24,7 +24,6 @@ import {
   knowledgeShortNames,
   modeLabels,
   palette,
-  primaryLensShadow,
   radius,
   space,
   tabularNums,
@@ -70,7 +69,8 @@ function ConfidenceLensButton({
 
   const isSure = tier.id === 'sure';
   const isUnsure = tier.id === 'unsure';
-  const tintColor = isSure && !disabled ? palette.onPrimary : isUnsure ? palette.cerulean : palette.warning;
+  // Equal tonal visual weight across all three tiers so no confidence level looks pre-favored.
+  const tintColor = isSure ? palette.primary : isUnsure ? palette.cerulean : palette.warning;
   const finalColor = disabled ? palette.inkMuted : tintColor;
 
   return (
@@ -84,7 +84,7 @@ function ConfidenceLensButton({
         onPressOut={() => springTo(1)}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        android_ripple={{ color: isSure ? palette.ripplePrimary : palette.rippleTonal }}
+        android_ripple={{ color: palette.rippleTonal }}
         style={({ pressed }) => [
           styles.confBtn,
           tier.id === 'guess' && styles.confBtnGuess,
@@ -186,6 +186,7 @@ export function PracticeScreen({
   roundWrongCount = 0,
   roundHighConfWrongCount = 0,
   roundAverageTimeMs = null,
+  roundByRole,
   locked = false,
   busy = false,
   error = '',
@@ -216,6 +217,7 @@ export function PracticeScreen({
   roundWrongCount?: number;
   roundHighConfWrongCount?: number;
   roundAverageTimeMs?: number | null;
+  roundByRole?: RoleBreakdown;
   locked?: boolean;
   busy?: boolean;
   error?: string;
@@ -276,7 +278,14 @@ export function PracticeScreen({
         : '下一题';
   const primaryLabel = busy ? '正在处理…' : actionLabel ?? (finished ? '再练一次' : nextLabel);
   const totalAnswered = Math.max(completed, doneBase + followupCompleted);
-  const roundAccuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+  const fallbackBaseCount = doneBase || total;
+  const baseStat = roundByRole?.base ?? {
+    count: fallbackBaseCount,
+    correct: Math.min(correctCount, fallbackBaseCount),
+    accuracy: fallbackBaseCount > 0 ? Math.min(correctCount, fallbackBaseCount) / fallbackBaseCount : null,
+  };
+  const variantStat = roundByRole?.variant ?? { count: 0, correct: 0, accuracy: null };
+  const probeStat = roundByRole?.probe ?? { count: 0, correct: 0, accuracy: null };
 
   function vibrate(ms: number) {
     if (Platform.OS === 'android' && haptics) Vibration.vibrate(ms);
@@ -540,7 +549,7 @@ export function PracticeScreen({
                 </View>
               )}
 
-              {decision ? <RecommendationPanel decision={decision} /> : null}
+              {submitted && decision ? <RecommendationPanel decision={decision} /> : null}
             </>
           ) : (
             <GlassCard variant="elevated" style={styles.completionCard}>
@@ -553,20 +562,40 @@ export function PracticeScreen({
                 </Text>
 
                 <View style={styles.completionHero}>
-                  <Text style={[styles.completionBig, tabularNums]}>{roundAccuracy}%</Text>
+                  <Text style={[styles.completionBig, tabularNums]}>{formatAccuracy(baseStat.accuracy)}</Text>
                   <Text style={styles.completionBigLabel}>
-                    本轮正确率 · 答对 {correctCount} / {totalAnswered}
+                    主干题正确率 · 答对 {baseStat.correct} / {baseStat.count}
                   </Text>
                 </View>
 
                 <View style={styles.completionStrip}>
                   <View style={styles.completionCell}>
-                    <Text style={type.caption}>主干 / 追问</Text>
+                    <Text style={type.caption}>主干 · {formatAccuracy(baseStat.accuracy)}</Text>
                     <Text style={[styles.completionValue, tabularNums]}>
-                      {total} / {followupCompleted}
+                      {baseStat.count > 0 ? `${baseStat.correct}/${baseStat.count}` : '—'}
                     </Text>
                   </View>
                   <View style={styles.completionDivider} />
+                  <View style={styles.completionCell}>
+                    <Text style={type.caption}>
+                      {variantStat.count > 0 ? `变式 · ${formatAccuracy(variantStat.accuracy)}` : '变式 · 0 题'}
+                    </Text>
+                    <Text style={[styles.completionValue, tabularNums]}>
+                      {variantStat.count > 0 ? `${variantStat.correct}/${variantStat.count}` : '—'}
+                    </Text>
+                  </View>
+                  <View style={styles.completionDivider} />
+                  <View style={styles.completionCell}>
+                    <Text style={type.caption}>
+                      {probeStat.count > 0 ? `探针 · ${formatAccuracy(probeStat.accuracy)}` : '探针 · 0 题'}
+                    </Text>
+                    <Text style={[styles.completionValue, tabularNums]}>
+                      {probeStat.count > 0 ? `${probeStat.correct}/${probeStat.count}` : '—'}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={[styles.completionStrip, styles.completionStripSecondary]}>
                   <View style={styles.completionCell}>
                     <Text style={type.caption}>值得复查</Text>
                     <Text style={[styles.completionValue, roundHighConfWrongCount > 0 && { color: palette.review }, tabularNums]}>
@@ -1085,6 +1114,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  completionStripSecondary: {
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderColor: palette.borderSubtle,
+  },
   completionCell: {
     flex: 1,
     alignItems: 'center',
@@ -1160,21 +1194,19 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   confBtnGuess: {
-    backgroundColor: 'rgba(254, 245, 226, 0.86)',
+    backgroundColor: palette.warningContainer,
     borderColor: palette.warningBorder,
     borderTopColor: palette.glassRimTop,
   },
   confBtnUnsure: {
-    backgroundColor: 'rgba(224, 242, 254, 0.88)',
+    backgroundColor: palette.ceruleanContainer,
     borderColor: palette.ceruleanBorder,
     borderTopColor: palette.glassRimTop,
   },
   confBtnSure: {
-    backgroundColor: palette.primary,
-    backgroundImage: palette.primaryGradient,
-    borderColor: 'rgba(6, 78, 68, 0.72)',
-    borderTopColor: palette.primaryTopRim,
-    ...primaryLensShadow,
+    backgroundColor: palette.primaryContainer,
+    borderColor: palette.primaryBorder,
+    borderTopColor: palette.glassRimTop,
   },
   confBtnDisabled: {
     backgroundColor: 'rgba(226, 239, 237, 0.66)',

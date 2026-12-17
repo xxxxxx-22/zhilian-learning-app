@@ -3,7 +3,7 @@ import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 import type { Mode } from '../online';
 import type { Attempt } from '../practice';
 
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.1.1';
 export const ReduceMotion = createContext(true);
 
 // Derived directly from assets/probability-glass.jpg (jade-mint + sky-cerulean dual optical lenses).

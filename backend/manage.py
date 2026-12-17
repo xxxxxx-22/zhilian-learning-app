@@ -41,12 +41,19 @@ PROVISION_USERS = """migrate((app) => {
 """
 
 
-def create_private_json(path: Path, value: dict | list) -> None:
+def write_private_json(path: Path, value: dict | list) -> None:
+    """Atomically replace a private JSON file without exposing partial writes."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as file:
-        json.dump(value, file, ensure_ascii=False, indent=2)
-        file.write("\n")
+    tmp = path.with_suffix(f"{path.suffix}.tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            json.dump(value, file, ensure_ascii=False, indent=2)
+            file.write("\n")
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def pb_command(binary: str, migrations: Path = MIGRATIONS) -> list[str]:
@@ -74,7 +81,7 @@ def provision(binary: str, participants: list[dict]) -> None:
 
 def initialize(binary: str) -> None:
     if not CONFIG.exists():
-        create_private_json(CONFIG, {"email": "service@zhilian.test", "password": secrets.token_urlsafe(32)})
+        write_private_json(CONFIG, {"email": "service@zhilian.test", "password": secrets.token_urlsafe(32)})
     settings = read_config()
     subprocess.run([*pb_command(binary), "migrate", "up"], check=True)
     result = subprocess.run(
@@ -86,18 +93,32 @@ def initialize(binary: str) -> None:
     provision(binary, [{"name": "测试学员", "code": DEMO_CODE}])
 
 
-def issue_codes(binary: str, count: int) -> None:
+def issue_codes(binary: str, count: int, *, append: bool = False) -> None:
+    if not 1 <= count <= 100:
+        raise SystemExit("试用码数量需在 1 到 100 之间。")
     read_config()
     if not PILOT_CODES.exists():
-        create_private_json(PILOT_CODES, [
+        write_private_json(PILOT_CODES, [
             {"name": f"试用学员 {index:02d}", "code": secrets.token_urlsafe(18)}
             for index in range(1, count + 1)
         ])
     participants = json.loads(PILOT_CODES.read_text(encoding="utf-8"))
-    if len(participants) != count:
-        raise SystemExit("已有试用码批次。请保留现有批次及其对应的作答记录。")
+    previous = len(participants)
+    if count < previous:
+        raise SystemExit(f"已有 {previous} 个试用码，不能缩减为 {count} 个。请保留现有批次及其作答记录。")
+    if count > previous:
+        if not append:
+            raise SystemExit(f"已有 {previous} 个试用码；如需保留原码并扩容至 {count} 个，请加 --append 参数。")
+        participants.extend(
+            {"name": f"试用学员 {index:02d}", "code": secrets.token_urlsafe(18)}
+            for index in range(previous + 1, count + 1)
+        )
+        write_private_json(PILOT_CODES, participants)
     provision(binary, participants)
-    print(f"已准备 {count} 个试用账号，试用码保存在 {PILOT_CODES}。")
+    if count > previous:
+        print(f"已保留原有 {previous} 个试用码并追加至 {count} 个，试用码保存在 {PILOT_CODES}。")
+    else:
+        print(f"已准备 {count} 个试用账号，试用码保存在 {PILOT_CODES}。")
 
 
 def service_env() -> dict:
@@ -145,7 +166,8 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help="创建独立数据库、题库和测试账号")
     issue = commands.add_parser("issue", help="准备独立的正式试用码")
-    issue.add_argument("--count", type=int, choices=range(10, 16), default=12)
+    issue.add_argument("--count", type=int, default=12, metavar="N", help="目标试用码总数（1-100）")
+    issue.add_argument("--append", action="store_true", help="保留现有试用码并安全追加至 --count")
     export = commands.add_parser("export", help="从当前项目数据库导出正式试用记录")
     export.add_argument("--output-dir", type=Path, required=True)
     start = commands.add_parser("serve", help="运行 PocketBase 和 FastAPI")
@@ -155,7 +177,7 @@ def main() -> int:
     if args.command == "init":
         initialize(binary)
     elif args.command == "issue":
-        issue_codes(binary, args.count)
+        issue_codes(binary, args.count, append=args.append)
     elif args.command == "export":
         return subprocess.call(
             [sys.executable, "-m", "backend.modeling", "export", "--output-dir", str(args.output_dir.resolve())],

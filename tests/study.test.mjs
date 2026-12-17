@@ -12,6 +12,7 @@ import {
   saveStudyData,
   startDrill,
   toggleId,
+  updateMasteredIds,
 } from '../src/study.ts';
 
 function memoryStorage(initial = {}) {
@@ -145,4 +146,27 @@ test('study data persists safely per scope and falls back cleanly on corrupt JSO
   };
   await saveStudyData(storage, 'offline', custom);
   assert.deepEqual(await loadStudyData(storage, 'offline'), custom);
+});
+
+test('highConfWrongCount matches deduplicated latest mistakes and updateMasteredIds clears subsequent misses', () => {
+  const items = buildReviewItems([
+    {
+      question_id: 'probability-1', knowledge_point: 'classical_prob', step_index: 1,
+      selected_option: 'A', is_correct: false, response_time_ms: 2000, used_hint: false,
+      option_change_count: 0, confidence: 'sure',
+    },
+    {
+      question_id: 'probability-1', knowledge_point: 'classical_prob', step_index: 2,
+      selected_option: 'A', is_correct: false, response_time_ms: 2000, used_hint: false,
+      option_change_count: 0, confidence: 'unsure',
+    },
+  ]);
+  // Latest attempt is unsure-wrong, so deduplicated review count must be 0 (not 1).
+  assert.equal(getMistakeSummary(items, []).highConfWrongCount, 0);
+
+  const mastered = updateMasteredIds([], ['probability-1'], []);
+  assert.deepEqual(mastered, ['probability-1']);
+  assert.equal(updateMasteredIds(mastered, ['probability-1'], []), mastered);
+  const afterMiss = updateMasteredIds(mastered, [], ['probability-1']);
+  assert.deepEqual(afterMiss, []);
 });

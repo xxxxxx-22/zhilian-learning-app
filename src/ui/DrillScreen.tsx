@@ -34,6 +34,7 @@ export function DrillScreen({
   haptics = true,
   onToggleBookmark,
   onMastered,
+  onMissed,
   onExit,
 }: {
   items: readonly ReviewQuestion[];
@@ -42,10 +43,11 @@ export function DrillScreen({
   haptics?: boolean;
   onToggleBookmark: (questionId: string) => void;
   onMastered: (questionIds: string[]) => void;
+  onMissed?: (questionIds: string[]) => void;
   onExit: () => void;
 }) {
   const [state, setState] = useState<DrillState>(() => startDrill(items, performance.now()));
-  const reportedRef = useRef(false);
+  const reportedCountRef = useRef(0);
   const pausedAt = useRef<number | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
@@ -61,12 +63,14 @@ export function DrillScreen({
   }, [state.index]);
 
   useEffect(() => {
-    if (finished && !reportedRef.current) {
-      reportedRef.current = true;
-      const mastered = state.results.filter(r => r.is_correct).map(r => r.question_id);
-      if (mastered.length > 0) onMastered(mastered);
-    }
-  }, [finished, state.results, onMastered]);
+    if (state.results.length <= reportedCountRef.current) return;
+    const latest = state.results.slice(reportedCountRef.current);
+    reportedCountRef.current = state.results.length;
+    const mastered = latest.filter(r => r.is_correct).map(r => r.question_id);
+    const missed = latest.filter(r => !r.is_correct).map(r => r.question_id);
+    if (mastered.length > 0) onMastered(mastered);
+    if (missed.length > 0) onMissed?.(missed);
+  }, [state.results, onMastered, onMissed]);
 
   useEffect(() => {
     const listener = AppState.addEventListener('change', nextState => {

@@ -3,12 +3,15 @@
 import copy
 import json
 import re
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import httpx
 from fastapi.testclient import TestClient
 
+from backend import manage
 from backend.main import Settings, create_app
 from backend.pocketbase import PocketBaseError, PocketBaseStore, participant_email
 
@@ -77,11 +80,14 @@ class PracticeApiTests(unittest.TestCase):
         return {"Authorization": f"Bearer {login.json()['token']}"}
 
     @staticmethod
-    def answer(item, option="B"):
-        return {
+    def answer(item, option="B", confidence="unsure"):
+        payload = {
             "step_index": item["step_index"], "question_id": item["question"]["id"], "selected_option": option,
             "response_time_ms": 2500, "used_hint": True, "option_change_count": 2,
         }
+        if confidence is not ...:
+            payload["confidence"] = confidence
+        return payload
 
     def test_practice_resume_scoring_retry_and_user_isolation(self):
         self.assertEqual(self.client.post("/api/sessions").status_code, 401)
@@ -168,27 +174,41 @@ class PracticeApiTests(unittest.TestCase):
         probes = [a for a in seen if a["item_role"] == "probe"]
         self.assertEqual(len(probes), 1)
         self.assertEqual(probes[0]["anchor_question_id"], anchor["id"])
-        # Legacy request omitting confidence stays null (never coerced to guess).
+        # New submissions omitting confidence or sending null are rejected (422) so v1.0.0 clients cannot pollute data.
         start2 = self.client.post("/api/sessions", headers=headers).json()
-        res2 = self.client.post(
-            f"/api/sessions/{start2['session_id']}/submit", headers=headers,
-            json=self.answer(start2["next"], "B"),
-        ).json()
-        self.assertIsNone(res2["attempt"]["confidence"])
-        # Reject unknown confidence value and mismatched confidence on replay.
+        sid2 = start2["session_id"]
+        first2 = start2["next"]
         self.assertEqual(
-            self.client.post(
-                f"/api/sessions/{start2['session_id']}/submit", headers=headers,
-                json={**self.answer(start2["next"], "B"), "confidence": "guess"},
-            ).status_code,
-            409,
+            self.client.post(f"/api/sessions/{sid2}/submit", headers=headers, json=self.answer(first2, "B", ...)).status_code,
+            422,
         )
         self.assertEqual(
-            self.client.post(
-                f"/api/sessions/{start2['session_id']}/submit", headers=headers,
-                json={**self.answer(start2["next"], "B"), "confidence": "invalid"},
-            ).status_code,
+            self.client.post(f"/api/sessions/{sid2}/submit", headers=headers, json=self.answer(first2, "B", None)).status_code,
             422,
+        )
+        self.assertEqual(
+            self.client.post(f"/api/sessions/{sid2}/submit", headers=headers, json=self.answer(first2, "B", "invalid")).status_code,
+            422,
+        )
+        self.assertEqual(len(self.store.records("attempts", filter=f'session_id="{sid2}"')), 0)
+        # Legacy already-stored attempts with empty confidence still read as null and allow matching replay.
+        user_id = self.store.get("sessions", sid2)["user_id"]
+        self.store.create("attempts", {
+            "session_id": sid2, "user_id": user_id, "is_test": True,
+            "question_id": first2["question"]["id"], "knowledge_point": first2["question"]["knowledge_point"],
+            "difficulty_level": first2["question"]["difficulty_level"], "step_index": 1,
+            "selected_option": "B", "is_correct": True, "response_time_ms": 2500,
+            "used_hint": True, "option_change_count": 2, "confidence": "", "item_role": "base",
+            "anchor_question_id": "", "has_prediction": False, "predicted_prob": 0,
+            "decision_reason": "collect_balanced", "mode": "collect_only",
+            "feedback": {"correct_option": "B", "explanation": "Snapshot feedback", "next_role": "base", "session_complete": False},
+        })
+        replay = self.client.post(f"/api/sessions/{sid2}/submit", headers=headers, json=self.answer(first2, "B", None))
+        self.assertEqual(replay.status_code, 200, replay.text)
+        self.assertIsNone(replay.json()["attempt"]["confidence"])
+        self.assertEqual(
+            self.client.post(f"/api/sessions/{sid2}/submit", headers=headers, json=self.answer(first2, "B", "guess")).status_code,
+            409,
         )
 
     def test_zero_probability_remains_distinct_from_no_prediction(self):
@@ -223,3 +243,28 @@ class PocketBaseClientTests(unittest.TestCase):
             store = PocketBaseStore("http://localhost:8090", "operator@example.com", "fake-password", client=client)
             self.assertEqual(store.records("attempts", filter="is_test=false", sort="created,id"), [{"id": "1"}, {"id": "2"}])
         self.assertEqual(len(logins), 2)
+
+
+class ManageCodesTests(unittest.TestCase):
+    def test_issue_codes_appends_without_modifying_existing_codes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            cfg = state / "service.json"
+            codes = state / "pilot-codes.json"
+            cfg.write_text(json.dumps({"email": "a@b.c", "password": "pw"}), encoding="utf-8")
+            with patch.object(manage, "CONFIG", cfg), patch.object(manage, "PILOT_CODES", codes), \
+                 patch.object(manage, "provision") as prov:
+                manage.issue_codes("pb", 12)
+                original = json.loads(codes.read_text(encoding="utf-8"))
+                self.assertEqual(len(original), 12)
+                with self.assertRaises(SystemExit):
+                    manage.issue_codes("pb", 20)
+                with self.assertRaises(SystemExit):
+                    manage.issue_codes("pb", 10, append=True)
+                manage.issue_codes("pb", 20, append=True)
+                expanded = json.loads(codes.read_text(encoding="utf-8"))
+                self.assertEqual(len(expanded), 20)
+                self.assertEqual(expanded[:12], original)
+                self.assertEqual(expanded[12]["name"], "试用学员 13")
+                self.assertEqual(expanded[19]["name"], "试用学员 20")
+                self.assertEqual(prov.call_count, 2)

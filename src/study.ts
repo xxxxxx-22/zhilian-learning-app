@@ -1,5 +1,5 @@
 import type { StorageAdapter } from './config.ts';
-import type { KnowledgePoint } from './learning.ts';
+import { isHighConfWrong, type KnowledgePoint } from './learning.ts';
 import type { OnlineAttempt } from './online.ts';
 import {
   editQuestionInput,
@@ -168,7 +168,8 @@ export function getMistakeSummary(items: readonly ReviewItem[], masteredIds: rea
     }
   }
 
-  return { allMistakes, pendingMistakes, masteredCount };
+  const highConfWrongCount = allMistakes.filter(isHighConfWrong).length;
+  return { allMistakes, pendingMistakes, masteredCount, highConfWrongCount };
 }
 
 export function getBookmarkedQuestions(
@@ -250,6 +251,18 @@ export function reduceDrill(state: DrillState, action: DrillAction): DrillState 
 
 export function toggleId(list: readonly string[], id: string): string[] {
   return list.includes(id) ? list.filter(item => item !== id) : [id, ...list];
+}
+
+export function updateMasteredIds(
+  current: readonly string[],
+  mastered: readonly string[],
+  missed: readonly string[],
+): string[] {
+  const next = new Set(current);
+  for (const id of mastered) next.add(id);
+  for (const id of missed) next.delete(id);
+  if (next.size === current.length && current.every(id => next.has(id))) return current as string[];
+  return Array.from(next);
 }
 
 export async function loadStudyData(storage: StorageAdapter, scope: string): Promise<StudyData> {

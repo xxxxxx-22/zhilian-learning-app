@@ -45,7 +45,7 @@
         <li><a href="#built-with">Built With</a></li>
       </ul>
     </li>
-    <li><a href="#core-features">Key Features (v1.1.0)</a></li>
+    <li><a href="#core-features">Key Features (v1.1.1)</a></li>
     <li><a href="#screenshots">Screenshots</a></li>
     <li><a href="#curriculum">Curriculum &amp; Question Bank</a></li>
     <li><a href="#getting-started">Development &amp; Deployment</a></li>
@@ -84,23 +84,23 @@ The architecture strictly isolates **objective performance statistics** from **M
 
 <!-- CORE FEATURES -->
 <a id="core-features"></a>
-## Key Features (v1.1.0)
+## Key Features (v1.1.1)
 
 - **Liquid Glass Redesign & Four-Tab Shell**
   - Redesigned across `src/ui/` with zero new native dependencies: dual-lens Liquid Glass surfaces and ambient backdrop, a floating sliding-thumb bottom bar (**Practice / Mistakes / Overview / Profile**), consistent-stroke geometric icons, and reduced-motion support; automatically hides during active practice, drills, and full-screen formula lookup.
 - **Dual Mode & Runtime Server Configuration**
-  - Ships with 12 base sample questions and 8 paired variant/probe items for instant offline use; same-origin Web builds served by FastAPI auto-connect automatically; includes an expandable **"Connect Online Server"** panel with `/api/health` probing (including `v1.1.0` version reporting), Android loopback-IP hints, persistent server URLs, and persistent login sessions across restarts.
+  - Ships with 12 base sample questions and 8 paired variant/probe items for instant offline use; same-origin Web builds served by FastAPI auto-connect automatically; includes an expandable **"Connect Online Server"** panel with `/api/health` probing (including `v1.1.1` version reporting), Android loopback-IP hints, persistent server URLs, and persistent login sessions across restarts.
 - **Focused Practice & 3-Tier Confidence Telemetry**
-  - After picking an option, tap **"Guess / Unsure / Sure"** directly to submit and capture confidence *before* grading; high-confidence wrong answers are flagged **"Worth Reviewing"**; the per-question timer **pauses while backgrounded or screen-locked**, tracking hint usage and option switches alongside Android haptics, optional timer hiding, and bookmarking. Progress separates `base x / N` from follow-up badges without incrementing the base counter during follow-ups.
+  - After picking an option, tap **"Guess / Unsure / Sure"** directly to submit (all three tiers share equal visual weight to avoid rating bias) and capture confidence *before* grading; high-confidence wrong answers are flagged **"Worth Reviewing"**; the per-question timer **pauses while backgrounded or screen-locked**, tracking hint usage and option switches alongside Android haptics, optional timer hiding, and bookmarking. Progress separates `base x / N` from follow-up badges without incrementing the base counter during follow-ups.
 - **Adaptive Selection, Non-Chaining Follow-Ups & Debug Panel**
   - Supports `collect_only` (balanced coverage across knowledge point × difficulty), `cold_start` (first 4 baseline questions), and `model_active` (wrong-streak consolidation guardrail when $\ge 2$ consecutive misses occur + `[0.55, 0.80]` optimal zone targeting `0.68`).
-  - Enables **non-chaining follow-ups** in both `collect_only` and `model_active`: the first 4 warmup steps avoid anchors and never trigger follow-ups; starting at step 5, answering an anchor correctly triggers a **variant** on low/medium confidence (`guess` / `unsure`) or a **counterexample probe** on high confidence (`sure`), served at most once per round and always returning to a base item afterward. An expandable recommendation drawer shows candidate scores and decision reasons.
+  - Enables **non-chaining follow-ups** in both `collect_only` and `model_active`: the first 4 warmup steps avoid anchors and never trigger follow-ups; starting at step 5, answering an anchor correctly triggers a **variant** on low/medium confidence (`guess` / `unsure`) or a **counterexample probe** on high confidence (`sure`), served at most once per round and always returning to a base item afterward. The expandable recommendation drawer is shown **only after submission** so predicted probabilities never anchor self-ratings.
 - **Mistake Notebook, Bookmarks & Local Drills**
   - Filterable across **Mistakes / Bookmarks / All**, the **"Worth Reviewing"** high-confidence-wrong filter, and all 4 knowledge points with full expandable option breakdowns and explanations; run **local consolidation drills** that mark cleared mistakes as mastered without polluting backend study records.
 - **Probability Formula & Pitfall Quick Reference**
   - Structured Unicode formulas, common traps, and worked examples for all 4 topics, accessible from both the Home quick-action grid and Profile tab.
 - **Dual-Card Learning Overview**
-  - **Actual Performance** shows total/recent accuracy, average time, a **12-question recent outcome trend**, current/best streaks, hint & option-change rates, and per-topic confidence, follow-up, and progress bars (tapping a topic jumps straight to the matching Mistake Notebook filter); **Model Estimates** renders a distinct cool-blue card for pre-attempt predicted probabilities.
+  - **Actual Performance** leads with **base-question accuracy** and breaks out **base / variant / probe** counts and rates separately (keeping cross-learner comparisons fair despite differing follow-ups), alongside recent accuracy, average time, a **12-question recent outcome trend**, current/best streaks, hint & option-change rates, and per-topic confidence, follow-up, and progress bars (tapping a topic jumps straight to the matching Mistake Notebook filter); **Model Estimates** renders a distinct cool-blue card for pre-attempt predicted probabilities.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -211,7 +211,15 @@ To keep this README focused on product capabilities, **all local setup instructi
 ## Version & Roadmap
 
 <a id="changelog-anchor"></a>
-### Current Release: `v1.1.0`
+### Current Release: `v1.1.1`
+
+- [x] **Eliminated confidence rating bias**: equalized visual weight across all 3 confidence buttons (removed the standout gradient/shadow on "Sure") and moved the recommendation drawer to post-submit only
+- [x] **Comparable accuracy breakdown**: Home, completion, and Overview screens lead with **base-question accuracy** and display separate **base / variant / probe** counts and percentages
+- [x] **Blocked legacy null-confidence writes**: backend requires non-null `confidence` on all new submissions (`422` upgrade prompt) while keeping legacy `null` history reads and replays compatible
+- [x] **Incremental pilot-code expansion**: `backend.manage issue --append` (1–100) atomically appends new codes while keeping existing codes and accounts intact
+- [x] **State & offline parity fixes**: unified deduplicated "Worth Reviewing" counts across Home/Overview/Mistakes, cleared local `masteredIds` on subsequent misses, and aligned offline mode to step 5+ follow-ups with non-anchor warmup items
+
+### Previous Release: `v1.1.0`
 
 - [x] 3-tier confidence direct-submit (`guess` / `unsure` / `sure`) with "Worth Reviewing" tagging and filtering for high-confidence misses
 - [x] Expanded bank to 60 items (+24 paired variant/probe follow-ups), with offline sample parity
@@ -238,7 +246,7 @@ To keep this README focused on product capabilities, **all local setup instructi
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
-[version-shield]: https://img.shields.io/badge/Version-v1.1.0-086356?style=for-the-badge
+[version-shield]: https://img.shields.io/badge/Version-v1.1.1-086356?style=for-the-badge
 [changelog-anchor]: #changelog-anchor
 [platform-shield]: https://img.shields.io/badge/Platform-Android%20%7C%20Web-12806E?style=for-the-badge
 [expo-shield]: https://img.shields.io/badge/Expo-58-1B1F23?style=for-the-badge&logo=expo&logoColor=white

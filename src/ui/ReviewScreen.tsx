@@ -86,10 +86,7 @@ export function ReviewScreen({
   const items = useMemo(() => buildReviewItems(attempts), [attempts]);
   const mistakeSummary = useMemo(() => getMistakeSummary(items, masteredIds), [items, masteredIds]);
   const bookmarkedQuestions = useMemo(() => getBookmarkedQuestions(items, bookmarks), [items, bookmarks]);
-  const highConfWrongCount = useMemo(
-    () => mistakeSummary.allMistakes.filter(item => isHighConfWrong(item)).length,
-    [mistakeSummary.allMistakes],
-  );
+  const highConfWrongCount = mistakeSummary.highConfWrongCount;
 
   const tabs: { id: ReviewTab; label: string }[] = [
     { id: 'mistakes', label: `错题 (${mistakeSummary.allMistakes.length})` },

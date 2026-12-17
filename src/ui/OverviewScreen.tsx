@@ -33,6 +33,7 @@ export function OverviewScreen({
   busy = false,
   error = '',
   onRetry,
+  highConfWrongCount = 0,
   onInspectKnowledgePoint,
   onInspectHighConfWrong,
 }: {
@@ -43,6 +44,7 @@ export function OverviewScreen({
   busy?: boolean;
   error?: string;
   onRetry?: () => void;
+  highConfWrongCount?: number;
   onInspectKnowledgePoint?: (kp: KnowledgePoint) => void;
   onInspectHighConfWrong?: () => void;
 }) {
@@ -87,22 +89,50 @@ export function OverviewScreen({
             <>
               <View style={styles.heroMetricRow}>
                 <View style={styles.heroPrimary}>
-                  <Text style={[styles.heroValue, tabularNums]}>{formatAccuracy(summary.accuracy)}</Text>
+                  <Text style={[styles.heroValue, tabularNums]}>{formatAccuracy(summary.baseAccuracy)}</Text>
                   <Text style={styles.heroLabel}>
-                    总正确率 · 累计 {summary.count} 题
+                    主干题正确率 · 答对 {summary.baseCorrectCount} / {summary.baseCount}
+                    {summary.followupTotalCount > 0 ? `（另含 ${summary.followupTotalCount} 道追问）` : ''}
                   </Text>
                 </View>
-                {summary.highConfWrongCount > 0 && onInspectHighConfWrong ? (
+                {highConfWrongCount > 0 && onInspectHighConfWrong ? (
                   <Pressable
                     accessibilityRole="button"
                     onPress={onInspectHighConfWrong}
                     style={({ pressed }) => [styles.reviewPill, pressed && styles.pressed]}
                   >
-                    <Text style={[styles.reviewPillValue, tabularNums]}>{summary.highConfWrongCount}</Text>
+                    <Text style={[styles.reviewPillValue, tabularNums]}>{highConfWrongCount}</Text>
                     <Text style={styles.reviewPillLabel}>值得复查</Text>
                     <ChevronIcon color={palette.review} size={13} direction="right" />
                   </Pressable>
                 ) : null}
+              </View>
+
+              <View style={styles.subMetricStrip}>
+                <View style={styles.subMetricCell}>
+                  <Text style={[styles.subMetricValue, tabularNums]}>
+                    {summary.byRole.base.count > 0 ? `${summary.byRole.base.correct}/${summary.byRole.base.count}` : '—'}
+                  </Text>
+                  <Text style={type.caption}>主干 · {formatAccuracy(summary.byRole.base.accuracy)}</Text>
+                </View>
+                <View style={styles.subMetricDivider} />
+                <View style={styles.subMetricCell}>
+                  <Text style={[styles.subMetricValue, tabularNums]}>
+                    {summary.byRole.variant.count > 0 ? `${summary.byRole.variant.correct}/${summary.byRole.variant.count}` : '—'}
+                  </Text>
+                  <Text style={type.caption}>
+                    {summary.byRole.variant.count > 0 ? `变式 · ${formatAccuracy(summary.byRole.variant.accuracy)}` : '变式 · 0 题'}
+                  </Text>
+                </View>
+                <View style={styles.subMetricDivider} />
+                <View style={styles.subMetricCell}>
+                  <Text style={[styles.subMetricValue, tabularNums]}>
+                    {summary.byRole.probe.count > 0 ? `${summary.byRole.probe.correct}/${summary.byRole.probe.count}` : '—'}
+                  </Text>
+                  <Text style={type.caption}>
+                    {summary.byRole.probe.count > 0 ? `探针 · ${formatAccuracy(summary.byRole.probe.accuracy)}` : '探针 · 0 题'}
+                  </Text>
+                </View>
               </View>
 
               <View style={styles.subMetricStrip}>
@@ -158,7 +188,7 @@ export function OverviewScreen({
             <Text accessibilityRole="header" style={type.title}>知识点与信心回顾</Text>
             {summary.followupTotalCount > 0 ? (
               <Text style={[type.caption, tabularNums]}>
-                追问对 {summary.followupCorrectCount}/{summary.followupTotalCount}
+                变式 {summary.byRole.variant.correct}/{summary.byRole.variant.count} · 探针 {summary.byRole.probe.correct}/{summary.byRole.probe.count}
               </Text>
             ) : null}
           </View>
@@ -172,20 +202,21 @@ export function OverviewScreen({
                     <Text style={styles.knowledgeName}>{knowledgeShortNames[kp.id]}</Text>
                     <View style={styles.knowledgeRight}>
                       <Text style={[styles.knowledgeStat, tabularNums]}>
-                        {kp.count ? `${formatAccuracy(kp.accuracy)} · ${kp.count} 题` : '未作答'}
+                        {kp.baseCount ? `主干 ${formatAccuracy(kp.baseAccuracy)} · ${kp.baseCorrectCount}/${kp.baseCount}` : '未作答'}
                       </Text>
                       {interactive ? <ChevronIcon color={palette.inkMuted} size={13} direction="right" /> : null}
                     </View>
                   </View>
                   <GlassProgressBar
-                    completed={kp.accuracy === null ? 0 : Math.round(kp.accuracy * 100)}
+                    completed={kp.baseAccuracy === null ? 0 : Math.round(kp.baseAccuracy * 100)}
                     total={100}
-                    label={`${kp.name}正确率`}
+                    label={`${kp.name}主干正确率`}
                   />
                   {kp.ratedCount > 0 ? (
                     <Text style={[styles.confLine, tabularNums]}>
                       高信心 {kp.highConfCount} 次（错 {kp.highConfWrongCount}）· 非高信心答对 {kp.lowConfCorrectCount}
-                      {kp.followupTotalCount > 0 ? ` · 追问 ${kp.followupCorrectCount}/${kp.followupTotalCount}` : ''}
+                      {kp.byRole.variant.count > 0 ? ` · 变式 ${kp.byRole.variant.correct}/${kp.byRole.variant.count}` : ''}
+                      {kp.byRole.probe.count > 0 ? ` · 探针 ${kp.byRole.probe.correct}/${kp.byRole.probe.count}` : ''}
                     </Text>
                   ) : null}
                 </View>

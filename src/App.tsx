@@ -12,7 +12,7 @@ import {
   type AppMode,
   type ServerState,
 } from './config';
-import { isHighConfWrong, type KnowledgePoint } from './learning';
+import { isHighConfWrong, summarizeByRole, type KnowledgePoint } from './learning';
 import { apiUrl, createApi, latestPredictions, useOnlinePractice } from './online';
 import {
   getCurrentOfflineQuestion,
@@ -31,6 +31,7 @@ import {
   loadStudyData,
   saveStudyData,
   toggleId,
+  updateMasteredIds,
   type ReviewQuestion,
   type StudyData,
   type StudyPreferences,
@@ -96,14 +97,24 @@ function useStudyStore(scope: string) {
     [update],
   );
 
+  // shortcut: masteredIds lacks timestamps, so cross-device newer misses are not auto-cleared; add timestamps if syncing study state.
   const markMastered = useCallback(
     (questionIds: string[]) => {
       if (!questionIds.length) return;
       update(current => {
-        const merged = Array.from(new Set([...current.masteredIds, ...questionIds]));
-        return merged.length === current.masteredIds.length
-          ? current
-          : { ...current, masteredIds: merged };
+        const next = updateMasteredIds(current.masteredIds, questionIds, []);
+        return next === current.masteredIds ? current : { ...current, masteredIds: next };
+      });
+    },
+    [update],
+  );
+
+  const unmarkMastered = useCallback(
+    (questionIds: string[]) => {
+      if (!questionIds.length) return;
+      update(current => {
+        const next = updateMasteredIds(current.masteredIds, [], questionIds);
+        return next === current.masteredIds ? current : { ...current, masteredIds: next };
       });
     },
     [update],
@@ -120,7 +131,7 @@ function useStudyStore(scope: string) {
     update(current => ({ ...current, bookmarks: [], masteredIds: [] }));
   }, [update]);
 
-  return { data, toggleBookmark, markMastered, updatePreferences, clearLocalStudy };
+  return { data, toggleBookmark, markMastered, unmarkMastered, updatePreferences, clearLocalStudy };
 }
 
 export default function App() {
@@ -325,6 +336,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
       : null;
     const roundWrongAttempts = attempts.filter(item => !item.is_correct);
     const roundHighConfWrongCount = attempts.filter(isHighConfWrong).length;
+    const roundByRole = summarizeByRole(attempts);
     const roundAverageTimeMs = attempts.length
       ? attempts.reduce((sum, item) => sum + item.response_time_ms, 0) / attempts.length
       : null;
@@ -359,13 +371,19 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
         roundWrongCount={roundWrongAttempts.length}
         roundHighConfWrongCount={roundHighConfWrongCount}
         roundAverageTimeMs={roundAverageTimeMs}
+        roundByRole={roundByRole}
         onReviewMistakes={() => startDrill(buildReviewItems(roundWrongAttempts), 'review')}
         onEdit={dispatch}
         onAdvance={(confidence?: Confidence | null) => {
           const now = performance.now();
           if (!currentQuestion) dispatch({ type: 'restart', now });
           else if (attempt) dispatch({ type: 'next', now });
-          else dispatch({ type: 'submit', now, confidence: confidence ?? null });
+          else {
+            if (questionId && practice.selectedOption && practice.selectedOption !== currentQuestion.correct_option) {
+              study.unmarkMastered([questionId]);
+            }
+            dispatch({ type: 'submit', now, confidence: confidence ?? null });
+          }
         }}
         onHome={() => openScreen('home')}
         onOverview={() => openScreen('overview')}
@@ -382,6 +400,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
         haptics={study.data.preferences.haptics}
         onToggleBookmark={study.toggleBookmark}
         onMastered={study.markMastered}
+        onMissed={study.unmarkMastered}
         onExit={() => openScreen(subBack.current)}
       />
     );
@@ -395,6 +414,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
     return (
       <OverviewScreen
         attempts={practice.attempts}
+        highConfWrongCount={mistakeSummary.highConfWrongCount}
         backLabel="返回练习"
         onBack={() => openScreen('practice')}
       />
@@ -413,6 +433,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
             practiceLabel={practiceLabel}
             attempts={practice.attempts}
             pendingMistakesCount={mistakeSummary.pendingMistakes.length}
+            highConfWrongCount={mistakeSummary.highConfWrongCount}
             onStartPractice={() => openScreen('practice')}
             onOpenReview={() => openScreen('review')}
             onOpenFormulas={() => {
@@ -433,6 +454,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
         ) : activeTab === 'overview' ? (
           <OverviewScreen
             attempts={practice.attempts}
+            highConfWrongCount={mistakeSummary.highConfWrongCount}
             onInspectKnowledgePoint={inspectKp}
             onInspectHighConfWrong={inspectHighConfWrong}
           />
@@ -484,6 +506,15 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
     () => getMistakeSummary(reviewItems, study.data.masteredIds),
     [reviewItems, study.data.masteredIds],
   );
+  const lastFeedbackKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const submitted = round?.feedback?.attempt;
+    if (!submitted || submitted.is_correct) return;
+    const key = `${submitted.session_id}:${submitted.step_index}`;
+    if (lastFeedbackKeyRef.current === key) return;
+    lastFeedbackKeyRef.current = key;
+    study.unmarkMastered([submitted.question_id]);
+  }, [round?.feedback?.attempt, study.unmarkMastered]);
 
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -551,6 +582,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
       : null;
     const roundWrongAttempts = roundAttempts.filter(item => !item.is_correct);
     const roundHighConfWrongCount = roundAttempts.filter(isHighConfWrong).length;
+    const roundByRole = summarizeByRole(roundAttempts);
     const roundAverageTimeMs = roundAttempts.length
       ? roundAttempts.reduce((sum, item) => sum + item.response_time_ms, 0) / roundAttempts.length
       : null;
@@ -577,6 +609,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         roundWrongCount={roundWrongAttempts.length}
         roundHighConfWrongCount={roundHighConfWrongCount}
         roundAverageTimeMs={roundAverageTimeMs}
+        roundByRole={roundByRole}
         onReviewMistakes={() => {
           const drillList = buildReviewItems(roundWrongAttempts);
           back();
@@ -600,6 +633,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
       <OverviewScreen
         attempts={history}
         predictions={latestPredictions(history)}
+        highConfWrongCount={mistakeSummary.highConfWrongCount}
         busy={busy}
         error={error}
         backLabel={online.overviewBack === 'practice' ? '返回练习' : '返回首页'}
@@ -624,6 +658,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         haptics={study.data.preferences.haptics}
         onToggleBookmark={study.toggleBookmark}
         onMastered={study.markMastered}
+        onMissed={study.unmarkMastered}
         onExit={() => {
           setTab(subScreen.backTab);
           setSubScreen(null);
@@ -642,6 +677,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
             practiceLabel={round ? (round.next.question ? '继续练习' : '查看本轮结果') : '开始练习'}
             attempts={history}
             pendingMistakesCount={mistakeSummary.pendingMistakes.length}
+            highConfWrongCount={mistakeSummary.highConfWrongCount}
             busy={busy}
             error={error}
             onStartPractice={online.openPractice}
@@ -666,6 +702,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
           <OverviewScreen
             attempts={history}
             predictions={latestPredictions(history)}
+            highConfWrongCount={mistakeSummary.highConfWrongCount}
             busy={busy}
             error={error}
             onRetry={() => {

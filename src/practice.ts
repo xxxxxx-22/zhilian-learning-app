@@ -86,7 +86,7 @@ export function getCurrentOfflineQuestion(state: Practice): OfflineQuestion | nu
 }
 
 export function getNextOfflineFollowup(question: OfflineQuestion, attempt: Attempt): OfflineQuestion | null {
-  if (question.item_role !== 'base' || !attempt.is_correct || !attempt.confidence) return null;
+  if (question.item_role !== 'base' || !attempt.is_correct || attempt.step_index < 5 || !attempt.confidence) return null;
   const want: 'variant' | 'probe' = attempt.confidence === 'sure' ? 'probe' : 'variant';
   return findOfflineFollowup(question.code, want);
 }

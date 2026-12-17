@@ -2,7 +2,7 @@
   "expo": {
     "name": "知练",
     "slug": "zhilian",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
     "splash": {
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.zhilian.practice",
-      "versionCode": 2,
+      "versionCode": 3,
       "edgeToEdgeEnabled": true,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {

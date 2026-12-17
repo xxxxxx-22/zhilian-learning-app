@@ -20,12 +20,13 @@ from pydantic import BaseModel, Field, StrictBool, StrictInt
 from backend.pocketbase import PocketBaseError, PocketBaseStore, participant_email, pb_string
 
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 TOPIC = "probability_basics"
 AUTH_ERROR = "试用码无效或登录已过期。"
 SERVICE_ERROR = "作答服务暂时无法连接数据存储，请重试。"
 SESSION_NOT_FOUND = "没有找到该练习。"
 STALE_QUESTION = "题目已更新，请重新获取当前题。"
+CONFIDENCE_REQUIRED = "请升级至知练最新版或改用网页端后再提交（缺少把握度）。"
 PUBLIC_QUESTION_FIELDS = (
     "id", "code", "topic", "knowledge_point", "difficulty_level", "item_role", "anchor_code",
     "stem", "options", "hint_text",
@@ -270,6 +271,8 @@ class PracticeService:
             existing = next((attempt for attempt in attempts if attempt["step_index"] == answer.step_index), None)
             if existing is not None:
                 return self._submitted(session, existing, answer)
+            if answer.confidence is None:
+                raise HTTPException(422, CONFIDENCE_REQUIRED)
 
             pending = session.get("pending")
             if (session.get("ended_at") or not pending or pending["step_index"] != answer.step_index

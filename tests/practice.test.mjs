@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { summarizeAttempts } from '../src/learning.ts';
-import { reducePractice, startPractice } from '../src/practice.ts';
+import { summarizeAttempts, summarizeByRole } from '../src/learning.ts';
+import { getNextOfflineFollowup, reducePractice, startPractice } from '../src/practice.ts';
 import { questions } from '../src/questions.ts';
 
 test('records only the first valid submission, including the time, hint and option changes', () => {
@@ -90,32 +90,55 @@ test('overview derives actual results and excludes time spent away from the prac
   ]);
 });
 
-test('offline practice triggers non-chaining variant or probe follow-ups on anchor questions', () => {
-  let state = startPractice(0);
-  // Advance past prob-01 (non-anchor)
-  state = reducePractice(state, { type: 'select', option: 'B' });
-  state = reducePractice(state, { type: 'submit', now: 500, confidence: 'sure' });
-  state = reducePractice(state, { type: 'next', now: 600 });
-  assert.equal(state.questionIndex, 1);
-  assert.equal(state.activeFollowupCode, null);
+test('offline practice blocks follow-ups before step 5 and triggers non-chaining follow-ups from step 5', () => {
+  const anchor = questions.find(q => q.code === 'prob-02');
+  assert.ok(anchor);
+  // Even on an anchor, step_index < 5 must not trigger a follow-up (matches online warmup).
+  assert.equal(
+    getNextOfflineFollowup(anchor, {
+      question_id: 'probability-2', knowledge_point: 'classical_prob', step_index: 2,
+      selected_option: anchor.correct_option, is_correct: true, response_time_ms: 500,
+      used_hint: false, option_change_count: 0, confidence: 'sure', item_role: 'base',
+    }),
+    null,
+  );
 
-  // prob-02 (anchor): unsure + correct -> prob-02-v
-  state = reducePractice(state, { type: 'select', option: 'B' });
-  state = reducePractice(state, { type: 'submit', now: 1200, confidence: 'unsure' });
-  state = reducePractice(state, { type: 'next', now: 1300 });
+  let state = startPractice(0);
+  // First 4 warmup items are non-anchors and trigger no follow-ups.
+  for (let i = 0; i < 4; i += 1) {
+    const q = questions[i];
+    state = reducePractice(state, { type: 'select', option: q.correct_option });
+    state = reducePractice(state, { type: 'submit', now: (i + 1) * 500, confidence: 'sure' });
+    state = reducePractice(state, { type: 'next', now: (i + 1) * 500 + 50 });
+    assert.equal(state.activeFollowupCode, null);
+    assert.equal(state.questionIndex, i + 1);
+  }
+
+  // Step 5 (prob-02, anchor): unsure + correct -> prob-02-v
+  assert.equal(questions[4].code, 'prob-02');
+  state = reducePractice(state, { type: 'select', option: questions[4].correct_option });
+  state = reducePractice(state, { type: 'submit', now: 3000, confidence: 'unsure' });
+  state = reducePractice(state, { type: 'next', now: 3100 });
   assert.equal(state.activeFollowupCode, 'prob-02-v');
-  assert.equal(state.questionIndex, 1);
+  assert.equal(state.questionIndex, 4);
   assert.equal(state.followupCount, 1);
 
   // Follow-up itself never chains even on sure + correct
   state = reducePractice(state, { type: 'select', option: 'B' });
-  state = reducePractice(state, { type: 'submit', now: 2000, confidence: 'sure' });
-  state = reducePractice(state, { type: 'next', now: 2100 });
+  state = reducePractice(state, { type: 'submit', now: 3800, confidence: 'sure' });
+  state = reducePractice(state, { type: 'next', now: 3900 });
   assert.equal(state.activeFollowupCode, null);
-  assert.equal(state.questionIndex, 2);
+  assert.equal(state.questionIndex, 5);
 
   const summary = summarizeAttempts(state.attempts);
   assert.equal(summary.lowConfCorrectCount, 1);
   assert.equal(summary.followupTotalCount, 1);
   assert.equal(summary.followupCorrectCount, 1);
+  assert.equal(summary.baseCount, 5);
+  assert.equal(summary.baseAccuracy, 1);
+  assert.deepEqual(summarizeByRole(state.attempts), {
+    base: { count: 5, correct: 5, accuracy: 1 },
+    variant: { count: 1, correct: 1, accuracy: 1 },
+    probe: { count: 0, correct: 0, accuracy: null },
+  });
 });
