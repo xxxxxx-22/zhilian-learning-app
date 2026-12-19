@@ -3,260 +3,393 @@
 <div align="center">
 
 [![Version][version-shield]][changelog-anchor]
-[![Platform][platform-shield]][dev-guide]
+[![Platform][platform-shield]][releases-url]
 [![Expo][expo-shield]][expo-url]
 [![React Native][rn-shield]][rn-url]
+[![SVG][svg-shield]][svg-url]
 [![FastAPI][fastapi-shield]][fastapi-url]
 [![PocketBase][pb-shield]][pb-url]
 [![Orange3][orange-shield]][orange-url]
 
-</div>
-
-<!-- PROJECT LOGO -->
 <br />
-<div align="center">
-  <img src="assets/icon.png" alt="ZhiLian Logo" width="84" height="84">
 
-  <h1 align="center">ZhiLian · 知练</h1>
+<a href="#screenshots">
+  <img src="assets/icon.png" alt="ZhiLian App Icon" width="92" height="92" />
+</a>
 
-  <p align="center">
-    Adaptive Mobile Practice App for Probability Basics · Material 3 × Liquid Glass
-    <br />
-    <a href="README.md">简体中文</a> · <strong>English</strong>
-    <br />
-    <br />
-    <a href="#core-features">Features</a>
-    &middot;
-    <a href="#screenshots">Screenshots</a>
-    &middot;
-    <a href="DEVELOPMENT.md"><strong>Development &amp; Deployment Guide (DEVELOPMENT.md) »</strong></a>
-    &middot;
-    <a href="#roadmap">Roadmap</a>
-  </p>
+<h1>ZhiLian · 知练</h1>
+
+<p>
+  <strong>Adaptive Mobile Practice &amp; Learning-Analytics App for Probability Basics</strong>
+  <br />
+  Warm Paper &amp; Cobalt Illustrated UI · Neutral Confidence Calibration · Non-Chaining Follow-Ups · Leakage-Free ML Loop
+</p>
+
+<p>
+  <a href="README.md">简体中文</a> &nbsp;·&nbsp; <strong>English</strong>
+</p>
+
+<p>
+  <a href="#screenshots">Screenshots</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#architecture">Architecture</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#core-features">Features</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#curriculum">Curriculum</a>
+  &nbsp;&middot;&nbsp;
+  <a href="DEVELOPMENT.md"><strong>Dev &amp; Deploy Guide »</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/xxxxxx-22/zhilian-learning-app/releases"><strong>Download APK</strong></a>
+</p>
+
 </div>
+
+---
 
 <!-- TABLE OF CONTENTS -->
 <details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li><a href="#core-features">Key Features (v1.1.1)</a></li>
-    <li><a href="#screenshots">Screenshots</a></li>
-    <li><a href="#curriculum">Curriculum &amp; Question Bank</a></li>
-    <li><a href="#getting-started">Development &amp; Deployment</a></li>
-    <li><a href="#project-structure">Project Structure</a></li>
-    <li><a href="#roadmap">Version &amp; Roadmap</a></li>
-  </ol>
+  <summary><strong>📑 Table of Contents (click to expand / collapse)</strong></summary>
+
+  1. [About The Project](#about-the-project)
+     - [Design Pillars](#design-pillars)
+     - [Built With](#built-with)
+  2. [Visual Showcase (All 9 Screens)](#screenshots)
+  3. [Adaptive Practice & Follow-Up Loop](#architecture)
+  4. [Key Features & v1.1.2 Upgrade Highlights](#core-features)
+  5. [Curriculum & Question Bank](#curriculum)
+  6. [Quick Start & Deployment](#getting-started)
+  7. [Project Structure](#project-structure)
+  8. [Version History & Roadmap](#roadmap)
 </details>
 
 ---
 
-<!-- ABOUT THE PROJECT -->
 <a id="about-the-project"></a>
-## About The Project
+## 🎯 About The Project
 
-**ZhiLian (知练)** is a mobile multiple-choice practice and learning-analytics app focused on **Probability Basics**. Built with **Material Design 3** structural clarity, **Ionic**-inspired compact card ergonomics, and **Liquid Glass** translucent depth, it targets real Android devices as well as Web preview.
+**ZhiLian (知练)** is a mobile multiple-choice practice, metacognitive calibration, and learning-analytics app tailored to **Probability Basics**, delivering a unified experience across **real Android devices** and **Web**. In `v1.1.2`, the frontend adopts a crisp **Warm Cream (`#FEFAF2`) × Cobalt Blue (`#1E49E7`) × Golden Yellow (`#FFDA38`)** illustrated design system powered by `react-native-svg`, keeping reading, self-rating, and review focused and legible.
 
-The architecture strictly isolates **objective performance statistics** from **ML-estimated correctness probabilities**, prevents pre-attempt data leakage, and keeps local review drills separated from formal experiment collection data:
+> [!IMPORTANT]
+> **Research-Grade Data Isolation**: ZhiLian strictly separates **objective performance metrics** from **ML-estimated probabilities**. All 11 numerical features are computed solely from attempts *prior* to question `t` to eliminate pre-attempt data leakage, and local review drills **never write** to the formal backend `attempts` table.
 
-- **Objective vs. Estimated Separation**: Overview separates factual accuracy and latency from model-predicted probability estimates.
-- **Leakage-Free Recommendation & Follow-Ups**: 11 pre-attempt numerical features are computed strictly from attempts *before* question $t$, paired with rule guardrails and non-chaining follow-ups keyed on pre-grading confidence.
-- **Offline Out-of-the-Box + Runtime Server Config**: Works offline immediately with 20 built-in sample questions (12 base + 8 variant/probe), auto-connects on same-origin hosted Web builds, or switches to any LAN/public backend at runtime without rebuilding the APK.
+<a id="design-pillars"></a>
+### Design Pillars
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<div align="center">
 
+| Pillar | Core Mechanism | Pedagogical / Experimental Problem Solved |
+| :--- | :--- | :--- |
+| **⚖️ Neutral Confidence Capture** | Direct submit via 3 equal-weight tiers: `Guess` / `Unsure` / `Sure` | Eliminates visual anchoring and records honest self-confidence before grading |
+| **🧭 Non-Chaining Follow-Ups** | 4-step warmup off anchors; step 5+ anchor hits trigger a **Variant** or **Probe** | Separates lucky guesses from overconfident misconceptions while capping base round length |
+| **📊 Objective vs. Estimated Split** | Overview isolates **Actual Performance** (base / variant / probe) from **Model Estimates** | Keeps cross-learner accuracy fair despite differing follow-ups and makes calibration inspectable |
+| **🔌 Offline-Ready + Runtime Switching** | 20 built-in offline sample items; same-origin Web auto-connect; in-app server switcher | Zero-config preview out of the box, plus LAN/public switching without rebuilding the APK |
+
+</div>
+
+<a id="built-with"></a>
 ### Built With
 
-* [![Expo][expo-shield]][expo-url] — Cross-platform bundling and native Android prebuild (Expo SDK 58)
-* [![React Native][rn-shield]][rn-url] — Unified Android & Web UI (RN 0.88 + TypeScript)
-* [![FastAPI][fastapi-shield]][fastapi-url] — Session auth, grading snapshots, and recommendation API
-* [![PocketBase][pb-shield]][pb-url] — Local-first data persistence and isolated participant accounts
-* [![Orange3][orange-shield]][orange-url] — Offline grouped cross-validation and `.pkcls` inference
+| Layer | Technologies | Version / Responsibility |
+| :--- | :--- | :--- |
+| **Mobile & Web UI** | [![Expo][expo-shield]][expo-url] [![React Native][rn-shield]][rn-url] [![SVG][svg-shield]][svg-url] | Expo SDK `58` + React Native `0.88` + TypeScript `6.0` + `react-native-svg` icons & accuracy ring |
+| **Backend API** | [![FastAPI][fastapi-shield]][fastapi-url] | Python FastAPI session auth, server-side grading snapshots, adaptive routing & `/api/health` |
+| **Persistence** | [![PocketBase][pb-shield]][pb-url] | Local-first PocketBase `0.40` bound to loopback only, isolating participant codes and banks |
+| **ML & Evaluation** | [![Orange3][orange-shield]][orange-url] | Orange `3.41` + scikit-learn `1.7.2` grouped CV (`fold_id`) and `.pkcls` online inference |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
 
-<!-- CORE FEATURES -->
-<a id="core-features"></a>
-## Key Features (v1.1.1)
-
-- **Liquid Glass Redesign & Four-Tab Shell**
-  - Redesigned across `src/ui/` with zero new native dependencies: dual-lens Liquid Glass surfaces and ambient backdrop, a floating sliding-thumb bottom bar (**Practice / Mistakes / Overview / Profile**), consistent-stroke geometric icons, and reduced-motion support; automatically hides during active practice, drills, and full-screen formula lookup.
-- **Dual Mode & Runtime Server Configuration**
-  - Ships with 12 base sample questions and 8 paired variant/probe items for instant offline use; same-origin Web builds served by FastAPI auto-connect automatically; includes an expandable **"Connect Online Server"** panel with `/api/health` probing (including `v1.1.1` version reporting), Android loopback-IP hints, persistent server URLs, and persistent login sessions across restarts.
-- **Focused Practice & 3-Tier Confidence Telemetry**
-  - After picking an option, tap **"Guess / Unsure / Sure"** directly to submit (all three tiers share equal visual weight to avoid rating bias) and capture confidence *before* grading; high-confidence wrong answers are flagged **"Worth Reviewing"**; the per-question timer **pauses while backgrounded or screen-locked**, tracking hint usage and option switches alongside Android haptics, optional timer hiding, and bookmarking. Progress separates `base x / N` from follow-up badges without incrementing the base counter during follow-ups.
-- **Adaptive Selection, Non-Chaining Follow-Ups & Debug Panel**
-  - Supports `collect_only` (balanced coverage across knowledge point × difficulty), `cold_start` (first 4 baseline questions), and `model_active` (wrong-streak consolidation guardrail when $\ge 2$ consecutive misses occur + `[0.55, 0.80]` optimal zone targeting `0.68`).
-  - Enables **non-chaining follow-ups** in both `collect_only` and `model_active`: the first 4 warmup steps avoid anchors and never trigger follow-ups; starting at step 5, answering an anchor correctly triggers a **variant** on low/medium confidence (`guess` / `unsure`) or a **counterexample probe** on high confidence (`sure`), served at most once per round and always returning to a base item afterward. The expandable recommendation drawer is shown **only after submission** so predicted probabilities never anchor self-ratings.
-- **Mistake Notebook, Bookmarks & Local Drills**
-  - Filterable across **Mistakes / Bookmarks / All**, the **"Worth Reviewing"** high-confidence-wrong filter, and all 4 knowledge points with full expandable option breakdowns and explanations; run **local consolidation drills** that mark cleared mistakes as mastered without polluting backend study records.
-- **Probability Formula & Pitfall Quick Reference**
-  - Structured Unicode formulas, common traps, and worked examples for all 4 topics, accessible from both the Home quick-action grid and Profile tab.
-- **Dual-Card Learning Overview**
-  - **Actual Performance** leads with **base-question accuracy** and breaks out **base / variant / probe** counts and rates separately (keeping cross-learner comparisons fair despite differing follow-ups), alongside recent accuracy, average time, a **12-question recent outcome trend**, current/best streaks, hint & option-change rates, and per-topic confidence, follow-up, and progress bars (tapping a topic jumps straight to the matching Mistake Notebook filter); **Model Estimates** renders a distinct cool-blue card for pre-attempt predicted probabilities.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-<!-- SCREENSHOTS -->
 <a id="screenshots"></a>
-## Screenshots
+## 📱 Visual Showcase (`v1.1.2` Redesigned UI)
 
-Captured directly from the running mobile viewport (currently showing `v1.0.0` screenshots; updated `v1.1.0` captures pending real-device walkthrough):
+Captured directly in the mobile viewport (`390 × 844`), covering the full flow from launch and calibration to mistake drills and analytics:
 
 <div align="center">
   <table>
     <tr>
-      <td align="center">
-        <img src="assets/screenshots/home.png" alt="Home Screen" width="220" />
+      <td align="center" width="33%">
+        <img src="assets/screenshots/entry.png" alt="Entry Screen" width="230" />
         <br />
-        <sub><b>Home</b> · Live stats, weak-topic hint &amp; quick actions</sub>
+        <sub><b>Entry</b> · Custom illustration, mode pill &amp; server switcher</sub>
       </td>
-      <td align="center">
-        <img src="assets/screenshots/practice.png" alt="Practice &amp; Explanation" width="220" />
+      <td align="center" width="33%">
+        <img src="assets/screenshots/home.png" alt="Home Screen" width="230" />
         <br />
-        <sub><b>Practice</b> · Verdict highlights, explanation &amp; bookmark</sub>
+        <sub><b>Home</b> · Quick shortcuts &amp; 4-topic progress jumpers</sub>
       </td>
-      <td align="center">
-        <img src="assets/screenshots/review.png" alt="Mistake Notebook" width="220" />
+      <td align="center" width="33%">
+        <img src="assets/screenshots/practice.png" alt="Practice Screen" width="230" />
         <br />
-        <sub><b>Mistake Notebook</b> · Filters, drill CTA &amp; review card</sub>
+        <sub><b>Practice</b> · Hint toggle &amp; 3 neutral confidence buttons</sub>
       </td>
     </tr>
-  </table>
-  <table>
     <tr>
-      <td align="center">
-        <img src="assets/screenshots/overview.png" alt="Learning Overview" width="220" />
+      <td align="center" width="33%">
+        <img src="assets/screenshots/feedback.png" alt="Feedback and Calibration" width="230" />
         <br />
-        <sub><b>Overview</b> · KPI grid, recent trend &amp; topic bars</sub>
+        <sub><b>Feedback</b> · Auto-scroll explanation, bookmark &amp; Worth Reviewing</sub>
       </td>
-      <td align="center">
-        <img src="assets/screenshots/formulas.png" alt="Formula Quick Reference" width="220" />
+      <td align="center" width="33%">
+        <img src="assets/screenshots/review.png" alt="Mistake Notebook" width="230" />
         <br />
-        <sub><b>Formulas</b> · Core formulas, pitfalls &amp; worked example</sub>
+        <sub><b>Mistake Notebook</b> · Topic grid, Worth Reviewing &amp; filtered drills</sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="assets/screenshots/overview.png" alt="Learning Overview" width="230" />
+        <br />
+        <sub><b>Overview</b> · SVG accuracy ring, role breakdown &amp; recent trend</sub>
       </td>
     </tr>
   </table>
+</div>
+
+<details>
+  <summary><strong>🖼️ More Screens (Round Completion · Formula Reference · Profile &amp; Preferences)</strong></summary>
+  <br />
+  <div align="center">
+    <table>
+      <tr>
+        <td align="center" width="33%">
+          <img src="assets/screenshots/done.png" alt="Round Completion Summary" width="230" />
+          <br />
+          <sub><b>Round Summary</b> · Base / Variant / Probe breakdown &amp; review CTA</sub>
+        </td>
+        <td align="center" width="33%">
+          <img src="assets/screenshots/formulas.png" alt="Formula Quick Reference" width="230" />
+          <br />
+          <sub><b>Formula Reference</b> · 2×2 topic tabs, formulas, pitfalls &amp; example</sub>
+        </td>
+        <td align="center" width="33%">
+          <img src="assets/screenshots/profile.png" alt="Profile and Preferences" width="230" />
+          <br />
+          <sub><b>Profile</b> · Account counters, timer/haptics toggles &amp; formula accordion</sub>
+        </td>
+      </tr>
+    </table>
+  </div>
+</details>
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="architecture"></a>
+## 🧭 Adaptive Practice & Follow-Up Loop
+
+The diagram below shows how selection, pre-grading confidence capture, server snapshots, non-chaining follow-ups, and isolated local drills fit together:
+
+```mermaid
+flowchart LR
+    A["Selection Engine<br/>(collect_only / cold_start / model_active)"] --> B["Focused Practice<br/>Select · Timer (pauses in bg) · Hint/Switch telemetry"]
+    B --> C["3-Tier Neutral Submit<br/>Guess / Unsure / Sure"]
+    C --> D["Server Grading & Snapshot<br/>Persist attempt + 11 pre-attempt features"]
+    D --> E{"Grading & Confidence Router"}
+    E -- "Wrong + Sure" --> F["Flag 'Worth Reviewing'<br/>Sync to Mistake Notebook"]
+    E -- "Step >= 5 · Anchor Hit<br/>+ Guess / Unsure" --> G["Variant Follow-Up<br/>(max 1x per round)"]
+    E -- "Step >= 5 · Anchor Hit<br/>+ Sure" --> H["Counterexample Probe<br/>(max 1x per round)"]
+    E -- "Regular base / post-followup" --> A
+    G --> A
+    H --> A
+    F -. "Isolated from formal attempts" .-> I["Local Notebook & Consolidation Drill<br/>Mark cleared items Mastered"]
+```
+
+<div align="center">
+
+| Mode | Stage | Selection Policy | Non-Chaining Follow-Ups |
+| :--- | :--- | :--- | :---: |
+| `collect_only` | Stage 1 formal data collection (default) | Balanced coverage across knowledge point × difficulty | ✅ Active from step 5 |
+| `cold_start` | First 4 items when model is enabled | Baseline warmup avoiding anchors to populate prior features | ➖ Disabled during warmup |
+| `model_active` | After loading Orange `.pkcls` | Wrong-streak `>= 2` consolidation guardrail; otherwise `[0.55, 0.80]` optimal zone targeting `0.68` | ✅ Active from step 5 |
+
 </div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
 
-<!-- CURRICULUM -->
-<a id="curriculum"></a>
-## Curriculum & Question Bank
+<a id="core-features"></a>
+## ✨ Key Features & `v1.1.2` Upgrade Highlights
 
-The repository includes **60** Probability Basics multiple-choice questions (36 base + 24 paired follow-up items) with strict test/pilot isolation:
+> [!NOTE]
+> **`v1.1.2` is a frontend-focused upgrade** (Android `versionCode: 4`): fully compatible with the `v1.1.1` backend API and PocketBase schema with zero database migrations. Because `react-native-svg` was added as a native dependency, Android users should install the updated APK (signed with the same key for seamless in-place upgrades over `v1.1.0`/`v1.1.1`).
 
-| Code | Topic | Core Coverage |
-| :--- | :--- | :--- |
-| `classical_prob` | Classical Probability & Events | Finite equiprobable spaces, inclusion-exclusion, sampling without replacement |
-| `conditional_prob` | Conditional Probability & Multiplication | `P(B\|A)` definition, reduced sample space, sequential sampling |
-| `independence` | Independence & Mutual Exclusivity | Independent product rule, distinguishing mutual exclusivity vs. independence, at-least-once |
-| `expectation_variance` | Expectation & Variance Properties | Bernoulli & discrete expectation, `E(aX+b)`, `D(aX+b) = a²D(X)` |
+### `v1.1.1` → `v1.1.2` Frontend Architecture Diff
 
-- **Public Sample Bank (20 items)**: Available offline and for the `DEMO-2026` test account — 12 base items (2 basic + 1 advanced per topic, including 1 anchor each) plus 8 paired follow-ups (4 variants + 4 probes); a round completes all 12 base items (**12–16 items** total).
-- **Formal Pilot Bank (40 items)**: Served exclusively to online pilot accounts — 24 base items (6 per topic, including 2 anchors each) plus 16 paired follow-ups (8 variants + 8 probes); a round completes all 24 base items (**24–32 items** total). Question endpoints never leak answers or explanations prior to submission.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-<!-- GETTING STARTED -->
-<a id="getting-started"></a>
-## Development & Deployment
-
-To keep this README focused on product capabilities, **all local setup instructions, Android APK build steps, LAN debugging, pilot code issuance, Orange model training/serving, and automated checks** live in a dedicated guide:
-
-👉 **[Development, Deployment & Experiment Guide (DEVELOPMENT.md)](DEVELOPMENT.md)**
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-<!-- PROJECT STRUCTURE -->
-<a id="project-structure"></a>
-## Project Structure
-
-```text
-├── src/                # React Native UI, design tokens, state machines, formula guides & sample bank
-│   └── ui/             # Material 3 + Liquid Glass primitives and screens
-├── assets/             # App icon, adaptive icon, splash icon & UI screenshots
-├── plugins/            # Expo Android Config Plugin (cleartext LAN HTTP support)
-├── backend/            # FastAPI server, PocketBase migrations & CLI manager
-│   └── modeling/       # Feature builder, dataset exporter, Orange workflow & recommender
-├── tests/              # TypeScript/Node unit tests & Python API/modeling tests
-├── app.json            # Expo app manifest & Android config
-├── eas.json            # EAS APK build profiles
-├── README.md           # Simplified Chinese README
-└── DEVELOPMENT.md      # Local dev, Android APK build, pilot study & Orange guide
+```diff
+- Visual system: Teal Liquid Glass translucent cards, AmbientCanvas backdrop & floating sliding-thumb dock
++ Visual system: Warm Cream (#FEFAF2) × Cobalt (#1E49E7) × Gold (#FFDA38) illustrated UI + anchored bottom tab bar
+- Icons & charts: Hand-assembled React Native View shapes, no circular accuracy chart
++ Icons & charts: Native react-native-svg icon set + 4 custom illustrated TopicIcons + SVG AccuracyRing
+- Home & formulas: Static shortcuts; formula screen always opened at default topic
++ Home & formulas: Live 4-topic cards on Home (unpracticed -> matching formula, practiced -> matching log, high-conf misses banner)
+- Review & practice: ScrollView list, global drill button, duplicated Practice/Drill card code
++ Review & practice: Virtualized FlatList, filter-aware drills, shared StudyPage/QuestionBody primitives (-2,000+ net LOC)
 ```
 
+### Core Capabilities
+
+- **🎨 Illustrated Warm-Paper & Cobalt Four-Tab Shell**
+  - Anchored 4-tab bar (**Practice / Mistakes / Overview / Profile**) with a live pending-mistakes badge; automatically hides during active practice, drills, and full-screen formula lookup; desktop Web centers cleanly in a `580px` mobile frame with `:focus-visible` keyboard rings.
+- **🔌 Dual Mode & Zero-Rebuild Server Switching**
+  - Launch straight into **Offline Preview** (12 base + 8 paired follow-up items) with no backend; same-origin hosted Web auto-connects; expand **Connect Online Server** on the entry screen to probe `/api/health`, detect Android loopback hints, and persist server URLs and sessions.
+- **🧠 Focused Practice & Neutral 3-Tier Confidence**
+  - Pick an option and submit directly via equal-weight **Guess / Unsure / Sure** buttons; pauses the per-question timer when backgrounded or screen-locked; tracks hint opens and option switches; supports Android haptics and optional timer hiding; smoothly auto-scrolls to hints and explanations; reveals the **Recommendation Details** drawer only after submission.
+- **📚 Mistake Notebook, Bookmarks & Filtered Local Drills**
+  - Powered by `FlatList`, cross-filtering **Mistakes / Bookmarks / All**, a collapsible **4-topic grid**, and **Worth Reviewing**; **Topic Drill / Drill Bookmarks** runs exclusively on the active filtered subset, marking cleared items as `Mastered` (and automatically reverting on future misses) without touching formal backend records.
+- **📐 Probability Formula & Pitfall Quick Reference**
+  - Structured Unicode formulas, common traps, and worked examples for all 4 topics, deep-linkable directly from Home topic cards or expandable inside Profile.
+- **📈 Dual-Card Learning Overview**
+  - **Actual Performance**: leads with an SVG **Base Accuracy Ring** and splits **Base / Variant / Probe** counts and rates, plus recent 5-item accuracy, average latency, current/best streaks, a 12-item outcome strip, and per-topic confidence/follow-up breakdowns (tap any practiced topic to jump straight to its records).
+  - **Model Estimates**: distinct cool-blue card showing each topic's latest pre-attempt predicted probability and selection rationale.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
 
-<!-- ROADMAP -->
+<a id="curriculum"></a>
+## 📖 Curriculum & Question Bank
+
+The repository includes **60** Probability Basics multiple-choice items (**36 base + 24 paired follow-ups**) with strict isolation between test and formal pilot accounts:
+
+| Code | Topic | Core Coverage | Public Sample (Base + Follow-Up) | Formal Pilot (Base + Follow-Up) |
+| :--- | :--- | :--- | :---: | :---: |
+| `classical_prob` | Classical Probability & Events | Finite equiprobable spaces, inclusion-exclusion, sampling without replacement | 3 + 2 | 6 + 4 |
+| `conditional_prob` | Conditional Probability & Multiplication | `P(B\|A)` definition, reduced sample space, sequential sampling | 3 + 2 | 6 + 4 |
+| `independence` | Independence & Mutual Exclusivity | Independent product rule, distinguishing mutual exclusivity vs. independence, at-least-once | 3 + 2 | 6 + 4 |
+| `expectation_variance` | Expectation & Variance Properties | Bernoulli & discrete expectation, `E(aX+b)`, `D(aX+b) = a²D(X)` | 3 + 2 | 6 + 4 |
+| **Total** | **4 Core Topics** | **1–2 paired variant + counterexample anchors per topic** | **12 + 8 (12–16 / round)** | **24 + 16 (24–32 / round)** |
+
+- **Public Sample Bank (20 items)**: Used offline and by the `DEMO-2026` test account (2 basic + 1 advanced base items per topic, including 1 anchor each, plus 8 follow-ups).
+- **Formal Pilot Bank (40 items)**: Served exclusively online to pilot codes; question endpoints never expose answers or explanations before grading against server snapshots.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="getting-started"></a>
+## 🚀 Quick Start & Deployment
+
+> [!TIP]
+> **Zero-Backend Preview**: Run `npm ci && npm run web -- --localhost` and click **Start Offline Preview** to explore the full UI (12 base + up to 4 follow-up items, Mistake Notebook, Formula Reference, and Overview).
+
+```powershell
+# 1. Instant offline Web preview (no backend needed)
+npm ci
+npm run web -- --localhost
+
+# 2. Typecheck & full automated test suite (TypeScript + Node + Python)
+npm run typecheck
+npm test
+python -m unittest discover -s tests -v
+```
+
+For **PocketBase + FastAPI local debugging, Android Release APK Gradle/EAS builds, LAN device setup, pilot-code issuance, and Orange 3.41 offline evaluation & serving**, see the dedicated operations guide:
+
+👉 **[Development, Deployment & Experiment Guide (DEVELOPMENT.md)][dev-guide]**
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="project-structure"></a>
+## 🗂️ Project Structure
+
+<details open>
+  <summary><strong>Expand / collapse repository layout</strong></summary>
+
+```text
+zhilian-learning-app/
+├── src/                      # React Native frontend (TypeScript)
+│   ├── App.tsx               # Offline/Online shells, tab navigation & Web focus-visible CSS
+│   ├── config.ts             # Runtime server URL normalization, loopback checks & persistence
+│   ├── learning.ts           # Attempt summaries, base/follow-up split & Worth Reviewing metrics
+│   ├── online.ts             # Online API client & resumable session state machine
+│   ├── practice.ts           # Offline practice state machine (non-chaining follow-ups & pause timer)
+│   ├── study.ts              # Mistake notebook, bookmarks, local drill reducer & preferences
+│   ├── questions.ts          # Built-in sample bank (12 base + 8 follow-ups)
+│   ├── formulas.ts           # 4-topic formulas, pitfalls & worked examples
+│   └── ui/                   # Illustrated Warm-Paper & Cobalt UI kit, SVG icons & screens
+├── assets/                   # App icon, adaptive icon, splash icon, mascot art & 9 screenshots
+├── plugins/                  # Expo Android Config Plugin (cleartext LAN HTTP support)
+├── backend/                  # FastAPI server, PocketBase migrations & CLI manager
+│   └── modeling/             # 11-feature builder, dataset exporter, Orange workflow & recommender
+├── tests/                    # Node unit tests (18) + Python API & modeling tests (10)
+├── app.json                  # Expo manifest & Android configuration
+├── eas.json                  # EAS APK build profiles
+├── DEVELOPMENT.md            # Local dev, Android APK build, pilot study & Orange guide
+├── README.md                 # Simplified Chinese README
+└── README.en.md              # English README
+```
+
+</details>
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
 <a id="roadmap"></a>
-## Version & Roadmap
+## 🗺️ Version History & Roadmap
 
 <a id="changelog-anchor"></a>
-### Current Release: `v1.1.1`
+### Current Release: `v1.1.2` (Frontend Visual & UX Overhaul)
 
-- [x] **Eliminated confidence rating bias**: equalized visual weight across all 3 confidence buttons (removed the standout gradient/shadow on "Sure") and moved the recommendation drawer to post-submit only
-- [x] **Comparable accuracy breakdown**: Home, completion, and Overview screens lead with **base-question accuracy** and display separate **base / variant / probe** counts and percentages
-- [x] **Blocked legacy null-confidence writes**: backend requires non-null `confidence` on all new submissions (`422` upgrade prompt) while keeping legacy `null` history reads and replays compatible
-- [x] **Incremental pilot-code expansion**: `backend.manage issue --append` (1–100) atomically appends new codes while keeping existing codes and accounts intact
-- [x] **State & offline parity fixes**: unified deduplicated "Worth Reviewing" counts across Home/Overview/Mistakes, cleared local `masteredIds` on subsequent misses, and aligned offline mode to step 5+ follow-ups with non-anchor warmup items
+- [x] **Warm-Paper & Cobalt Illustrated Redesign**: Replaced Liquid Glass with high-contrast cream/cobalt/gold styling, refreshed app/adaptive/splash icons and original mascot artwork, trimming over 2,000 net LOC across `src/ui/`
+- [x] **Native `react-native-svg` Integration**: Rebuilt all UI icons and 4 custom topic illustrations in vector SVG, plus a new SVG `AccuracyRing` in Learning Overview
+- [x] **End-to-End Navigation Shortcuts**: Added live 4-topic cards on Home (unpracticed → formula deep link, practiced → filtered records) and a high-confidence-miss jump banner; cleared stale `reviewPreset` state on tab switch
+- [x] **Practice & Mistake Notebook Upgrades**: Extracted shared `StudyPage` / `QuestionBody` primitives; auto-scroll to hints and explanations; switched Mistake Notebook to `FlatList` with filter-aware drills; added Web `:focus-visible` rings and Spacebar option selection
+- [x] **9-Screen Gallery & Bilingual Docs**: Updated all mobile screenshots, compressed hero art by ~80%, and removed unused legacy assets
 
-### Previous Release: `v1.1.0`
+<details>
+  <summary><strong>📜 Previous Releases (v1.1.1 · v1.1.0 · v1.0.0)</strong></summary>
 
-- [x] 3-tier confidence direct-submit (`guess` / `unsure` / `sure`) with "Worth Reviewing" tagging and filtering for high-confidence misses
-- [x] Expanded bank to 60 items (+24 paired variant/probe follow-ups), with offline sample parity
+#### `v1.1.1`
+- [x] **Eliminated confidence rating bias**: equalized visual weight across all 3 confidence buttons and deferred the recommendation drawer to post-submit only
+- [x] **Comparable accuracy breakdown**: Home, completion, and Overview lead with base-question accuracy and split base / variant / probe stats
+- [x] **Blocked legacy null-confidence writes**: backend enforces non-null `confidence` on new submissions (`422` upgrade prompt) while keeping legacy `null` reads compatible
+- [x] **Incremental pilot-code expansion**: `backend.manage issue --append` (1–100) atomically adds codes without disturbing existing accounts
+- [x] **State & offline parity fixes**: unified deduplicated Worth Reviewing counts, cleared `masteredIds` on subsequent misses, and aligned offline mode to step 5+ follow-ups
+
+#### `v1.1.0`
+- [x] 3-tier confidence direct-submit (`guess` / `unsure` / `sure`) with Worth Reviewing tagging and filtering
+- [x] Expanded bank to 60 items (+24 paired variant/probe follow-ups) with offline parity
 - [x] Non-chaining follow-up routing (4-step warmup off anchors, step 5+ triggers, once per round, capped base count)
-- [x] Zero-dependency Liquid Glass UI redesign, Overview → Mistake Notebook cross-tab jump, and `nᵏ` formula formatting fix
-- [x] Added PocketBase migration `1796867500_add_confidence_and_followups.js` (nullable `confidence` preserving legacy attempts), fixed same-origin Web auto-connect, and exposed `version` on `/api/health`
+- [x] Added PocketBase migration `1796867500_add_confidence_and_followups.js`, fixed same-origin Web auto-connect, and exposed `version` on `/api/health`
 
-### Previous Release: `v1.0.0`
-
+#### `v1.0.0`
 - [x] 4 Probability Basics topics, 36 questions, and strict test/pilot isolation
-- [x] Material 3 × Liquid Glass UI overhaul with 4-tab navigation
-- [x] Persistent login session, runtime server configuration, and background timer pause
-- [x] Mistake Notebook, Bookmarks, local consolidation drills, and Formula Quick Reference
-- [x] Recent 12-item outcome timeline, streaks, and separated Actual vs. Model Overview cards
-- [x] Signed standalone Android Release APK build pipeline
+- [x] 4-tab navigation, persistent sessions, runtime server config, and background timer pause
+- [x] Mistake Notebook, Bookmarks, local consolidation drills, Formula Reference, and signed Android APK pipeline
+
+</details>
 
 ### Planned (`v1.2+`)
 
-- [ ] Stage 1 pilot collection, paired follow-up statistics, and leakage-free confidence ablation report
-- [ ] Updated `v1.1.0` device screenshots
+- [ ] Complete Stage 1 formal pilot collection, paired follow-up analysis, and leakage-free confidence ablation report
 - [ ] Custom topic/length timed quiz mode
 - [ ] Dark theme support and multi-topic question bank expansion
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-<!-- MARKDOWN LINKS & IMAGES -->
-[version-shield]: https://img.shields.io/badge/Version-v1.1.1-086356?style=for-the-badge
+---
+
+<!-- REFERENCE LINKS & BADGES -->
+[version-shield]: https://img.shields.io/badge/Version-v1.1.2-1E49E7?style=for-the-badge
+[platform-shield]: https://img.shields.io/badge/Platform-Android%20%7C%20Web-141B33?style=for-the-badge&logo=android&logoColor=FFDA38
+[expo-shield]: https://img.shields.io/badge/Expo-58-141B33?style=for-the-badge&logo=expo&logoColor=white
+[rn-shield]: https://img.shields.io/badge/React_Native-0.88-1E49E7?style=for-the-badge&logo=react&logoColor=white
+[svg-shield]: https://img.shields.io/badge/RN_SVG-15.16-FFDA38?style=for-the-badge&logo=svg&logoColor=141B33
+[fastapi-shield]: https://img.shields.io/badge/FastAPI-0.115+-067353?style=for-the-badge&logo=fastapi&logoColor=white
+[pb-shield]: https://img.shields.io/badge/PocketBase-0.40-145890?style=for-the-badge&logo=pocketbase&logoColor=white
+[orange-shield]: https://img.shields.io/badge/Orange3-3.41-F5BA19?style=for-the-badge&logo=orange&logoColor=141B33
+
 [changelog-anchor]: #changelog-anchor
-[platform-shield]: https://img.shields.io/badge/Platform-Android%20%7C%20Web-12806E?style=for-the-badge
-[expo-shield]: https://img.shields.io/badge/Expo-58-1B1F23?style=for-the-badge&logo=expo&logoColor=white
-[expo-url]: https://expo.dev/
-[rn-shield]: https://img.shields.io/badge/React_Native-0.88-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
-[rn-url]: https://reactnative.dev/
-[fastapi-shield]: https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white
-[fastapi-url]: https://fastapi.tiangolo.com/
-[pb-shield]: https://img.shields.io/badge/PocketBase-0.40-B8DBE4?style=for-the-badge&logo=pocketbase&logoColor=102D31
-[pb-url]: https://pocketbase.io/
-[orange-shield]: https://img.shields.io/badge/Orange3-3.41-FF9800?style=for-the-badge&logo=orange&logoColor=white
-[orange-url]: https://orangedatamining.com/
-[dev-guide]: DEVELOPMENT.md
+[dev-guide]: DEVELOPMENT.md "Development, Deployment & Experiment Guide"
+[releases-url]: https://github.com/xxxxxx-22/zhilian-learning-app/releases "GitHub Releases"
+[expo-url]: https://expo.dev/ "Expo"
+[rn-url]: https://reactnative.dev/ "React Native"
+[svg-url]: https://github.com/software-mansion/react-native-svg "react-native-svg"
+[fastapi-url]: https://fastapi.tiangolo.com/ "FastAPI"
+[pb-url]: https://pocketbase.io/ "PocketBase"
+[orange-url]: https://orangedatamining.com/ "Orange Data Mining"

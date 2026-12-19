@@ -4,7 +4,7 @@
 
 # 知练开发、部署与实验指南（Development & Operations Guide）
 
-本文档专门汇总**本地环境搭建、Android 真机 APK 编译、局域网联调、课程正式试用数据采集，以及 Orange 模型评估与闭环上线**的完整操作命令。关于产品功能定位、界面展示与版本路线图，请查看 [README.md](README.md)（[English](README.en.md)）。
+本文档汇总**本地环境搭建、Android 真机 APK 编译、局域网联调、课程正式试用数据采集，以及 Orange 模型评估与闭环上线**的操作命令。练习流程、界面截图与题库说明见 [README.md](README.md)（[English](README.en.md)）。
 
 ---
 
@@ -30,7 +30,7 @@ python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' init
 python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' serve
 ```
 
-- 初始化只操作项目下的 `.zhilian/pb_data`（内置 12 道公开样题 + 24 道正式题 + 测试账号 `DEMO-2026`）。
+- 初始化会在项目下的 `.zhilian/pb_data` 中创建公开题库（12 道主干题、8 道备选追问）、正式题库（24 道主干题、16 道备选追问）和测试账号 `DEMO-2026`。
 - PocketBase 仅监听回环地址 `127.0.0.1:18090`，FastAPI 默认监听 `127.0.0.1:8000`。
 - `.zhilian/` 包含服务凭据与个人试用码，已在 `.gitignore` 中排除，请保留在本机。
 
@@ -41,11 +41,11 @@ python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' serve
 ```powershell
 npm ci
 $env:EXPO_PUBLIC_API_URL = 'http://127.0.0.1:8000'
-npm run web
+npm run web -- --localhost
 ```
 
 - 网页打开后使用 `DEMO-2026` 登录即可进入在线联调流（相同账号可断点续练，提交后可在「概览」页查看实时统计与「错题本」记录）。
-- 如果启动时未设置 `EXPO_PUBLIC_API_URL`，App 默认进入**离线样题预览**（12 道样题），也可直接在入口页展开 **「连接在线服务」** 运行时填写服务地址。
+- 未设置 `EXPO_PUBLIC_API_URL`、未保存服务地址且未使用同源后端时，点 **「开始离线体验」** 即可练习 12 道主干题及最多 4 道追问。也可在入口页展开 **「连接在线服务」** 填写服务地址。
 
 <p align="right">(<a href="#dev-top">返回顶部</a>)</p>
 
@@ -110,7 +110,7 @@ eas build -p android --profile preview
    ```
 
 2. 在手机打开知练 App，于入口页点击 **「连接在线服务」**，填写 `http://<电脑局域网IP>:8000`（Android 模拟器可填 `http://10.0.2.2:8000`）。
-3. 点击 **「测试连接」** 确认返回当前服务模式后，点击 **「保存并进入登录」**，再输入 `DEMO-2026` 或正式试用码即可使用（登录态与服务地址会持久化保存在手机本地）。
+3. 点击 **「测试连接」** 确认当前服务模式，再点 **「使用此服务」**。输入 `DEMO-2026` 或正式试用码，点 **「登录并练习」**。登录态与服务地址保存在手机本地。
 
 <p align="right">(<a href="#dev-top">返回顶部</a>)</p>
 
@@ -124,7 +124,7 @@ eas build -p android --profile preview
 python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' issue --count 12
 ```
 
-- 将 `.zhilian/pilot-codes.json` 中的试用码分别私下发放给参加者（1 人对应 1 码，每轮 24 道正式题）。
+- 将 `.zhilian/pilot-codes.json` 中的试用码分别私下发放给参加者（1 人对应 1 码，每轮 24 道主干题及最多 8 道追问）。
 - 参加者无需填写姓名、学号或邮箱；App 在线阶段记录答对情况、作答耗时（含切后台暂停剔除）、是否查看提示及选项切换次数。
 - 正式数据采集阶段后端默认运行 `collect_only` 模式，按「知识点 × 难度」均衡覆盖选题；**本地错题重练与收藏操作不会写入后端 `attempts` 表，确保实验样本纯净**。
 - 网页端跨域访问需将前端来源写入 `ZHILIAN_CORS_ORIGINS`；公网远程试用建议配置 HTTPS 反向代理，PocketBase 始终保留在服务端回环地址 `127.0.0.1:18090`。
