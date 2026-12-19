@@ -37,7 +37,6 @@ import {
   type StudyPreferences,
 } from './study';
 import { BottomNav, type MainTab } from './ui/BottomNav';
-import { AmbientCanvas } from './ui/components';
 import { DrillScreen } from './ui/DrillScreen';
 import { FormulaScreen } from './ui/FormulaSheet';
 import { EntryScreen, HomeScreen, type ServerConfig } from './ui/LandingScreens';
@@ -58,12 +57,15 @@ const modeNames: Record<string, string> = { collect_only: '采集模式', auto: 
 
 const WEB_SURFACE_CSS = `
 html, body, #root { height: 100%; max-width: 100%; overflow-x: hidden; background: ${palette.canvas}; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-::selection { background: rgba(23, 154, 131, 0.22); color: ${palette.ink}; }
+::selection { background: ${palette.primaryContainer}; color: ${palette.ink}; }
 input, textarea { caret-color: ${palette.primary}; }
-input:focus, button:focus-visible { outline-offset: 2px; }
+#root div, #root input { font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", sans-serif; }
+#root [tabindex]:focus:not(:focus-visible) { outline: none !important; }
+#root [tabindex]:focus-visible { outline: 3px solid ${palette.focus} !important; outline-offset: -4px !important; }
+#root input:not([type="checkbox"]):focus { outline: none; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(18, 92, 82, 0.20); border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: rgba(28, 49, 107, 0.20); border-radius: 999px; }
 `;
 
 function useStudyStore(scope: string) {
@@ -163,7 +165,6 @@ export default function App() {
       <StatusBar barStyle="dark-content" />
       <ReduceMotion.Provider value={reduceMotion}>
         <View style={styles.root}>
-          <AmbientCanvas />
           <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.screen}>
             <Root />
           </SafeAreaView>
@@ -236,6 +237,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
   const [screen, setScreen] = useState<OfflineScreen>('entry');
   const [drillItems, setDrillItems] = useState<ReviewQuestion[]>([]);
   const [reviewPreset, setReviewPreset] = useState<ReviewPreset | null>(null);
+  const formulaTopic = useRef<KnowledgePoint | undefined>(undefined);
   const pausedAt = useRef<number | null>(practice.startedAt);
   const overviewBack = useRef<'home' | 'practice'>('home');
   const subBack = useRef<MainTab>('home');
@@ -372,7 +374,10 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
         roundHighConfWrongCount={roundHighConfWrongCount}
         roundAverageTimeMs={roundAverageTimeMs}
         roundByRole={roundByRole}
-        onReviewMistakes={() => startDrill(buildReviewItems(roundWrongAttempts), 'review')}
+        onReviewMistakes={() => {
+          setReviewPreset(null);
+          startDrill(buildReviewItems(roundWrongAttempts), 'review');
+        }}
         onEdit={dispatch}
         onAdvance={(confidence?: Confidence | null) => {
           const now = performance.now();
@@ -407,7 +412,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
   }
 
   if (screen === 'formulas') {
-    return <FormulaScreen onBack={() => openScreen(subBack.current)} />;
+    return <FormulaScreen initialTopic={formulaTopic.current} onBack={() => openScreen(subBack.current)} />;
   }
 
   if (screen === 'overview' && overviewBack.current === 'practice') {
@@ -429,14 +434,20 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
         {activeTab === 'home' ? (
           <HomeScreen
             accountName="测试学员"
-            questionCountLabel={`4 个考点 · ${questions.length} 主干 + 追问`}
+            questionCountLabel={`${questions.length} 道主干题`}
             practiceLabel={practiceLabel}
             attempts={practice.attempts}
             pendingMistakesCount={mistakeSummary.pendingMistakes.length}
             highConfWrongCount={mistakeSummary.highConfWrongCount}
             onStartPractice={() => openScreen('practice')}
-            onOpenReview={() => openScreen('review')}
-            onOpenFormulas={() => {
+            onOpenReview={() => {
+              setReviewPreset(null);
+              openScreen('review');
+            }}
+            onInspectTopic={inspectKp}
+            onInspectHighConfWrong={inspectHighConfWrong}
+            onOpenFormulas={topic => {
+              formulaTopic.current = topic;
               subBack.current = 'home';
               openScreen('formulas');
             }}
@@ -475,6 +486,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
       <BottomNav
         activeTab={activeTab}
         onSelect={tab => {
+          if (tab === 'review') setReviewPreset(null);
           if (tab === 'overview') overviewBack.current = 'home';
           openScreen(tab);
         }}
@@ -487,7 +499,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
 type OnlineSubScreen =
   | null
   | { type: 'drill'; items: ReviewQuestion[]; backTab: MainTab }
-  | { type: 'formulas'; backTab: MainTab };
+  | { type: 'formulas'; backTab: MainTab; topic?: KnowledgePoint };
 
 function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfig: ServerConfig }) {
   const online = useOnlinePractice(serverUrl, appStorage);
@@ -549,6 +561,16 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
       setSubScreen(null);
     }
   }, [online.account]);
+
+  function inspectTopic(kp: KnowledgePoint) {
+    setReviewPreset({ tab: 'all', kp, onlyHighConfWrong: false, nonce: Date.now() });
+    setTab('review');
+  }
+
+  function inspectHighConfWrong() {
+    setReviewPreset({ tab: 'mistakes', kp: 'all', onlyHighConfWrong: true, nonce: Date.now() });
+    setTab('review');
+  }
 
   if (screen === 'entry') {
     return (
@@ -613,6 +635,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         onReviewMistakes={() => {
           const drillList = buildReviewItems(roundWrongAttempts);
           back();
+          setReviewPreset(null);
           if (drillList.length) setSubScreen({ type: 'drill', items: drillList, backTab: 'review' });
           setTab('review');
         }}
@@ -646,7 +669,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
   }
 
   if (subScreen?.type === 'formulas') {
-    return <FormulaScreen onBack={() => setSubScreen(null)} />;
+    return <FormulaScreen initialTopic={subScreen.topic} onBack={() => setSubScreen(null)} />;
   }
 
   if (subScreen?.type === 'drill') {
@@ -673,7 +696,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         {tab === 'home' ? (
           <HomeScreen
             accountName={online.account?.name ?? ''}
-            questionCountLabel={round ? `4 个考点 · ${round.total} 主干 + 追问` : '4 个考点 · 主干 + 追问'}
+            questionCountLabel={round ? `${round.total} 道主干题` : '4 个考点 · 自适应练习'}
             practiceLabel={round ? (round.next.question ? '继续练习' : '查看本轮结果') : '开始练习'}
             attempts={history}
             pendingMistakesCount={mistakeSummary.pendingMistakes.length}
@@ -681,8 +704,13 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
             busy={busy}
             error={error}
             onStartPractice={online.openPractice}
-            onOpenReview={() => setTab('review')}
-            onOpenFormulas={() => setSubScreen({ type: 'formulas', backTab: 'home' })}
+            onOpenReview={() => {
+              setReviewPreset(null);
+              setTab('review');
+            }}
+            onInspectTopic={inspectTopic}
+            onInspectHighConfWrong={inspectHighConfWrong}
+            onOpenFormulas={topic => setSubScreen({ type: 'formulas', backTab: 'home', topic })}
             onSignOut={back}
             onRetry={() => {
               void online.refreshHistory();
@@ -708,14 +736,8 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
             onRetry={() => {
               void online.refreshHistory();
             }}
-            onInspectKnowledgePoint={kp => {
-              setReviewPreset({ tab: 'all', kp, onlyHighConfWrong: false, nonce: Date.now() });
-              setTab('review');
-            }}
-            onInspectHighConfWrong={() => {
-              setReviewPreset({ tab: 'mistakes', kp: 'all', onlyHighConfWrong: true, nonce: Date.now() });
-              setTab('review');
-            }}
+            onInspectKnowledgePoint={inspectTopic}
+            onInspectHighConfWrong={inspectHighConfWrong}
           />
         ) : (
           <ProfileScreen
@@ -736,6 +758,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         activeTab={tab}
         disabled={busy}
         onSelect={nextTab => {
+          if (nextTab === 'review') setReviewPreset(null);
           setTab(nextTab);
           if (nextTab === 'overview' || nextTab === 'review') {
             void online.refreshHistory();
@@ -750,12 +773,15 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: palette.canvas,
+    backgroundColor: Platform.OS === 'web' ? '#E9EBF2' : palette.canvas,
     overflow: 'hidden',
   },
   screen: {
     flex: 1,
-    backgroundColor: 'transparent',
+    width: '100%',
+    alignSelf: 'center',
+    maxWidth: 580,
+    backgroundColor: palette.canvas,
   },
   shell: {
     flex: 1,

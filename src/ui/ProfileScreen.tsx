@@ -1,18 +1,46 @@
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import type { StudyPreferences } from '../study';
-import { BrandLockup, GlassButton, GlassCard, NoticeBanner, StatusChip, TopBar } from './components';
+import { NoticeBanner, TopBar } from './components';
 import { FormulaAccordionList } from './FormulaSheet';
-import {
-  APP_VERSION,
-  floatingNavClearance,
-  palette,
-  radius,
-  space,
-  tabularNums,
-  touchMin,
-  type,
-} from './tokens';
+import { ChevronIcon, ProfileIcon, ServerIcon } from './Icons';
+import { APP_VERSION, palette, radius, space, tabularNums, touchMin, type } from './tokens';
+
+function PreferenceRow({
+  title,
+  description,
+  value,
+  onChange,
+}: {
+  title: string;
+  description: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <View style={styles.preference}>
+      <Pressable
+        accessible={false}
+        tabIndex={-1}
+        onPress={() => onChange(!value)}
+        style={({ pressed }) => [styles.preferenceCopy, pressed && styles.pressed]}
+      >
+        <Text style={type.subtitle}>{title}</Text>
+        <Text style={styles.secondaryText}>{description}</Text>
+      </Pressable>
+      <Switch
+        accessibilityLabel={title}
+        accessibilityHint={description}
+        value={value}
+        hitSlop={10}
+        onValueChange={onChange}
+        trackColor={{ false: palette.inkMuted, true: palette.primary }}
+        thumbColor={palette.onPrimary}
+        {...(Platform.OS === 'web' ? { activeThumbColor: palette.onPrimary } : {})}
+      />
+    </View>
+  );
+}
 
 export function ProfileScreen({
   mode,
@@ -37,215 +65,205 @@ export function ProfileScreen({
   onClearLocalStudy: () => void;
   onSignOutOrEntry: () => void;
 }) {
-  const [confirmClear, setConfirmClear] = useState(false);
-  const [clearedNotice, setClearedNotice] = useState(false);
+  const [clearState, setClearState] = useState<'idle' | 'confirm' | 'cleared'>('idle');
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const isOnline = mode === 'online';
 
   return (
-    <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-      <View style={styles.column}>
-        <TopBar
-          left={<BrandLockup />}
-          right={<StatusChip label={`${isOnline ? '在线' : '离线'} · v${APP_VERSION}`} tone={isOnline ? 'primary' : 'neutral'} />}
-          title="我的"
-          subtitle="账号信息、练习偏好与概率公式速查"
-        />
+    <ScrollView ref={scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <TopBar title="我的" right={<Text style={type.label}>知练 v{APP_VERSION}</Text>} />
 
-        <GlassCard variant="elevated" style={styles.plane}>
-          <View style={styles.accountCopy}>
-            <Text style={type.headline}>{accountName}</Text>
-            <Text numberOfLines={1} style={styles.secondaryText}>
-              {isOnline && serverUrl ? `服务地址：${serverUrl}` : '离线样题模式 · 数据仅保存在本机'}
+      <View style={styles.account}>
+        <View style={styles.identity}>
+          <View style={styles.avatar}>
+            <ProfileIcon color={palette.ink} size={28} />
+          </View>
+          <View style={styles.accountName}>
+            <Text style={type.title}>{accountName}</Text>
+            <Text style={styles.secondaryText} selectable={isOnline}>
+              {isOnline ? serverUrl || '在线练习' : '离线模式 · 本机练习'}
             </Text>
           </View>
+        </View>
 
-          <View style={styles.statStrip}>
-            <View style={styles.statCell}>
-              <Text style={[styles.statValue, tabularNums]}>{attemptCount}</Text>
-              <Text style={type.caption}>累计作答</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statCell}>
-              <Text style={[styles.statValue, tabularNums]}>{bookmarkCount}</Text>
-              <Text style={type.caption}>已收藏</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statCell}>
-              <Text style={[styles.statValue, styles.statValuePrimary, tabularNums]}>{masteredCount}</Text>
-              <Text style={type.caption}>已攻克</Text>
-            </View>
+        <View style={styles.statStrip}>
+          <View style={styles.statCell}>
+            <Text style={[styles.statValue, tabularNums]}>{attemptCount}</Text>
+            <Text style={type.label}>累计作答</Text>
           </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statCell}>
+            <Text style={[styles.statValue, tabularNums]}>{bookmarkCount}</Text>
+            <Text style={type.label}>已收藏</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statCell}>
+            <Text style={[styles.statValue, tabularNums]}>{masteredCount}</Text>
+            <Text style={type.label}>已攻克</Text>
+          </View>
+        </View>
 
-          <GlassButton
-            variant="tonal"
-            label={isOnline ? '退出账号 / 更换服务地址' : '返回入口 / 连接在线服务'}
-            onPress={onSignOutOrEntry}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={isOnline ? '返回入口，可更换服务地址' : '返回入口，可连接在线服务'}
+          onPress={onSignOutOrEntry}
+          android_ripple={{ color: palette.rippleTonal }}
+          style={({ pressed }) => [styles.service, pressed && styles.pressed]}
+        >
+          <ServerIcon color={palette.ink} size={22} />
+          <Text style={styles.serviceText}>{isOnline ? '退出账号并返回入口' : '返回入口，连接在线服务'}</Text>
+          <ChevronIcon color={palette.ink} direction="right" />
+        </Pressable>
+      </View>
+
+      <View style={styles.group}>
+        <Text accessibilityRole="header" style={type.title}>练习偏好</Text>
+        <View style={styles.preferences}>
+          <PreferenceRow
+            title="显示答题计时"
+            description="隐藏后仍会记录答题耗时"
+            value={preferences.showTimer}
+            onChange={showTimer => onUpdatePreferences({ showTimer })}
           />
-        </GlassCard>
-
-        <GlassCard variant="glass" style={styles.plane}>
-          <Text accessibilityRole="header" style={type.title}>练习偏好</Text>
-
-          <View style={styles.switchRow}>
-            <View style={styles.switchCopy}>
-              <Text style={styles.switchTitle}>答题页显示实时计时</Text>
-              <Text style={styles.secondaryText}>关闭后仅隐藏顶部计时胶囊，后台仍记录作答耗时</Text>
-            </View>
-            <Switch
-              accessibilityLabel="答题页显示实时计时"
-              value={preferences.showTimer}
-              onValueChange={value => onUpdatePreferences({ showTimer: value })}
-              trackColor={{ false: palette.border, true: palette.primary }}
-              thumbColor="#FFFFFF"
-            />
-          </View>
-
-          <View style={[styles.switchRow, styles.switchRowBorder]}>
-            <View style={styles.switchCopy}>
-              <Text style={styles.switchTitle}>答题触感震动反馈</Text>
-              <Text style={styles.secondaryText}>在 Android 设备上选择选项和按把握度提交时提供轻震动</Text>
-            </View>
-            <Switch
-              accessibilityLabel="答题触感震动反馈"
-              value={preferences.haptics}
-              onValueChange={value => onUpdatePreferences({ haptics: value })}
-              trackColor={{ false: palette.border, true: palette.primary }}
-              thumbColor="#FFFFFF"
-            />
-          </View>
-
-          {clearedNotice ? (
-            <NoticeBanner tone="info" message="已清空本机收藏与错题攻克状态，后端实验作答数据未受影响。" />
-          ) : null}
-
-          {confirmClear ? (
-            <View style={styles.confirmBox}>
-              <Text style={styles.switchTitle}>确认清空本机收藏与攻克记录？</Text>
-              <Text style={styles.secondaryText}>此操作仅重置本机标记，不会删除服务器历史作答。</Text>
-              <View style={styles.confirmActions}>
-                <GlassButton compact variant="ghost" label="取消" onPress={() => setConfirmClear(false)} />
-                <GlassButton
-                  compact
-                  label="确认清空"
-                  onPress={() => {
-                    onClearLocalStudy();
-                    setConfirmClear(false);
-                    setClearedNotice(true);
-                  }}
-                />
-              </View>
-            </View>
-          ) : (
-            <GlassButton
-              variant="ghost"
-              label="清空本地收藏与错题攻克记录"
-              onPress={() => {
-                setClearedNotice(false);
-                setConfirmClear(true);
-              }}
-            />
-          )}
-        </GlassCard>
-
-        <View style={styles.formulaSection}>
-          <Text accessibilityRole="header" style={type.title}>概率公式与易错点速查</Text>
-          <FormulaAccordionList />
+          <View style={styles.divider} />
+          <PreferenceRow
+            title="触感反馈"
+            description="在 Android 上选答或提交时轻震"
+            value={preferences.haptics}
+            onChange={haptics => onUpdatePreferences({ haptics })}
+          />
         </View>
       </View>
+
+      <View style={styles.group}>
+        <Text accessibilityRole="header" style={type.title}>公式速查</Text>
+        <FormulaAccordionList />
+      </View>
+
+      {clearState === 'cleared' ? (
+        <NoticeBanner tone="info" message="已清空本机收藏与重练标记，作答记录已保留。" />
+      ) : clearState === 'confirm' ? (
+        <View style={styles.confirmBox} onLayout={() => scroll.current?.scrollToEnd({ animated: false })}>
+          <Text accessibilityRole="alert" style={type.subtitle}>清空本机收藏与重练标记？</Text>
+          <Text style={styles.secondaryText}>
+            清空后无法撤销。作答记录和练习偏好会保留，正式练习中已答对的错题仍显示为已攻克。
+          </Text>
+          <View style={styles.confirmActions}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setClearState('idle')}
+              style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+            >
+              <Text style={type.subtitle}>取消</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                onClearLocalStudy();
+                setClearState('cleared');
+              }}
+              style={({ pressed }) => [styles.action, styles.destructive, pressed && styles.pressed]}
+            >
+              <Text style={[type.subtitle, styles.confirmText]}>确认清空</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setClearState('confirm')}
+          style={({ pressed }) => [styles.clear, pressed && styles.pressed]}
+        >
+          <Text style={styles.clearText}>清空本机收藏与重练标记</Text>
+        </Pressable>
+      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollContent: {
+  content: {
+    padding: space.xl,
+    paddingBottom: space.xxl,
+    gap: space.xl,
+  },
+  account: {
     paddingHorizontal: space.lg,
-    paddingTop: space.md,
-    paddingBottom: floatingNavClearance,
+    paddingTop: space.lg,
+    borderWidth: 1,
+    borderColor: palette.border,
+    borderRadius: radius.md,
+    backgroundColor: palette.surfaceOption,
   },
-  column: {
-    width: '100%',
-    maxWidth: 640,
-    alignSelf: 'center',
-    gap: 16,
+  identity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
   },
-  plane: {
-    padding: 20,
-    gap: 16,
-    borderRadius: radius.xxl,
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: palette.accent,
   },
-  accountCopy: {
-    gap: 4,
-  },
-  secondaryText: {
-    color: palette.inkSecondary,
-    fontSize: 13,
-    lineHeight: 19,
-  },
+  accountName: { flex: 1, gap: 2 },
+  secondaryText: { color: palette.inkSecondary, fontSize: 13, lineHeight: 20 },
   statStrip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: palette.borderSubtle,
+    paddingVertical: space.lg,
   },
-  statCell: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 2,
-  },
-  statDivider: {
-    width: 1,
-    height: 28,
-    backgroundColor: palette.borderSubtle,
-  },
-  statValue: {
-    color: palette.ink,
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: '800',
-  },
-  statValuePrimary: {
-    color: palette.primary,
-  },
-  switchRow: {
-    minHeight: touchMin,
+  statCell: { flex: 1, alignItems: 'center', gap: 2 },
+  statDivider: { width: 1, height: 28, backgroundColor: palette.borderSubtle },
+  statValue: { ...type.headline, color: palette.primary },
+  service: {
+    minHeight: 54,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingVertical: 4,
-  },
-  switchRowBorder: {
-    paddingTop: 14,
+    gap: space.sm,
     borderTopWidth: 1,
     borderColor: palette.borderSubtle,
   },
-  switchCopy: {
-    flex: 1,
-    gap: 2,
-  },
-  switchTitle: {
-    color: palette.ink,
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '700',
-  },
-  confirmBox: {
-    padding: 14,
-    borderRadius: radius.lg,
-    backgroundColor: palette.warningContainer,
+  serviceText: { ...type.subtitle, fontSize: 15, flex: 1 },
+  group: { gap: space.sm },
+  preferences: {
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.warningBorder,
-    gap: 8,
+    borderColor: palette.border,
+    backgroundColor: palette.surfaceOption,
+    paddingHorizontal: space.lg,
   },
-  confirmActions: {
-    flexDirection: 'row',
-    gap: 8,
-    paddingTop: 4,
+  preference: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  preferenceCopy: { flex: 1, paddingVertical: space.md, gap: 2 },
+  divider: { height: 1, backgroundColor: palette.borderSubtle },
+  clear: {
+    minHeight: touchMin,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  formulaSection: {
-    gap: 12,
-    marginTop: 4,
+  clearText: { ...type.label, color: palette.error, fontSize: 14 },
+  confirmBox: {
+    padding: space.lg,
+    borderRadius: radius.md,
+    backgroundColor: palette.errorContainer,
+    borderWidth: 1,
+    borderColor: palette.errorBorder,
+    gap: space.sm,
   },
+  confirmActions: { flexDirection: 'row', gap: space.sm, marginTop: space.xs },
+  action: {
+    flex: 1,
+    minHeight: touchMin,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.sm,
+    backgroundColor: palette.surfaceOption,
+    borderWidth: 1,
+    borderColor: palette.border,
+  },
+  destructive: { backgroundColor: palette.error, borderColor: palette.error },
+  confirmText: { color: palette.onPrimary },
+  pressed: { opacity: 0.72 },
 });

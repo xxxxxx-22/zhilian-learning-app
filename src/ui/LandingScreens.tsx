@@ -9,28 +9,27 @@ import {
   Text,
   TextInput,
   View,
-  type ImageStyle,
+  useWindowDimensions,
 } from 'react-native';
 import { isLoopbackHost } from '../config';
-import { summarizeAttempts } from '../learning';
+import { questions, sampleFollowups } from '../questions';
+import { summarizeAttempts, type KnowledgePoint } from '../learning';
 import type { Attempt } from '../practice';
 import {
   AnimatedReveal,
   BrandLockup,
   GlassButton,
   GlassCard,
-  LiquidHeading,
+  GlassProgressBar,
   NavPill,
   NoticeBanner,
   StatusChip,
   TopBar,
 } from './components';
-import { ChevronIcon, FormulaIcon, ReviewIcon } from './Icons';
+import { ArrowIcon, ChevronIcon, FormulaIcon, OfflineIcon, ReviewIcon, ServerIcon, TopicIcon } from './Icons';
 import {
   APP_VERSION,
-  floatingNavClearance,
   formatAccuracy,
-  glassShadow,
   knowledgeShortNames,
   palette,
   radius,
@@ -38,10 +37,9 @@ import {
   tabularNums,
   touchMin,
   type,
-  webGlassBlur,
 } from './tokens';
 
-const probabilityArt = require('../../assets/probability-glass.jpg');
+const probabilityArt = require('../../assets/study-cat.jpg');
 
 export type ServerConfig = {
   serverUrl: string;
@@ -52,9 +50,13 @@ export type ServerConfig = {
   onSwitchOffline?: () => void;
 };
 
-function ServerConfigPanel({ mode, config }: { mode: 'offline' | 'online'; config: ServerConfig }) {
+function ServerConfigPanel({ mode, config, expanded, onToggle }: {
+  mode: 'offline' | 'online';
+  config: ServerConfig;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
   const isOnline = mode === 'online';
-  const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState(config.serverUrl);
   const [focused, setFocused] = useState(false);
   const [working, setWorking] = useState(false);
@@ -78,23 +80,19 @@ function ServerConfigPanel({ mode, config }: { mode: 'offline' | 'online'; confi
   const canReset = Boolean(config.onReset && config.defaultServerUrl && config.serverUrl !== config.defaultServerUrl);
 
   return (
-    <GlassCard variant="glass" style={styles.serverCard}>
+    <GlassCard style={styles.serverCard}>
       <Pressable
         accessibilityRole="button"
         aria-expanded={expanded}
-        onPress={() => setExpanded(current => !current)}
+        onPress={onToggle}
         style={styles.serverHeader}
       >
-        <View style={styles.serverCopy}>
-          <Text style={styles.serverLabel}>{isOnline ? '当前服务' : '在线服务'}</Text>
-          <Text numberOfLines={1} style={styles.serverValue}>
-            {isOnline ? config.serverUrl : '离线样题模式 · 点击连接服务器'}
-          </Text>
+        <ServerIcon color={palette.ink} size={25} />
+        <View style={styles.flex}>
+          <Text style={type.subtitle}>{isOnline ? '当前服务' : '连接在线服务'}</Text>
+          {isOnline && <Text numberOfLines={1} style={type.caption}>{config.serverUrl}</Text>}
         </View>
-        <View style={styles.serverToggle}>
-          <Text style={styles.serverToggleText}>{expanded ? '收起' : isOnline ? '修改' : '连接'}</Text>
-          <ChevronIcon color={palette.primary} size={14} direction={expanded ? 'up' : 'down'} />
-        </View>
+        <ChevronIcon color={palette.ink} size={18} direction={expanded ? 'up' : 'right'} />
       </Pressable>
 
       {expanded ? (
@@ -103,13 +101,14 @@ function ServerConfigPanel({ mode, config }: { mode: 'offline' | 'online'; confi
           <View style={[styles.inputShell, focused && styles.inputShellFocused]}>
             <TextInput
               accessibilityLabel="服务地址"
-              placeholder="例如 http://47.123.3.22:8000"
+              placeholder="例如 http://192.168.1.10:8000"
               placeholderTextColor={palette.inkMuted}
               keyboardType="url"
               autoCapitalize="none"
               autoCorrect={false}
               value={draft}
-              onChangeText={setDraft}
+              editable={!working}
+              onChangeText={value => { setDraft(value); setResult(null); }}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
               style={styles.textInput}
@@ -134,7 +133,7 @@ function ServerConfigPanel({ mode, config }: { mode: 'offline' | 'online'; confi
             />
             <GlassButton
               compact
-              label={isOnline ? '保存地址' : '保存并登录'}
+              label={isOnline ? '保存地址' : '使用此服务'}
               disabled={working || !draft.trim()}
               onPress={() => {
                 void attempt(async () => {
@@ -198,120 +197,92 @@ export function EntryScreen({
   const isOnline = mode === 'online';
   const canSubmit = isOnline ? Boolean(code?.trim()) && !busy && !restoring : !busy;
 
+  const [expanded, setExpanded] = useState(false);
+  const { height, width } = useWindowDimensions();
+  const compact = isOnline || expanded;
+  const artWidth = Math.min(width - 40, compact ? 230 : 410, height * (compact ? 0.32 : 0.49));
+
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView
-        contentContainerStyle={styles.entryScrollContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.column}>
-          <TopBar
-            left={<BrandLockup />}
-            right={<StatusChip label={isOnline ? '在线练习' : '离线预览'} tone={isOnline ? 'primary' : 'neutral'} />}
-          />
-
-          <GlassCard variant="glass" style={styles.heroCard}>
-            <View style={styles.coverFrame}>
-              <Image source={probabilityArt} style={styles.coverImage} resizeMode="cover" accessible={false} />
-              <View aria-hidden style={styles.coverFade} />
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={styles.entry} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <TopBar left={<BrandLockup />} right={<ModeLabel online={isOnline} />} />
+        <View style={[styles.welcome, compact && styles.compact]}>
+          <Image source={probabilityArt} style={{ width: artWidth, height: artWidth * 2 / 3 }} resizeMode="contain" accessible={false} />
+          <View style={styles.titleBlock}>
+            <View style={styles.headline}>
+              <View aria-hidden style={styles.highlight} />
+              <Text accessibilityRole="header" style={[styles.title, compact && type.display]}>
+                {isOnline ? '登录知练' : '概率基础练习'}
+              </Text>
             </View>
-
-            <View style={styles.heroBody}>
-              <View style={styles.heroHeadingGroup}>
-                <LiquidHeading text={isOnline ? '进入知练' : '离线体验'} />
-                <Text style={styles.helperText}>
-                  {isOnline
-                    ? '概率基础自适应练习 · 输入个人练习码开始或继续。'
-                    : '含 12 道样题与 8 道变式/探针题，可在本地完整体验三档信心反馈。'}
-                </Text>
-              </View>
-
-              {isOnline ? (
-                <View style={styles.formGroup}>
-                  <Text style={styles.inputLabel}>练习码</Text>
-                  <View
-                    style={[
-                      styles.inputShell,
-                      focused && styles.inputShellFocused,
-                      Boolean(error) && styles.inputShellError,
-                    ]}
-                  >
-                    <TextInput
-                      accessibilityLabel="练习码"
-                      placeholder="输入分配的练习码"
-                      placeholderTextColor={palette.inkMuted}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      secureTextEntry={!showCode}
-                      editable={!busy}
-                      returnKeyType="go"
-                      value={code}
-                      onChangeText={onChangeCode}
-                      onFocus={() => setFocused(true)}
-                      onBlur={() => setFocused(false)}
-                      onSubmitEditing={() => {
-                        if (canSubmit) onSubmit();
-                      }}
-                      style={styles.textInput}
-                    />
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={showCode ? '隐藏练习码' : '显示练习码'}
-                      onPress={() => setShowCode(current => !current)}
-                      android_ripple={{ color: palette.rippleTonal }}
-                      style={({ pressed }) => [styles.inputToggle, pressed && styles.pressed]}
-                    >
-                      <Text style={styles.inputToggleText}>{showCode ? '隐藏' : '显示'}</Text>
-                    </Pressable>
-                  </View>
-
-                  <NoticeBanner message={error} tone="error" />
-
-                  <GlassButton
-                    label={restoring ? '正在恢复登录…' : busy ? '正在登录…' : '登录进入'}
-                    disabled={!canSubmit}
-                    onPress={onSubmit}
-                    icon={!restoring && !busy ? <ChevronIcon color={canSubmit ? palette.onPrimary : palette.inkMuted} size={15} direction="right" /> : undefined}
-                  />
-                </View>
-              ) : (
-                <GlassButton
-                  label="以测试学员进入"
-                  onPress={onSubmit}
-                  icon={<ChevronIcon color={palette.onPrimary} size={15} direction="right" />}
-                />
-              )}
-            </View>
-          </GlassCard>
-
-          {serverConfig ? <ServerConfigPanel mode={mode} config={serverConfig} /> : null}
-
-          <Text style={styles.footnote}>
-            {isOnline
-              ? `无需姓名或学号 · 仅记录作答与把握度用于练习分析 · v${APP_VERSION}`
-              : `未配置在线服务地址时自动运行离线样题 · v${APP_VERSION}`}
-          </Text>
+            <Text style={styles.subtitle}>
+              {isOnline ? '输入个人练习码，继续你的概率练习' :
+                `4 个考点   ·   ${questions.length} 道主干题   ·   ${sampleFollowups.length} 道备选追问`}
+            </Text>
+          </View>
         </View>
+        {isOnline && (
+          <View style={styles.formGroup}>
+            <Text style={styles.inputLabel}>练习码</Text>
+            <View style={[styles.inputShell, focused && styles.inputShellFocused, Boolean(error) && styles.inputShellError]}>
+              <TextInput
+                accessibilityLabel="练习码"
+                placeholder="输入分配的练习码"
+                placeholderTextColor={palette.inkMuted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                secureTextEntry={!showCode}
+                editable={!busy && !restoring}
+                returnKeyType="go"
+                value={code}
+                onChangeText={onChangeCode}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                onSubmitEditing={() => { if (canSubmit) onSubmit(); }}
+                style={styles.textInput}
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={showCode ? '隐藏练习码' : '显示练习码'}
+                onPress={() => setShowCode(current => !current)}
+                style={styles.inputToggle}
+              >
+                <Text style={styles.link}>{showCode ? '隐藏' : '显示'}</Text>
+              </Pressable>
+            </View>
+            <NoticeBanner message={error} />
+          </View>
+        )}
+        <GlassButton
+          label={!isOnline ? '开始离线体验' : restoring ? '正在恢复登录…' : busy ? '正在登录…' : '登录并练习'}
+          disabled={!canSubmit}
+          onPress={onSubmit}
+          icon={canSubmit ? <ArrowIcon color={palette.onPrimary} size={23} /> : undefined}
+        />
+        {serverConfig && (
+          <ServerConfigPanel config={serverConfig} mode={mode} expanded={expanded} onToggle={() => setExpanded(value => !value)} />
+        )}
+        <Text style={styles.footnote}>
+          {isOnline ? '无需姓名或学号，作答与把握度用于练习分析' : `本机体验   ·   v${APP_VERSION}`}
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
+function ModeLabel({ online }: { online: boolean }) {
+  return (
+    <View style={[styles.mode, online && styles.online]}>
+      {online ? <ServerIcon color={palette.ink} size={17} /> : <OfflineIcon color={palette.ink} size={17} />}
+      <Text style={styles.modeText}>{online ? '在线模式' : '离线模式'}</Text>
+    </View>
+  );
+}
+
 export function HomeScreen({
-  accountName,
-  questionCountLabel,
-  practiceLabel,
-  attempts,
-  pendingMistakesCount = 0,
-  highConfWrongCount = 0,
-  busy = false,
-  error = '',
-  onStartPractice,
-  onOpenReview,
-  onOpenFormulas,
-  onSignOut,
-  onRetry,
+  accountName, questionCountLabel, practiceLabel, attempts, pendingMistakesCount = 0,
+  highConfWrongCount = 0, busy = false, error = '', onStartPractice, onOpenReview,
+  onOpenFormulas, onInspectTopic, onInspectHighConfWrong, onSignOut, onRetry,
 }: {
   accountName: string;
   questionCountLabel: string;
@@ -322,475 +293,193 @@ export function HomeScreen({
   busy?: boolean;
   error?: string;
   onStartPractice: () => void;
-  onOpenReview?: () => void;
-  onOpenFormulas?: () => void;
+  onOpenReview: () => void;
+  onOpenFormulas: (topic?: KnowledgePoint) => void;
+  onInspectTopic: (topic: KnowledgePoint) => void;
+  onInspectHighConfWrong: () => void;
   onSignOut?: () => void;
   onRetry?: () => void;
 }) {
   const summary = summarizeAttempts(attempts);
+  const { width, height } = useWindowDimensions();
+  const small = width < 365;
+  const short = height < 790;
+  const artWidth = Math.min(short ? 148 : 210, (width - 40) * 0.52);
+  const weakest = summary.weakestKnowledgePoint;
+  const stats = [
+    ['累计已答', String(summary.count)],
+    ['主干正确率', formatAccuracy(summary.baseAccuracy)],
+    ['平均耗时', `${((summary.averageTimeMs ?? 0) / 1000).toFixed(1)} 秒`],
+  ];
 
   return (
-    <ScrollView contentContainerStyle={styles.homeScrollContent} showsVerticalScrollIndicator={false}>
-      <View style={styles.column}>
-        <TopBar
-          left={<BrandLockup />}
-          right={(
-            <View style={styles.accountRow}>
-              <View style={styles.accountPill}>
-                <Text numberOfLines={1} style={styles.accountText}>
-                  {accountName}
-                </Text>
-              </View>
-              {onSignOut ? <NavPill label="退出" onPress={onSignOut} disabled={busy} accessibilityLabel="退出账号" /> : null}
-            </View>
-          )}
-        />
-
-        <GlassCard variant="glass" style={styles.heroCard}>
-          <View style={styles.coverFrameHome}>
-            <Image source={probabilityArt} style={styles.coverImage} resizeMode="cover" accessible={false} />
-            <View aria-hidden style={styles.coverFade} />
-            <View style={styles.coverOverlayTag}>
-              <Text style={styles.coverOverlayText}>{questionCountLabel}</Text>
-            </View>
+    <ScrollView contentContainerStyle={[styles.home, short && styles.shortHome]} showsVerticalScrollIndicator={false}>
+      <TopBar
+        left={<BrandLockup />}
+        right={onSignOut ? (
+          <View style={styles.account}>
+            <Text numberOfLines={1} style={[type.label, styles.shrink]}>{accountName}</Text>
+            <NavPill label="退出" onPress={onSignOut} disabled={busy} accessibilityLabel="退出账号" />
           </View>
+        ) : <ModeLabel online={false} />}
+      />
 
-          <View style={styles.heroBody}>
-            <View style={styles.topicHeader}>
-              <View style={styles.topicTitleRow}>
-                <LiquidHeading text="概率基础" />
-                {summary.currentStreak >= 2 ? (
-                  <StatusChip label={`连对 ${summary.currentStreak}`} tone="success" />
-                ) : null}
-              </View>
-              <Text style={styles.topicTopicsLine}>
-                古典概型 · 条件概率 · 独立与互斥 · 期望与方差
-              </Text>
-              <Text style={styles.helperText}>
-                提交时顺手标记把握度，系统会在合适节点安排变式核实与反例探针。
-              </Text>
-            </View>
-
-            {summary.count > 0 ? (
-              <View style={styles.inlineStats}>
-                <View style={styles.inlineStatCell}>
-                  <Text style={[styles.inlineStatValue, tabularNums]}>{summary.count}</Text>
-                  <Text style={type.caption}>累计已答</Text>
-                </View>
-                <View style={styles.inlineStatDivider} />
-                <View style={styles.inlineStatCell}>
-                  <Text style={[styles.inlineStatValue, styles.inlineStatPrimary, tabularNums]}>
-                    {formatAccuracy(summary.baseAccuracy)}
-                  </Text>
-                  <Text style={type.caption}>主干正确率</Text>
-                </View>
-                <View style={styles.inlineStatDivider} />
-                <View style={styles.inlineStatCell}>
-                  <Text style={[styles.inlineStatValue, tabularNums]}>
-                    {summary.averageTimeMs === null ? '—' : `${(summary.averageTimeMs / 1000).toFixed(1)}s`}
-                  </Text>
-                  <Text style={type.caption}>平均耗时</Text>
-                </View>
-              </View>
-            ) : null}
-
-            <NoticeBanner message={error} tone="error" />
-            {error && onRetry ? (
-              <GlassButton label="重新连接" variant="tonal" disabled={busy} onPress={onRetry} />
-            ) : null}
-
-            <GlassButton
-              label={busy ? '正在加载…' : practiceLabel}
-              disabled={busy}
-              onPress={onStartPractice}
-              icon={!busy ? <ChevronIcon color={palette.onPrimary} size={15} direction="right" /> : undefined}
-            />
+      <View style={styles.course}>
+        <View style={styles.courseCopy}>
+          <View style={styles.row}>
+            <View style={styles.mark} />
+            <Text accessibilityRole="header" style={small ? type.headline : type.display}>概率基础</Text>
           </View>
-        </GlassCard>
-
-        {summary.weakestKnowledgePoint ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={onOpenReview}
-            style={({ pressed }) => [styles.weakStrip, pressed && styles.pressed]}
-          >
-            <View style={styles.weakDot} />
-            <Text style={styles.weakText}>
-              建议关注：{knowledgeShortNames[summary.weakestKnowledgePoint.id]}（{formatAccuracy(summary.weakestKnowledgePoint.baseAccuracy ?? summary.weakestKnowledgePoint.accuracy)}）
-            </Text>
-            <ChevronIcon color={palette.warning} size={14} direction="right" />
-          </Pressable>
-        ) : null}
-
-        <View style={styles.quickRow}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="错题巩固"
-            disabled={busy || !onOpenReview}
-            onPress={onOpenReview}
-            android_ripple={{ color: palette.rippleTonal }}
-            style={({ pressed }) => [styles.quickCard, pressed && !busy && styles.pressed]}
-          >
-            <View style={styles.quickIconBox}>
-              <ReviewIcon color={palette.primary} size={19} />
-            </View>
-            <Text style={type.subtitle}>错题巩固</Text>
-            <Text style={type.caption}>
-              {highConfWrongCount > 0
-                ? `${pendingMistakesCount} 题待攻克 · ${highConfWrongCount} 复查`
-                : pendingMistakesCount > 0
-                  ? `待攻克 ${pendingMistakesCount} 题`
-                  : '暂无待攻克错题'}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="公式速查"
-            disabled={busy || !onOpenFormulas}
-            onPress={onOpenFormulas}
-            android_ripple={{ color: palette.rippleTonal }}
-            style={({ pressed }) => [styles.quickCard, pressed && !busy && styles.pressed]}
-          >
-            <View style={[styles.quickIconBox, styles.quickIconCerulean]}>
-              <FormulaIcon color={palette.cerulean} size={19} />
-            </View>
-            <Text style={type.subtitle}>公式速查</Text>
-            <Text style={type.caption}>4 大考点与易错点</Text>
-          </Pressable>
+          <Text style={styles.courseCount}>{questionCountLabel}</Text>
+          {summary.currentStreak >= 2 && <StatusChip label={`连对 ${summary.currentStreak} 题`} tone="success" />}
         </View>
+        <Image source={probabilityArt} resizeMode="contain" style={{ width: artWidth, height: artWidth * 2 / 3 }} accessible={false} />
       </View>
+
+      <NoticeBanner message={error} />
+      {error && onRetry && <GlassButton label="重新连接" variant="tonal" disabled={busy} onPress={onRetry} />}
+      <GlassButton
+        label={busy ? '正在加载…' : practiceLabel}
+        disabled={busy}
+        onPress={onStartPractice}
+        icon={!busy && <ArrowIcon color={palette.onPrimary} size={23} />}
+      />
+      <View style={styles.row}>
+        <Pressable
+          accessibilityRole="button" accessibilityLabel="错题巩固" disabled={busy} onPress={onOpenReview}
+          style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
+        >
+          <ReviewIcon color={palette.ink} size={small ? 26 : 34} filled />
+          <View style={styles.shrink}>
+            <Text style={type.subtitle}>错题巩固</Text>
+            {pendingMistakesCount > 0 && <Text style={type.caption}>{pendingMistakesCount} 题待攻克</Text>}
+          </View>
+          {!small && <ChevronIcon color={palette.ink} direction="right" />}
+        </Pressable>
+        <Pressable
+          accessibilityRole="button" accessibilityLabel="公式速查" disabled={busy} onPress={() => onOpenFormulas()}
+          style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
+        >
+          <FormulaIcon color={palette.ink} size={small ? 26 : 34} />
+          <Text style={[styles.shrink, type.subtitle]}>公式速查</Text>
+          {!small && <ChevronIcon color={palette.ink} direction="right" />}
+        </Pressable>
+      </View>
+
+      {summary.count > 0 && (
+        <View style={styles.stats}>
+          {stats.map(([label, value]) => (
+            <View key={label} style={styles.stat}>
+              <Text style={[type.subtitle, tabularNums]}>{value}</Text>
+              <Text style={type.caption}>{label}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+      <View style={styles.section}>
+        <View style={styles.row}>
+          <View style={styles.smallMark} />
+          <Text accessibilityRole="header" style={type.title}>四大考点</Text>
+        </View>
+        <Text style={type.caption}>{summary.count ? '主干答对 / 已答' : '点按考点查公式'}</Text>
+      </View>
+      <View style={[styles.topics, short && styles.tight]}>
+        {summary.knowledgePoints.map(kp => {
+          const name = knowledgeShortNames[kp.id];
+          return (
+            <Pressable
+              key={kp.id}
+              accessibilityRole="button"
+              accessibilityLabel={kp.count ? `${name}，主干答对 ${kp.baseCorrectCount} / ${kp.baseCount}，查看作答记录` : `${name}，查看公式`}
+              disabled={busy}
+              onPress={() => kp.count ? onInspectTopic(kp.id) : onOpenFormulas(kp.id)}
+              style={({ pressed }) => [styles.topic, short && styles.shortTopic, pressed && styles.pressed]}
+            >
+              <TopicIcon id={kp.id} size={38} />
+              <View style={styles.topicBody}>
+                <View style={styles.topicLabel}>
+                  <Text style={type.subtitle}>{name}</Text>
+                  {weakest?.id === kp.id && <Text style={styles.suggestion}>建议巩固</Text>}
+                </View>
+                <GlassProgressBar completed={kp.baseCorrectCount} total={kp.baseCount || 1} label={`${name}主干正确率`} />
+              </View>
+              <Text style={[type.label, tabularNums]}>
+                {kp.baseCount ? `${kp.baseCorrectCount} / ${kp.baseCount}` : summary.count ? '查公式' : '未练习'}
+              </Text>
+              <ChevronIcon color={palette.ink} direction="right" />
+            </Pressable>
+          );
+        })}
+      </View>
+      {highConfWrongCount > 0 && (
+        <Pressable accessibilityRole="button" onPress={onInspectHighConfWrong} disabled={busy} style={styles.notice}>
+          <Text style={styles.suggestion}>有 {highConfWrongCount} 道很有把握却答错的题，值得复查</Text>
+          <ChevronIcon color={palette.warning} direction="right" />
+        </Pressable>
+      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
+  flex: { flex: 1 },
+  shrink: { flexShrink: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  entry: { flexGrow: 1, padding: space.xl, paddingTop: 16, gap: 16, width: '100%', maxWidth: 490, alignSelf: 'center' },
+  mode: { flexDirection: 'row', gap: 7, alignItems: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 9, backgroundColor: '#FFEC9A' },
+  online: { backgroundColor: palette.primaryContainer },
+  modeText: { ...type.label, fontWeight: '700', color: palette.ink },
+  welcome: { flexGrow: 1, alignItems: 'center', justifyContent: 'space-evenly', gap: 24, paddingVertical: 16 },
+  compact: { gap: 14, paddingVertical: 0 },
+  titleBlock: { alignItems: 'center', gap: 18 },
+  headline: { alignSelf: 'center' },
+  highlight: {
+    position: 'absolute', left: -3, bottom: 1, width: '35%', height: 12, borderRadius: 7,
+    backgroundColor: palette.accent, transform: [{ rotate: '-3deg' }],
   },
-  entryScrollContent: {
-    paddingHorizontal: space.lg,
-    paddingTop: space.md,
-    paddingBottom: 40,
-  },
-  homeScrollContent: {
-    paddingHorizontal: space.lg,
-    paddingTop: space.md,
-    paddingBottom: floatingNavClearance,
-  },
-  column: {
-    width: '100%',
-    maxWidth: 640,
-    alignSelf: 'center',
-    gap: 12,
-  },
-  heroCard: {
-    padding: 0,
-    gap: 0,
-    overflow: 'hidden',
-    borderRadius: 32,
-  },
-  coverFrame: {
-    width: '100%',
-    aspectRatio: 1.72,
-    maxHeight: 240,
-    backgroundColor: '#C5EAE2',
-    overflow: 'hidden',
-  },
-  coverFrameHome: {
-    width: '100%',
-    aspectRatio: 2.35,
-    maxHeight: 156,
-    backgroundColor: '#C5EAE2',
-    overflow: 'hidden',
-  },
-  coverImage: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-  } satisfies ImageStyle,
-  coverFade: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 76,
-    backgroundImage: 'linear-gradient(180deg, rgba(247,252,251,0) 0%, rgba(246,252,251,0.78) 100%)',
-  },
-  coverOverlayTag: {
-    position: 'absolute',
-    left: 16,
-    top: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.72)',
-    borderWidth: 1,
-    borderColor: palette.glassRimTop,
-    ...webGlassBlur(16, 170),
-  },
-  coverOverlayText: {
-    color: palette.ink,
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '700',
-  },
-  heroBody: {
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 16,
-    gap: 12,
-  },
-  heroHeadingGroup: {
-    gap: 6,
-  },
-  topicHeader: {
-    gap: 6,
-  },
-  topicTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: space.sm,
-  },
-  topicTopicsLine: {
-    color: palette.primary,
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: '600',
-  },
-  helperText: {
-    color: palette.inkSecondary,
-    fontSize: 14,
-    lineHeight: 21,
-  },
-  formGroup: {
-    gap: 12,
-  },
-  inputLabel: {
-    color: palette.ink,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '700',
-  },
+  title: { ...type.display, fontSize: 38, lineHeight: 52, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
+  subtitle: { ...type.label, textAlign: 'center', fontSize: 14, lineHeight: 22, color: palette.inkSecondary },
+  serverCard: { borderRadius: radius.sm, borderColor: palette.inkSecondary, backgroundColor: 'transparent' },
+  serverHeader: { flexDirection: 'row', minHeight: 58, paddingHorizontal: 18, gap: 14, alignItems: 'center' },
+  serverBody: { gap: 10, padding: 14, paddingTop: 6 },
+  formGroup: { gap: 8 },
+  inputLabel: { ...type.label, fontSize: 14 },
   inputShell: {
-    minHeight: 54,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: radius.md,
-    borderWidth: 1.2,
-    borderColor: palette.border,
-    backgroundColor: 'rgba(255, 255, 255, 0.78)',
-    paddingLeft: 16,
-    paddingRight: 6,
+    flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: radius.sm,
+    backgroundColor: palette.surfaceOption, borderColor: palette.border,
   },
-  inputShellFocused: {
-    borderColor: palette.primaryBright,
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+  inputShellFocused: { borderColor: palette.focus },
+  inputShellError: { borderColor: palette.error },
+  inputToggle: { minHeight: touchMin, justifyContent: 'center', paddingHorizontal: 14 },
+  link: { ...type.label, color: palette.primary },
+  textInput: { ...type.body, minHeight: 50, flex: 1, paddingHorizontal: 12, paddingVertical: 10, outlineWidth: 0 },
+  serverActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
+  footnote: { ...type.caption, textAlign: 'center', paddingTop: 4 },
+  home: { flexGrow: 1, padding: space.xl, paddingTop: 12, gap: 14 },
+  shortHome: { gap: 9, paddingVertical: 8 },
+  tight: { gap: 7 },
+  shortTopic: { minHeight: 56, paddingVertical: 6 },
+  topicLabel: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 5 },
+  account: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  course: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 },
+  courseCopy: { gap: 8, alignItems: 'flex-start', flex: 1 },
+  courseCount: { ...type.label, fontSize: 15, paddingLeft: 16 },
+  mark: { width: 6, height: 31, backgroundColor: palette.accent, borderRadius: 3 },
+  shortcut: {
+    flex: 1, flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', minHeight: 68,
+    borderWidth: 1, borderColor: palette.inkSecondary, borderRadius: radius.sm, paddingHorizontal: 6, gap: 4,
   },
-  inputShellError: {
-    borderColor: palette.error,
+  stats: { flexDirection: 'row', paddingVertical: 10, borderRadius: radius.sm, backgroundColor: palette.primaryContainer },
+  stat: { flex: 1, alignItems: 'center', gap: 3 },
+  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+  smallMark: { width: 6, height: 21, backgroundColor: palette.accent, borderRadius: 3 },
+  topics: { gap: 10 },
+  topic: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingHorizontal: 12, paddingVertical: 10,
+    borderColor: '#9198AB', borderRadius: radius.sm, borderWidth: 1, backgroundColor: palette.surfaceOption,
   },
-  textInput: {
-    flex: 1,
-    minHeight: touchMin,
-    color: palette.ink,
-    fontSize: 16,
-    paddingVertical: 10,
-  },
-  inputToggle: {
-    minWidth: touchMin,
-    minHeight: touchMin,
-    paddingHorizontal: 12,
-    borderRadius: radius.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  inputToggleText: {
-    color: palette.primary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  footnote: {
-    color: palette.inkMuted,
-    fontSize: 12,
-    lineHeight: 18,
-    textAlign: 'center',
-    paddingHorizontal: space.sm,
-  },
-
-  serverCard: {
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    borderRadius: radius.xl,
-    gap: 12,
-  },
-  serverHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.sm,
-    minHeight: 40,
-  },
-  serverCopy: {
-    flex: 1,
-    gap: 2,
-  },
-  serverLabel: {
-    color: palette.inkMuted,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  serverValue: {
-    color: palette.ink,
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: '600',
-  },
-  serverToggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.62)',
-  },
-  serverToggleText: {
-    color: palette.primary,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  serverBody: {
-    gap: 10,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderColor: palette.borderSubtle,
-  },
-  serverActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    paddingTop: 2,
-  },
-
-  accountRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  accountPill: {
-    minHeight: 38,
-    paddingHorizontal: 13,
-    borderRadius: radius.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.60)',
-    borderWidth: 1,
-    borderColor: palette.glassRim,
-    justifyContent: 'center',
-    maxWidth: 136,
-  },
-  accountText: {
-    color: palette.ink,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-
-  inlineStats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    borderRadius: radius.lg,
-    backgroundColor: 'rgba(255, 255, 255, 0.56)',
-    borderWidth: 1,
-    borderColor: palette.glassRim,
-  },
-  inlineStatCell: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 2,
-  },
-  inlineStatDivider: {
-    width: 1,
-    height: 30,
-    backgroundColor: palette.borderSubtle,
-  },
-  inlineStatValue: {
-    color: palette.ink,
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: '800',
-    letterSpacing: -0.4,
-  },
-  inlineStatPrimary: {
-    color: palette.primary,
-  },
-
-  weakStrip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    borderRadius: radius.lg,
-    backgroundColor: palette.warningContainer,
-    borderWidth: 1,
-    borderColor: palette.warningBorder,
-    ...webGlassBlur(16, 160),
-  },
-  weakDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: palette.warningBright,
-  },
-  weakText: {
-    flex: 1,
-    color: palette.warning,
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: '700',
-  },
-
-  quickRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  quickCard: {
-    flex: 1,
-    minHeight: 86,
-    paddingVertical: 13,
-    paddingHorizontal: 14,
-    gap: 3,
-    justifyContent: 'center',
-    borderRadius: radius.xl,
-    backgroundColor: palette.surfaceElevated,
-    backgroundImage: palette.surfaceElevatedGradient,
-    borderWidth: 1,
-    borderColor: palette.glassRim,
-    borderTopColor: palette.glassRimTop,
-    overflow: 'hidden',
-    ...webGlassBlur(20, 170),
-    ...glassShadow,
-  },
-  quickIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.sm,
-    backgroundColor: palette.primaryContainer,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
-  },
-  quickIconCerulean: {
-    backgroundColor: palette.ceruleanContainer,
-  },
-  pressed: {
-    opacity: 0.86,
-  },
+  topicBody: { gap: 7, flex: 1 },
+  suggestion: { ...type.caption, color: palette.warning, flexShrink: 1 },
+  notice: { flexDirection: 'row', gap: 10, backgroundColor: palette.warningContainer, alignItems: 'center', justifyContent: 'center', minHeight: touchMin, borderRadius: radius.sm },
+  pressed: { backgroundColor: palette.primaryContainer },
 });

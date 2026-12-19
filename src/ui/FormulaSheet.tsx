@@ -1,207 +1,231 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { formulaGuideList } from '../formulas';
+import { formulaGuideList, formulaGuides, type KnowledgeFormulaGuide } from '../formulas';
 import type { KnowledgePoint } from '../learning';
-import { AnimatedReveal, GlassCard, NavPill, TopBar } from './components';
-import { ChevronIcon } from './Icons';
+import { AnimatedReveal, NavPill } from './components';
+import { AlertIcon, ChevronIcon, TopicIcon } from './Icons';
 import { palette, radius, space, tabularNums, touchMin, type } from './tokens';
 
-export function FormulaAccordionList({ defaultOpenFirst = false }: { defaultOpenFirst?: boolean }) {
-  const [openId, setOpenId] = useState<KnowledgePoint | null>(
-    defaultOpenFirst ? formulaGuideList[0].id : null,
-  );
-
+function FormulaDetails({ guide }: { guide: KnowledgeFormulaGuide }) {
   return (
-    <View style={styles.list}>
-      {formulaGuideList.map(guide => {
-        const expanded = openId === guide.id;
-        return (
-          <GlassCard key={guide.id} variant="elevated" style={styles.card}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${guide.name}，${expanded ? '收起' : '展开'}`}
-              aria-expanded={expanded}
-              onPress={() => setOpenId(current => (current === guide.id ? null : guide.id))}
-              android_ripple={{ color: palette.rippleTonal }}
-              style={({ pressed }) => [styles.headerPress, pressed && styles.pressed]}
-            >
-              <View style={styles.headerCopy}>
-                <View style={styles.headerTitleRow}>
-                  <Text style={type.subtitle}>{guide.name}</Text>
-                  <Text style={styles.countMeta}>{guide.formulas.length} 条</Text>
-                </View>
-                <Text numberOfLines={expanded ? undefined : 2} style={styles.summary}>
-                  {guide.summary}
-                </Text>
-              </View>
-              <View style={styles.chevronWrap}>
-                <ChevronIcon color={palette.primary} size={16} direction={expanded ? 'up' : 'down'} />
-              </View>
-            </Pressable>
-
-            {expanded ? (
-              <AnimatedReveal style={styles.body}>
-                {guide.formulas.map((entry, idx) => (
-                  <View key={entry.label} style={[styles.formulaRow, idx > 0 && styles.rowDivider]}>
-                    <Text style={styles.formulaLabel}>{entry.label}</Text>
-                    <Text style={[styles.formulaExpr, tabularNums]}>{entry.expr}</Text>
-                    <Text style={styles.formulaNote}>{entry.note}</Text>
-                  </View>
-                ))}
-
-                <View style={[styles.calloutRow, styles.rowDivider]}>
-                  <Text style={styles.pitfallHeading}>常见易错点</Text>
-                  {guide.pitfalls.map(item => (
-                    <Text key={item} style={styles.calloutBody}>
-                      · {item}
-                    </Text>
-                  ))}
-                </View>
-
-                <View style={[styles.calloutRow, styles.rowDivider]}>
-                  <Text style={styles.exampleHeading}>例题速览</Text>
-                  <Text style={styles.examplePrompt}>{guide.example.prompt}</Text>
-                  <Text style={styles.calloutSub}>{guide.example.solution}</Text>
-                </View>
-              </AnimatedReveal>
-            ) : null}
-          </GlassCard>
-        );
-      })}
+    <View style={styles.details}>
+      <Text style={styles.description}>{guide.summary}</Text>
+      {guide.formulas.map(entry => (
+        <View key={entry.label} style={styles.formula}>
+          <Text style={type.subtitle}>{entry.label}</Text>
+          <Text selectable style={[styles.expression, tabularNums]}>{entry.expr}</Text>
+          <Text style={styles.description}>{entry.note}</Text>
+        </View>
+      ))}
+      <View style={styles.pitfalls}>
+        <View style={styles.warningHeading}>
+          <AlertIcon color={palette.warning} size={18} />
+          <Text style={[type.subtitle, styles.warningText]}>易错点</Text>
+        </View>
+        {guide.pitfalls.map(item => (
+          <View key={item} style={styles.bulletLine}>
+            <Text style={styles.warningText}>•</Text>
+            <Text style={styles.hint}>{item}</Text>
+          </View>
+        ))}
+      </View>
+      <View style={styles.example}>
+        <Text style={styles.exampleLabel}>例题</Text>
+        <Text style={type.subtitle}>{guide.example.prompt}</Text>
+        <Text selectable style={styles.description}>{guide.example.solution}</Text>
+      </View>
     </View>
   );
 }
 
-export function FormulaScreen({ onBack }: { onBack: () => void }) {
+function FormulaSection({ guide, defaultOpen }: { guide: KnowledgeFormulaGuide; defaultOpen: boolean }) {
+  // Keep earlier sections in place when another topic opens further down the page.
+  const [expanded, setExpanded] = useState(defaultOpen);
   return (
-    <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-      <View style={styles.column}>
-        <TopBar
-          left={<NavPill back label="返回" onPress={onBack} accessibilityLabel="返回上一页" />}
-          title="公式速查"
-          subtitle="覆盖概率基础 4 大核心考点与典型易错点"
-        />
-        <FormulaAccordionList defaultOpenFirst />
+    <View style={[styles.section, expanded && styles.sectionOpen]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={guide.name}
+        aria-expanded={expanded}
+        onPress={() => setExpanded(current => !current)}
+        android_ripple={{ color: palette.rippleTonal }}
+        style={({ pressed }) => [styles.sectionHeader, pressed && styles.pressed]}
+      >
+        <TopicIcon id={guide.id} size={34} />
+        <View style={styles.sectionTitle}>
+          <Text style={type.subtitle}>{guide.shortName}</Text>
+          <Text style={type.caption}>{guide.formulas.length} 条公式 · {guide.pitfalls.length} 个易错点</Text>
+        </View>
+        <ChevronIcon color={palette.ink} size={18} direction={expanded ? 'up' : 'down'} />
+      </Pressable>
+      {expanded ? (
+        <AnimatedReveal style={styles.sectionContent}>
+          <FormulaDetails guide={guide} />
+        </AnimatedReveal>
+      ) : null}
+    </View>
+  );
+}
+
+export function FormulaAccordionList({ defaultOpenFirst = false }: { defaultOpenFirst?: boolean }) {
+  return (
+    <View style={styles.list}>
+      {formulaGuideList.map((guide, index) => (
+        <FormulaSection key={guide.id} guide={guide} defaultOpen={defaultOpenFirst && index === 0} />
+      ))}
+    </View>
+  );
+}
+
+export function FormulaScreen({ onBack, initialTopic }: { onBack: () => void; initialTopic?: KnowledgePoint }) {
+  const [topic, setTopic] = useState(initialTopic ?? formulaGuideList[0].id);
+  const currentGuide = formulaGuides[topic];
+
+  return (
+    <View style={styles.screen}>
+      <View style={styles.toolbar}>
+        <NavPill back label="返回" onPress={onBack} accessibilityLabel="返回上一页" />
+        <Text accessibilityRole="header" style={type.title}>公式速查</Text>
       </View>
-    </ScrollView>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View accessibilityRole="tablist" style={styles.selector}>
+          {formulaGuideList.map(guide => {
+            const selected = topic === guide.id;
+            return (
+              <Pressable
+                key={guide.id}
+                accessibilityRole="tab"
+                accessibilityLabel={guide.shortName}
+                aria-selected={selected}
+                onPress={() => setTopic(guide.id)}
+                android_ripple={{ color: palette.rippleTonal }}
+                style={({ pressed }) => [
+                  styles.topic,
+                  selected && styles.selected,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <TopicIcon id={guide.id} size={30} />
+                <Text style={[styles.topicLabel, selected && styles.selectedText]}>{guide.shortName}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <View style={styles.headingRow}>
+          <View style={styles.mark} />
+          <Text accessibilityRole="header" aria-live="polite" style={styles.heading}>{currentGuide.name}</Text>
+        </View>
+        <FormulaDetails guide={currentGuide} />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollContent: {
-    paddingHorizontal: space.lg,
-    paddingTop: space.md,
-    paddingBottom: 40,
-  },
-  column: {
-    width: '100%',
-    maxWidth: 640,
-    alignSelf: 'center',
-    gap: 16,
-  },
-  list: {
-    gap: 12,
-  },
-  card: {
-    padding: 0,
-    gap: 0,
-    borderRadius: radius.xl,
-    overflow: 'hidden',
-  },
-  headerPress: {
-    minHeight: touchMin,
-    padding: 18,
+  screen: { flex: 1 },
+  toolbar: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.xs,
+    borderBottomWidth: 1,
+    borderColor: palette.borderSubtle,
   },
-  headerCopy: {
-    flex: 1,
-    gap: 4,
+  scrollContent: {
+    paddingHorizontal: space.xl,
+    paddingTop: space.lg,
+    paddingBottom: space.xxl,
   },
-  headerTitleRow: {
+  selector: {
     flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 8,
+    flexWrap: 'wrap',
+    gap: space.sm,
   },
-  countMeta: {
-    color: palette.primary,
-    fontSize: 12,
-    fontWeight: '700',
+  topic: {
+    flexBasis: '45%',
+    flexGrow: 1,
+    minHeight: 58,
+    padding: space.sm,
+    gap: space.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: palette.border,
+    borderRadius: radius.sm,
+    backgroundColor: palette.surfaceOption,
   },
-  summary: {
+  topicLabel: {
+    ...type.subtitle,
+    flexShrink: 1,
+    fontSize: 15,
+  },
+  selected: {
+    borderColor: palette.primary,
+    backgroundColor: palette.surfaceOptionSelected,
+  },
+  selectedText: { color: palette.primary },
+  headingRow: {
+    marginTop: space.xxl,
+    marginBottom: space.sm,
+    flexDirection: 'row',
+    gap: space.sm,
+    alignItems: 'center',
+  },
+  mark: { width: 5, height: 22, borderRadius: 3, backgroundColor: palette.accent },
+  heading: { ...type.title, fontSize: 21, lineHeight: 30, flex: 1 },
+  list: { gap: space.sm },
+  section: {
+    backgroundColor: palette.surfaceOption,
+    borderColor: palette.border,
+    borderWidth: 1,
+    borderRadius: radius.md,
+  },
+  sectionOpen: { borderColor: palette.primary },
+  sectionHeader: {
+    minHeight: touchMin,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    borderRadius: radius.md,
+  },
+  sectionTitle: { flex: 1, gap: 2 },
+  sectionContent: {
+    paddingHorizontal: space.lg,
+    paddingBottom: space.lg,
+  },
+  details: { gap: space.lg },
+  description: {
     color: palette.inkSecondary,
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: 14,
+    lineHeight: 22,
   },
-  chevronWrap: {
-    paddingTop: 4,
-  },
-  body: {
-    paddingHorizontal: 18,
-    paddingBottom: 18,
+  formula: {
     borderTopWidth: 1,
     borderColor: palette.borderSubtle,
-  },
-  formulaRow: {
-    paddingVertical: 14,
-    gap: 4,
-  },
-  rowDivider: {
-    borderTopWidth: 1,
-    borderColor: palette.borderSubtle,
-  },
-  formulaLabel: {
-    color: palette.primary,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  formulaExpr: {
-    color: palette.ink,
-    fontSize: 18,
-    lineHeight: 26,
-    fontWeight: '800',
-    letterSpacing: 0.2,
-    paddingVertical: 2,
-  },
-  formulaNote: {
-    color: palette.inkSecondary,
-    fontSize: 13,
-    lineHeight: 19,
-  },
-  calloutRow: {
-    paddingTop: 14,
-    paddingBottom: 4,
+    paddingTop: space.lg,
     gap: 6,
   },
-  pitfallHeading: {
-    color: palette.warning,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  exampleHeading: {
-    color: palette.cerulean,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  calloutBody: {
-    color: palette.ink,
-    fontSize: 13,
-    lineHeight: 20,
-  },
-  examplePrompt: {
-    color: palette.ink,
-    fontSize: 14,
-    lineHeight: 21,
+  expression: {
+    color: palette.primary,
+    fontSize: 18,
+    lineHeight: 27,
     fontWeight: '700',
   },
-  calloutSub: {
-    color: palette.inkSecondary,
-    fontSize: 13,
-    lineHeight: 20,
+  pitfalls: {
+    backgroundColor: palette.warningContainer,
+    borderRadius: radius.sm,
+    padding: space.md,
+    gap: space.sm,
   },
-  pressed: {
-    opacity: 0.86,
-  },
+  warningHeading: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  warningText: { color: palette.warning },
+  bulletLine: { flexDirection: 'row', gap: space.sm },
+  hint: { flex: 1, color: palette.ink, fontSize: 14, lineHeight: 22 },
+  example: { gap: space.sm },
+  exampleLabel: { ...type.label, color: palette.primary },
+  pressed: { opacity: 0.72 },
 });
