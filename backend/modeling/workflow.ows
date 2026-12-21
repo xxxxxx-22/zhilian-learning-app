@@ -1,33 +1,149 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <scheme version="2.0" title="知练 · 按参与者分组评估" description="打开导出工具生成的 training_data.tab，使用 fold_id 做按参与者分组的交叉验证。完整概率基线、Brier 和导出模型以项目训练命令为准。">
-  <nodes>
-    <node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" title="导入 training_data.tab" position="(110.0, 95.0)" />
-    <node id="1" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" title="按 fold_id 分组评估" position="(390.0, 230.0)" />
-    <node id="2" name="Constant" qualified_name="Orange.widgets.model.owconstant.OWConstant" project_name="Orange3" title="常数基线" position="(110.0, 185.0)" />
-    <node id="3" name="Logistic Regression" qualified_name="Orange.widgets.model.owlogisticregression.OWLogisticRegression" project_name="Orange3" title="逻辑回归" position="(227.0, 280.0)" />
-    <node id="4" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" title="浅决策树" position="(112.0, 355.0)" />
-    <node id="5" name="Naive Bayes" qualified_name="Orange.widgets.model.ownaivebayes.OWNaiveBayes" project_name="Orange3" title="朴素贝叶斯" position="(231.0, 410.0)" />
-    <node id="6" name="ROC Analysis" qualified_name="Orange.widgets.evaluate.owrocanalysis.OWROCAnalysis" project_name="Orange3" title="ROC 曲线" position="(585.0, 154.0)" />
-    <node id="7" name="Confusion Matrix" qualified_name="Orange.widgets.evaluate.owconfusionmatrix.OWConfusionMatrix" project_name="Orange3" title="混淆矩阵" position="(585.0, 315.0)" />
-    <node id="8" name="Preprocess" qualified_name="Orange.widgets.data.owpreprocess.OWPreprocess" project_name="Orange3" title="回归预处理" position="(110.0, 268.0)" />
-  </nodes>
-  <links>
-    <link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" />
-    <link id="1" source_node_id="2" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" />
-    <link id="2" source_node_id="3" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" />
-    <link id="3" source_node_id="4" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" />
-    <link id="4" source_node_id="5" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" />
-    <link id="5" source_node_id="1" sink_node_id="6" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" />
-    <link id="6" source_node_id="1" sink_node_id="7" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" />
-    <link id="7" source_node_id="8" sink_node_id="3" source_channel="Preprocessor" sink_channel="Preprocessor" enabled="true" />
-  </links>
-  <annotations>
-    <text id="0" type="text/plain" rect="(310.0, 340.0, 230.0, 80.0)" font-family="Sans Serif" font-size="12">选择 Cross validation by feature，确认分组列为 fold_id。该列是元数据。</text>
-  </annotations>
-  <node_properties>
-    <properties node_id="0" format="literal">{'recent_paths': [], '__version__': 3}</properties>
-    <properties node_id="1" format="literal">{'resampling': 1, '__version__': 4}</properties>
-    <properties node_id="4" format="literal">{'limit_depth': True, 'max_depth': 4, 'min_leaf': 5, 'min_internal': 10, 'limit_majority': True, 'sufficient_majority': 100}</properties>
-    <properties node_id="8" format="literal">{'storedsettings': {'preprocessors': [('orange.preprocess.impute', {}), ('orange.preprocess.scale', {'method': 2})]}, '__version__': 2}</properties>
-  </node_properties>
+	<nodes>
+		<node id="0" name="文件" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="导入 training_data.tab" position="(133.0, 79.0)" />
+		<node id="1" name="测试与评分" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="按 fold_id 分组评估" position="(551.0, 270.0)" />
+		<node id="2" name="常数模型" qualified_name="Orange.widgets.model.owconstant.OWConstant" project_name="Orange3" version="" title="常数基线" position="(131.0, 183.0)" />
+		<node id="3" name="逻辑回归" qualified_name="Orange.widgets.model.owlogisticregression.OWLogisticRegression" project_name="Orange3" version="" title="逻辑回归" position="(295.0, 285.0)" />
+		<node id="4" name="决策树" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" version="" title="浅决策树" position="(134.0, 403.0)" />
+		<node id="5" name="朴素贝叶斯" qualified_name="Orange.widgets.model.ownaivebayes.OWNaiveBayes" project_name="Orange3" version="" title="朴素贝叶斯" position="(133.0, 530.0)" />
+		<node id="6" name="ROC 分析" qualified_name="Orange.widgets.evaluate.owrocanalysis.OWROCAnalysis" project_name="Orange3" version="" title="ROC 曲线" position="(819.0, 195.0)" />
+		<node id="7" name="混淆矩阵" qualified_name="Orange.widgets.evaluate.owconfusionmatrix.OWConfusionMatrix" project_name="Orange3" version="" title="混淆矩阵" position="(820.0, 358.0)" />
+		<node id="8" name="预处理" qualified_name="Orange.widgets.data.owpreprocess.OWPreprocess" project_name="Orange3" version="" title="回归预处理" position="(133.0, 287.0)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="train_data" />
+		<link id="1" source_node_id="2" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="2" source_node_id="3" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="3" source_node_id="4" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="4" source_node_id="5" sink_node_id="1" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="5" source_node_id="1" sink_node_id="6" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="6" source_node_id="1" sink_node_id="7" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="7" source_node_id="8" sink_node_id="3" source_channel="Preprocessor" sink_channel="Preprocessor" enabled="true" source_channel_id="preprocessor" sink_channel_id="preprocessor" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(434.0, 358.0, 230.0, 80.0)" font-family="Sans Serif" font-size="12">选择 Cross validation by feature，确认分组列为 fold_id。该列是元数据。</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVdwsAAAAAAAB9lCiMC2FjdGl2ZV9wYXRolIweb3Jhbmdld2lkZ2V0LnV0aWxzLmZpbGVkaWFs
+b2dzlIwKUmVjZW50UGF0aJSTlCmBlH2UKIwHYWJzcGF0aJSMOUQ6L0dyYWRlM1Byb2ovQW5kcmlv
+ZGFwcC8uemhpbGlhbi9zdHVkeS90cmFpbmluZ19kYXRhLnRhYpSMBnByZWZpeJROjAdyZWxwYXRo
+lE6MBXRpdGxllIwAlIwFc2hlZXSUaAyMC2ZpbGVfZm9ybWF0lE51YowSY29udHJvbEFyZWFWaXNp
+YmxllIiMC3JlY2VudF91cmxzlF2UjBNzYXZlZFdpZGdldEdlb21ldHJ5lENCAdnQywADAAAAAAGj
+AAAAggAAA/wAAALmAAABpAAAAJ8AAAP7AAAC5QAAAAAAAAAABaAAAAGkAAAAnwAAA/sAAALllIwL
+c2hlZXRfbmFtZXOUfZSMBnNvdXJjZZRLAIwDdXJslGgMjA1kb21haW5fZWRpdG9ylH2UjAtfX3Zl
+cnNpb25fX5RLAowQY29udGV4dF9zZXR0aW5nc5RdlCiMFW9yYW5nZXdpZGdldC5zZXR0aW5nc5SM
+B0NvbnRleHSUk5QpgZR9lCiMBnZhbHVlc5R9lCiMCXZhcmlhYmxlc5RdlGgYfZRoJF2UKF2UKIwS
+dXNlcl9wcmV2X2F0dGVtcHRzlIwUT3JhbmdlLmRhdGEudmFyaWFibGWUjBJDb250aW51b3VzVmFy
+aWFibGWUk5RLAGgMiGVdlCiMDXVzZXJfcHJldl9hY2OUaCxLAGgMiGVdlCiMEHVzZXJfcmVjZW50
+NV9hY2OUaCxLAGgMiGVdlCiMEHVzZXJfYXZnX3RpbWVfbXOUaCxLAGgMiGVdlCiMDnVzZXJfaGlu
+dF9yYXRllGgsSwBoDIhlXZQojBBrcF9wcmV2X2F0dGVtcHRzlGgsSwBoDIhlXZQojAtrcF9wcmV2
+X2FjY5RoLEsAaAyIZV2UKIwPa3Bfd3Jvbmdfc3RyZWFrlGgsSwBoDIhlXZQojBJxX2RpZmZpY3Vs
+dHlfbGV2ZWyUaCxLAGgMiGVdlCiMEnNlc3Npb25fc3RlcF9pbmRleJRoLEsAaAyIZV2UKIwRcHJl
+dl9xX2lzX2NvcnJlY3SUaCxLAGgMiGVdlCiMCmlzX2NvcnJlY3SUaCqMEERpc2NyZXRlVmFyaWFi
+bGWUk5RLAYwEMCwgMZSIZV2UKIwOcGFydGljaXBhbnRfaWSUaCqMDlN0cmluZ1ZhcmlhYmxllJOU
+SwJoDIllXZQojApzZXNzaW9uX2lklGhJSwJoDIllXZQojAtxdWVzdGlvbl9pZJRoSUsCaAyJZV2U
+KIwKYXR0ZW1wdF9pZJRoSUsCaAyJZV2UKIwOZGF0YXNldF9zb3VyY2WUaElLAmgMiWVdlCiMCmNv
+bmZpZGVuY2WUaElLAmgMiWVdlCiMCWl0ZW1fcm9sZZRoSUsCaAyJZV2UKIwSYW5jaG9yX3F1ZXN0
+aW9uX2lklGhJSwJoDIllXZQojAdmb2xkX2lklGhESwKMJmZvbGRfMSwgZm9sZF8yLCBmb2xkXzMs
+IGZvbGRfNCwgZm9sZF81lIllZXNoGksCdYwKYXR0cmlidXRlc5QojBJ1c2VyX3ByZXZfYXR0ZW1w
+dHOUSwKGlIwNdXNlcl9wcmV2X2FjY5RLAoaUjBB1c2VyX3JlY2VudDVfYWNjlEsChpSMEHVzZXJf
+YXZnX3RpbWVfbXOUSwKGlIwOdXNlcl9oaW50X3JhdGWUSwKGlIwQa3BfcHJldl9hdHRlbXB0c5RL
+AoaUjAtrcF9wcmV2X2FjY5RLAoaUjA9rcF93cm9uZ19zdHJlYWuUSwKGlIwScV9kaWZmaWN1bHR5
+X2xldmVslEsChpSMEnNlc3Npb25fc3RlcF9pbmRleJRLAoaUjBFwcmV2X3FfaXNfY29ycmVjdJRL
+AoaUdJSMBW1ldGFzlCiMDnBhcnRpY2lwYW50X2lklEsDhpSMCnNlc3Npb25faWSUSwOGlIwLcXVl
+c3Rpb25faWSUSwOGlIwKYXR0ZW1wdF9pZJRLA4aUjA5kYXRhc2V0X3NvdXJjZZRLA4aUjApjb25m
+aWRlbmNllEsDhpSMCWl0ZW1fcm9sZZRLA4aUjBJhbmNob3JfcXVlc3Rpb25faWSUSwOGlIwHZm9s
+ZF9pZJRdlCiMBmZvbGRfMZSMBmZvbGRfMpSMBmZvbGRfM5SMBmZvbGRfNJSMBmZvbGRfNZRlhpR0
+lIwKY2xhc3NfdmFyc5SMCmlzX2NvcnJlY3SUXZQojAEwlIwBMZRlhpSFlIwSbW9kaWZpZWRfdmFy
+aWFibGVzlF2UdWJoHymBlH2UKGgifZQoaCRdlGgYfZRoJF2UKF2UKIwSdXNlcl9wcmV2X2F0dGVt
+cHRzlGgsSwBoDIhlXZQojA11c2VyX3ByZXZfYWNjlGgsSwBoDIhlXZQojBB1c2VyX3JlY2VudDVf
+YWNjlGgsSwBoDIhlXZQojBB1c2VyX2F2Z190aW1lX21zlGgsSwBoDIhlXZQojA51c2VyX2hpbnRf
+cmF0ZZRoLEsAaAyIZV2UKIwQa3BfcHJldl9hdHRlbXB0c5RoLEsAaAyIZV2UKIwLa3BfcHJldl9h
+Y2OUaCxLAGgMiGVdlCiMD2twX3dyb25nX3N0cmVha5RoLEsAaAyIZV2UKIwScV9kaWZmaWN1bHR5
+X2xldmVslGgsSwBoDIhlXZQojBJzZXNzaW9uX3N0ZXBfaW5kZXiUaCxLAGgMiGVdlCiMEXByZXZf
+cV9pc19jb3JyZWN0lGgsSwBoDIhlXZQojBJ1c2VyX3ByZXZfYXZnX2NvbmaUaCxLAGgMiGVdlCiM
+HnVzZXJfcHJldl9oaWdoX2NvbmZfd3JvbmdfcmF0ZZRoLEsAaAyIZV2UKIwfdXNlcl9wcmV2X2xv
+d19jb25mX2NvcnJlY3RfcmF0ZZRoLEsAaAyIZV2UKIwLcHJldl9xX2NvbmaUaCxLAGgMiGVdlCiM
+EGtwX3ByZXZfYXZnX2NvbmaUaCxLAGgMiGVdlCiMDHFfaXNfdmFyaWFudJRoLEsAaAyIZV2UKIwK
+cV9pc19wcm9iZZRoLEsAaAyIZV2UKIwWdXNlcl9wcmV2X2ZvbGxvd3VwX2FjY5RoLEsAaAyIZV2U
+KIwKaXNfY29ycmVjdJRoREsBjAQwLCAxlIhlXZQojA5wYXJ0aWNpcGFudF9pZJRoSUsCaAyJZV2U
+KIwKc2Vzc2lvbl9pZJRoSUsCaAyJZV2UKIwLcXVlc3Rpb25faWSUaElLAmgMiWVdlCiMCmF0dGVt
+cHRfaWSUaElLAmgMiWVdlCiMDmRhdGFzZXRfc291cmNllGhJSwJoDIllXZQojApjb25maWRlbmNl
+lGhJSwJoDIllXZQojAlpdGVtX3JvbGWUaElLAmgMiWVdlCiMEmFuY2hvcl9xdWVzdGlvbl9pZJRo
+SUsCaAyJZV2UKIwHZm9sZF9pZJRoREsCjCZmb2xkXzEsIGZvbGRfMiwgZm9sZF8zLCBmb2xkXzQs
+IGZvbGRfNZSJZWVzaBpLAnVoWyhonUsChpRon0sChpRooUsChpRoo0sChpRopUsChpRop0sChpRo
+qUsChpRoq0sChpRorUsChpRor0sChpRosUsChpRos0sChpRotUsChpRot0sChpRouUsChpRou0sC
+hpRovUsChpRov0sChpRowUsChpR0lGhzKGjGSwOGlGjISwOGlGjKSwOGlGjMSwOGlGjOSwOGlGjQ
+SwOGlGjSSwOGlGjUSwOGlGjWXZQojAZmb2xkXzGUjAZmb2xkXzKUjAZmb2xkXzOUjAZmb2xkXzSU
+jAZmb2xkXzWUZYaUdJRojWjDXZQoaJBokWWGlIWUaJRdlHViZXUu
+</properties>
+		<properties node_id="1" format="pickle">gASVqQcAAAAAAAB9lCiMFGNvbXBhcmlzb25fY3JpdGVyaW9ulEsAjBJjb250cm9sQXJlYVZpc2li
+bGWUiIwNY3Zfc3RyYXRpZmllZJSIjAduX2ZvbGRzlEsCjAluX3JlcGVhdHOUSwOMCnJlc2FtcGxp
+bmeUSwGMBHJvcGWURz+5mZmZmZmajAtzYW1wbGVfc2l6ZZRLCYwTc2F2ZWRXaWRnZXRHZW9tZXRy
+eZRDQgHZ0MsAAwAAAAABSQAAAKsAAARWAAACvAAAAUoAAADIAAAEVQAAArsAAAAAAAAAAAWgAAAB
+SgAAAMgAAARVAAACu5SMEnNodWZmbGVfc3RyYXRpZmllZJSIjAh1c2Vfcm9wZZSJjAtzY29yZV90
+YWJsZZR9lIwQc2hvd19zY29yZV9oaW50c5R9lCiMBk1vZGVsX5SIjAZUcmFpbl+UiYwFVGVzdF+U
+iYwCQ0GUiIwXUHJlY2lzaW9uUmVjYWxsRlN1cHBvcnSUiIwLVGFyZ2V0U2NvcmWUiIwJUHJlY2lz
+aW9ulIiMBlJlY2FsbJSIjAJGMZSIjANBVUOUiIwHTG9nTG9zc5SIjAtTcGVjaWZpY2l0eZSJjBdN
+YXR0aGV3c0NvcnJDb2VmZmljaWVudJSIjANNU0WUiIwEUk1TRZSIjANNQUWUiIwETUFQRZSIjAVT
+TUFQRZSIjAJSMpSIjAZDVlJNU0WUiYwPQ2x1c3RlcmluZ1Njb3JllIiMClNpbGhvdWV0dGWUiIwX
+QWRqdXN0ZWRNdXR1YWxJbmZvU2NvcmWUiHVzjAtfX3ZlcnNpb25fX5RLBIwQY29udGV4dF9zZXR0
+aW5nc5RdlCiMFW9yYW5nZXdpZGdldC5zZXR0aW5nc5SMB0NvbnRleHSUk5QpgZR9lCiMBnZhbHVl
+c5R9lCiMD2NsYXNzX3NlbGVjdGlvbpSMATGUSv////+GlIwMZm9sZF9mZWF0dXJllIwHZm9sZF9p
+ZJRLZYaUjBVmb2xkX2ZlYXR1cmVfc2VsZWN0ZWSUiEr+////hpRoDX2UaChLBHWMCmF0dHJpYnV0
+ZXOUKIwSdXNlcl9wcmV2X2F0dGVtcHRzlEsChpSMDXVzZXJfcHJldl9hY2OUSwKGlIwQdXNlcl9y
+ZWNlbnQ1X2FjY5RLAoaUjBB1c2VyX2F2Z190aW1lX21zlEsChpSMDnVzZXJfaGludF9yYXRllEsC
+hpSMEGtwX3ByZXZfYXR0ZW1wdHOUSwKGlIwLa3BfcHJldl9hY2OUSwKGlIwPa3Bfd3Jvbmdfc3Ry
+ZWFrlEsChpSMEnFfZGlmZmljdWx0eV9sZXZlbJRLAoaUjBJzZXNzaW9uX3N0ZXBfaW5kZXiUSwKG
+lIwRcHJldl9xX2lzX2NvcnJlY3SUSwKGlHSUjAVtZXRhc5QojA5wYXJ0aWNpcGFudF9pZJRLA4aU
+jApzZXNzaW9uX2lklEsDhpSMC3F1ZXN0aW9uX2lklEsDhpSMCmF0dGVtcHRfaWSUSwOGlIwOZGF0
+YXNldF9zb3VyY2WUSwOGlIwKY29uZmlkZW5jZZRLA4aUjAlpdGVtX3JvbGWUSwOGlIwSYW5jaG9y
+X3F1ZXN0aW9uX2lklEsDhpSMB2ZvbGRfaWSUSwGGlHSUjApjbGFzc192YXJzlIwKaXNfY29ycmVj
+dJRLAYaUhZR1YmgtKYGUfZQoaDB9lChoMmgzSv////+GlGg1jAdmb2xkX2lklEtlhpRoOIhK/v//
+/4aUaA19lGgoSwR1aDsojBJ1c2VyX3ByZXZfYXR0ZW1wdHOUSwKGlIwNdXNlcl9wcmV2X2FjY5RL
+AoaUjBB1c2VyX3JlY2VudDVfYWNjlEsChpSMEHVzZXJfYXZnX3RpbWVfbXOUSwKGlIwOdXNlcl9o
+aW50X3JhdGWUSwKGlIwQa3BfcHJldl9hdHRlbXB0c5RLAoaUjAtrcF9wcmV2X2FjY5RLAoaUjA9r
+cF93cm9uZ19zdHJlYWuUSwKGlIwScV9kaWZmaWN1bHR5X2xldmVslEsChpSMEnNlc3Npb25fc3Rl
+cF9pbmRleJRLAoaUjBFwcmV2X3FfaXNfY29ycmVjdJRLAoaUjBJ1c2VyX3ByZXZfYXZnX2NvbmaU
+SwKGlIwedXNlcl9wcmV2X2hpZ2hfY29uZl93cm9uZ19yYXRllEsChpSMH3VzZXJfcHJldl9sb3df
+Y29uZl9jb3JyZWN0X3JhdGWUSwKGlIwLcHJldl9xX2NvbmaUSwKGlIwQa3BfcHJldl9hdmdfY29u
+ZpRLAoaUjAxxX2lzX3ZhcmlhbnSUSwKGlIwKcV9pc19wcm9iZZRLAoaUjBZ1c2VyX3ByZXZfZm9s
+bG93dXBfYWNjlEsChpR0lGhTKIwOcGFydGljaXBhbnRfaWSUSwOGlIwKc2Vzc2lvbl9pZJRLA4aU
+jAtxdWVzdGlvbl9pZJRLA4aUjAphdHRlbXB0X2lklEsDhpSMDmRhdGFzZXRfc291cmNllEsDhpSM
+CmNvbmZpZGVuY2WUSwOGlIwJaXRlbV9yb2xllEsDhpSMEmFuY2hvcl9xdWVzdGlvbl9pZJRLA4aU
+aG9LAYaUdJRoZ4wKaXNfY29ycmVjdJRLAYaUhZR1YmV1Lg==
+</properties>
+		<properties node_id="2" format="literal">{'auto_apply': True, 'controlAreaVisible': True, 'learner_name': '', 'savedWidgetGeometry': None, '__version__': 1}</properties>
+		<properties node_id="3" format="literal">{'C_index': 61, 'auto_apply': True, 'class_weight': False, 'controlAreaVisible': True, 'learner_name': '', 'penalty_type': 1, 'savedWidgetGeometry': b'\x01\xd9\xd0\xcb\x00\x03\x00\x00\x00\x00\x02r\x00\x00\x01$\x00\x00\x03-\x00\x00\x02D\x00\x00\x02s\x00\x00\x01A\x00\x00\x03,\x00\x00\x02C\x00\x00\x00\x00\x00\x00\x00\x00\x05\xa0\x00\x00\x02s\x00\x00\x01A\x00\x00\x03,\x00\x00\x02C', '__version__': 2}</properties>
+		<properties node_id="4" format="literal">{'auto_apply': True, 'binary_trees': True, 'controlAreaVisible': True, 'learner_name': '', 'limit_depth': True, 'limit_majority': True, 'limit_min_internal': True, 'limit_min_leaf': True, 'max_depth': 4, 'min_internal': 10, 'min_leaf': 5, 'savedWidgetGeometry': None, 'sufficient_majority': 100, '__version__': 1}</properties>
+		<properties node_id="5" format="literal">{'auto_apply': True, 'controlAreaVisible': True, 'learner_name': '', 'savedWidgetGeometry': None, '__version__': 1}</properties>
+		<properties node_id="6" format="pickle">gASVeAIAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBRkaXNwbGF5X2NvbnZleF9jdXJ2
+ZZSJjBNkaXNwbGF5X2NvbnZleF9odWxslImMFWRpc3BsYXlfZGVmX3RocmVzaG9sZJSIjBFkaXNw
+bGF5X3BlcmZfbGluZZSIjAdmbl9jb3N0lE30AYwHZnBfY29zdJRN9AGMDXJvY19hdmVyYWdpbmeU
+SwCME3NhdmVkV2lkZ2V0R2VvbWV0cnmUQ0IB2dDLAAMAAAAAATwAAACrAAAEYwAAArwAAAE9AAAA
+yAAABGIAAAK7AAAAAAAAAAAFoAAAAT0AAADIAAAEYgAAAruUjAx0YXJnZXRfcHJpb3KUjBZudW1w
+eS5fY29yZS5tdWx0aWFycmF5lIwGc2NhbGFylJOUjAVudW1weZSMBWR0eXBllJOUjAJmOJSJiIeU
+UpQoSwOMATyUTk5OSv////9K/////0sAdJRiQwgAAAAAAIBPQJSGlFKUjAtfX3ZlcnNpb25fX5RL
+AYwQY29udGV4dF9zZXR0aW5nc5RdlIwVb3Jhbmdld2lkZ2V0LnNldHRpbmdzlIwHQ29udGV4dJST
+lCmBlH2UKIwGdmFsdWVzlH2UKIwUc2VsZWN0ZWRfY2xhc3NpZmllcnOUXZQoSwBLAUsCSwNljAx0
+YXJnZXRfaW5kZXiUSwFoGksBdYwHY2xhc3Nlc5SMATCUjAExlIaUjBBjbGFzc2lmaWVyX25hbWVz
+lF2UKIwM5bi45pWw5Z+657q/lIwM6YC76L6R5Zue5b2SlIwM5rWF5Yaz562W5qCRlIwP5py057Sg
+6LSd5Y+25pavlGV1YmF1Lg==
+</properties>
+		<properties node_id="7" format="pickle">gASVmwEAAAAAAAB9lCiMEmFwcGVuZF9wcmVkaWN0aW9uc5SIjBRhcHBlbmRfcHJvYmFiaWxpdGll
+c5SJjAphdXRvY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNzYXZlZFdpZGdldEdlb21l
+dHJ5lENCAdnQywADAAAAAAFYAAAA+wAABEcAAAJsAAABWQAAARgAAARGAAACawAAAAAAAAAABaAA
+AAFZAAABGAAABEYAAAJrlIwQc2VsZWN0ZWRfbGVhcm5lcpSMB2NvcHlyZWeUjA5fcmVjb25zdHJ1
+Y3RvcpSTlIwIYnVpbHRpbnOUjARsaXN0lJOUaA0ph5RSlEsBYYwRc2VsZWN0ZWRfcXVhbnRpdHmU
+SwCMC19fdmVyc2lvbl9flEsBjBBjb250ZXh0X3NldHRpbmdzlF2UjBVvcmFuZ2V3aWRnZXQuc2V0
+dGluZ3OUjAdDb250ZXh0lJOUKYGUfZQojAZ2YWx1ZXOUfZQojAlzZWxlY3Rpb26Uj5RoEUsBdYwH
+Y2xhc3Nlc5SMATCUjAExlIaUdWJhdS4=
+</properties>
+		<properties node_id="8" format="literal">{'autocommit': True, 'controlAreaVisible': True, 'savedWidgetGeometry': None, 'storedsettings': {'name': '', 'preprocessors': [('orange.preprocess.impute', {}), ('orange.preprocess.scale', {'method': 2})]}, '__version__': 2}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
 </scheme>
