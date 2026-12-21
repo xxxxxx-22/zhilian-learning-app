@@ -1,10 +1,14 @@
 from collections import Counter
 from hashlib import sha256
 
-from .features import build_pre_attempt_features
+from .features import build_extended_features, build_pre_attempt_features
 
 
 FOLLOWUP_CONFIDENCES = ("guess", "unsure", "sure")
+
+
+def _feature_builder(model):
+    return build_extended_features if getattr(model, "uses_confidence_features", False) else build_pre_attempt_features
 
 
 def followup_for(last_attempt, questions, done, *, questions_by_id=None):
@@ -42,8 +46,9 @@ def recommend(mode, history, questions, session_history, step_index, model=None,
             "collect_only" if mode == "collect_only"
             else ("cold_start" if mode == "cold_start" or model is None or len(history) < 4 else "model_active")
         )
+        feature_builder = _feature_builder(model)
         probability = (
-            model([build_pre_attempt_features(history, followup, step_index)])[0]
+            model([feature_builder(history, followup, step_index)])[0]
             if effective_mode == "model_active" else None
         )
         reason = "rule_high_conf_correct_probe" if followup.get("item_role") == "probe" else "rule_low_conf_correct_variant"
@@ -90,7 +95,8 @@ def recommend(mode, history, questions, session_history, step_index, model=None,
             q["difficulty_level"] != 1, q["knowledge_point"] in covered, q.get("code") in anchor_codes, tie(q),
         ))
     else:
-        feature_rows = [build_pre_attempt_features(history, q, step_index) for q in eligible]
+        feature_builder = _feature_builder(model)
+        feature_rows = [feature_builder(history, q, step_index) for q in eligible]
         probabilities = model(feature_rows)
         scored = list(zip(eligible, probabilities, feature_rows, strict=True))
         last = history[-1]

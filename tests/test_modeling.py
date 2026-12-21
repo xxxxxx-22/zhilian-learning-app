@@ -1,8 +1,18 @@
+import pickle
+import tempfile
 import unittest
+from pathlib import Path
 
 from backend.main import attempt_view
 from backend.modeling.dataset import rows_from_records
-from backend.modeling.features import FEATURE_NAMES, build_pre_attempt_features
+from backend.modeling.experiment import compute_analysis_summary
+from backend.modeling.features import (
+    EXTENDED_FEATURE_NAMES,
+    FEATURE_NAMES,
+    build_extended_features,
+    build_pre_attempt_features,
+)
+from backend.modeling.inference import load_model
 from backend.modeling.recommendations import recommend
 
 
@@ -124,3 +134,57 @@ class ModelingTest(unittest.TestCase):
         self.assertEqual(view["stem"], "Sample stem")
         self.assertEqual(view["options"]["B"], "1/3")
         self.assertIsNone(view["predicted_prob"])
+
+    def test_extended_features_exclude_current_confidence_and_track_role_and_history(self):
+        h1 = {**record(0, correct=False), "confidence": "sure", "item_role": "base"}
+        h2 = {**record(1, correct=True), "confidence": "unsure", "item_role": "base"}
+        h3 = {**record(2, correct=True), "confidence": "sure", "item_role": "variant", "anchor_question_id": "question-1"}
+        cand_guess = {**record(3, correct=False), "confidence": "guess", "item_role": "probe"}
+        cand_sure = {**record(3, correct=True), "confidence": "sure", "item_role": "probe"}
+        f1 = build_extended_features([h1, h2, h3], cand_guess, 4)
+        f2 = build_extended_features([h1, h2, h3], cand_sure, 4)
+        self.assertEqual(f1, f2)
+        self.assertEqual(set(f1.keys()), set(EXTENDED_FEATURE_NAMES))
+        self.assertAlmostEqual(f1["user_prev_avg_conf"], round((1.0 + 0.5 + 1.0) / 3, 4))
+        self.assertAlmostEqual(f1["user_prev_high_conf_wrong_rate"], round(1 / 3, 4))
+        self.assertAlmostEqual(f1["user_prev_low_conf_correct_rate"], round(1 / 3, 4))
+        self.assertEqual(f1["prev_q_conf"], 1.0)
+        self.assertEqual((f1["q_is_variant"], f1["q_is_probe"]), (0.0, 1.0))
+        self.assertEqual(f1["user_prev_followup_acc"], 1.0)
+
+        rows = rows_from_records([h1, h2, h3, cand_guess], include_extended=True)
+        self.assertEqual(rows[-1]["confidence"], "guess")
+        self.assertEqual(rows[-1]["item_role"], "probe")
+        self.assertEqual(rows[-1]["prev_q_conf"], 1.0)
+
+        summary = compute_analysis_summary([h1, h2, h3])
+        self.assertEqual(summary["by_role"]["base"]["count"], 2)
+        self.assertEqual(summary["by_role"]["variant"]["correct"], 1)
+        self.assertEqual(summary["paired_followups"]["unsure_correct_to_variant"]["accuracy"], 1.0)
+
+    def test_sklearn_pkl_bundle_loads_and_routes_extended_features(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model.pkl"
+            bundle = {
+                "format": "zhilian_sklearn_v1",
+                "feature_names": list(EXTENDED_FEATURE_NAMES),
+                "pipeline": _StubClassifier(prob=0.67),
+            }
+            with path.open("wb") as stream:
+                pickle.dump(bundle, stream)
+            predictor = load_model(path)
+            self.assertTrue(predictor.uses_confidence_features)
+            history = [{**record(i, correct=True), "confidence": "sure", "item_role": "base"} for i in range(4)]
+            questions = [{"id": "q1", "knowledge_point": "classical_prob", "difficulty_level": 2, "item_role": "base"}]
+            res = recommend("model_active", history, questions, [], 5, predictor)
+            self.assertEqual((res["mode"], res["predicted_prob"]), ("model_active", 0.67))
+
+
+class _StubClassifier:
+    classes_ = [0, 1]
+
+    def __init__(self, prob: float):
+        self.prob = prob
+
+    def predict_proba(self, matrix):
+        return [[1.0 - self.prob, self.prob] for _ in matrix]

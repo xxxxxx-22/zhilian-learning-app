@@ -6,7 +6,7 @@ from pathlib import Path
 from random import Random
 
 from .dataset import rows_from_records, write_dataset
-from .experiment import run_experiment
+from .experiment import run_ablation, run_experiment
 
 
 def synthetic_records():
@@ -54,17 +54,31 @@ def export_attempts(output_dir: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Export study attempts and evaluate Orange probability models")
     subparsers = parser.add_subparsers(dest="command", required=True)
-    for command in ("export", "train", "smoke"):
+    for command in ("export", "train", "ablate", "smoke"):
         task = subparsers.add_parser(command)
         task.add_argument("--output-dir", required=True, type=Path)
         if command == "train":
             task.add_argument("--input", required=True, type=Path, help="training_data.tab from export")
+        if command == "ablate":
+            task.add_argument("--snapshot", required=True, type=Path, help="Frozen JSON snapshot containing attempts")
     args = parser.parse_args()
     try:
         if args.command == "export":
             result = export_attempts(args.output_dir)
         elif args.command == "train":
             result = run_experiment(args.input, args.output_dir)
+        elif args.command == "ablate":
+            payload = json.loads(args.snapshot.read_text(encoding="utf-8"))
+            records = [
+                {
+                    **row,
+                    "is_test": bool(row.get("is_test")),
+                    "is_correct": bool(row.get("is_correct")),
+                    "used_hint": bool(row.get("used_hint")),
+                }
+                for row in payload["attempts"]
+            ]
+            result = run_ablation(records, args.output_dir)
         else:
             rows = rows_from_records(synthetic_records(), source="synthetic")
             path, _ = write_dataset(rows, args.output_dir, prefix="smoke_training_data")
