@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field, StrictBool, StrictInt
 from backend.pocketbase import PocketBaseError, PocketBaseStore, participant_email, pb_string
 
 
-APP_VERSION = "1.1.1"
+APP_VERSION = "1.2.0"
 TOPIC = "probability_basics"
 AUTH_ERROR = "试用码无效或登录已过期。"
 SERVICE_ERROR = "作答服务暂时无法连接数据存储，请重试。"

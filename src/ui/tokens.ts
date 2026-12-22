@@ -3,7 +3,7 @@ import { Platform, type TextStyle } from 'react-native';
 import type { Mode } from '../online';
 import type { Attempt } from '../practice';
 
-export const APP_VERSION = '1.1.2';
+export const APP_VERSION = '1.2.0';
 export const ReduceMotion = createContext(true);
 
 export const palette = {
