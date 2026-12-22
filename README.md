@@ -40,6 +40,8 @@
   &nbsp;&middot;&nbsp;
   <a href="DEVELOPMENT.md"><strong>开发部署指南 »</strong></a>
   &nbsp;&middot;&nbsp;
+  <a href="http://47.123.3.22:8000"><strong>在线体验</strong></a>
+  &nbsp;&middot;&nbsp;
   <a href="https://github.com/xxxxxx-22/zhilian-learning-app/releases"><strong>下载 APK</strong></a>
 </p>
 
@@ -55,12 +57,13 @@
      - [为什么这样设计](#design-pillars)
      - [技术栈一览](#built-with)
   2. [界面全景预览（9 屏实录）](#screenshots)
-  3. [自适应练习与追问闭环架构](#architecture)
-  4. [核心功能与 v1.1.2 升级亮点](#core-features)
-  5. [知识点覆盖与题库结构](#curriculum)
-  6. [快速开始与部署入口](#getting-started)
-  7. [项目结构](#project-structure)
-  8. [版本历程与后续规划](#roadmap)
+  3. [自适应练习与三层混合推荐闭环](#architecture)
+  4. [阶段 2 建模消融与校准实测结果](#results)
+  5. [核心功能与近期升级亮点（v1.2.0）](#core-features)
+  6. [知识点覆盖与题库结构](#curriculum)
+  7. [快速开始与部署入口](#getting-started)
+  8. [项目结构](#project-structure)
+  9. [版本历程与后续规划](#roadmap)
 </details>
 
 ---
@@ -68,7 +71,7 @@
 <a id="about-the-project"></a>
 ## 🎯 项目定位与设计原则
 
-**知练（ZhiLian）** 是一款聚焦 **「概率基础（Probability Basics）」** 的移动端单选练习、元认知校准与学习分析应用，面向 **Android 真机** 与 **Web 端** 提供统一体验。在全新的 `v1.1.2` 前端视觉体系中，项目采用 **暖纸白画布（`#FEFAF2`）× 钴蓝主色（`#1E49E7`）× 亮黄高亮（`#FFDA38`）** 与定制矢量插画，让每一道概率题的阅读、信心自评与复盘都清晰无干扰。
+**知练（ZhiLian）** 是一款聚焦 **「概率基础（Probability Basics）」** 的移动端单选练习、元认知校准与学习分析应用，面向 **Android 真机** 与 **Web 端** 提供统一体验。`v1.1.2` 换装 **暖纸白画布（`#FEFAF2`）× 钴蓝主色（`#1E49E7`）× 亮黄高亮（`#FFDA38`）** 矢量插画体系；`v1.2.0` 正式上线基于 **606 条真实试点数据**训练的防泄漏逻辑回归模型与**三层混合推荐策略**。
 
 > [!IMPORTANT]
 > **研究级数据隔离原则**：知练在架构层面将 **客观作答表现** 与 **机器学习预测参考** 严格分离，所有特征仅基于第 `t` 题之前的历史行为构造，彻底杜绝答题前数据泄漏；同时，本地错题重练与收藏巩固**永不写入**正式实验 `attempts` 表，保障采集样本纯净。
@@ -95,7 +98,7 @@
 | **移动与 Web 前端** | [![Expo][expo-shield]][expo-url] [![React Native][rn-shield]][rn-url] [![SVG][svg-shield]][svg-url] | Expo SDK `58` + React Native `0.88` + TypeScript `6.0` + `react-native-svg` 矢量图标与数据环 |
 | **后端 API 服务** | [![FastAPI][fastapi-shield]][fastapi-url] | Python FastAPI 鉴权会话、防泄漏判分快照、推荐决策与健康探测 |
 | **数据持久层** | [![PocketBase][pb-shield]][pb-url] | 轻量嵌入式 PocketBase `0.40`（仅监听回环地址），练习码账号与题库严格隔离 |
-| **建模与评估** | [![Orange3][orange-shield]][orange-url] | Orange `3.41` + scikit-learn `1.7.2` 分组交叉验证（按 `fold_id`）与 `.pkcls` 在线推理 |
+| **建模与评估** | [![Orange3][orange-shield]][orange-url] | Orange `3.41`（`.pkcls` 工作流评估）+ 无头 scikit-learn `1.7.2`（`.pkl` 线上推理，最大预测差 `1.72e-15`） |
 
 <p align="right">(<a href="#readme-top">返回顶部</a>)</p>
 
@@ -176,17 +179,17 @@
 ---
 
 <a id="architecture"></a>
-## 🧭 自适应练习与追问闭环架构
+## 🧭 自适应练习与三层混合推荐闭环
 
-下面的流程展示了知练从选答、把握度提交、服务端防泄漏判分到非链式追问与本地巩固隔离的完整闭环：
+下面的流程展示了知练从选答、把握度提交、服务端防泄漏判分到**三层混合推荐**与本地巩固隔离的完整闭环（模型负责主干题候选池打分，信心规则负责即时追问与高信心答错巩固）：
 
 ```mermaid
 flowchart LR
-    A["出题引擎<br/>(collect_only / cold_start / model_active)"] --> B["专注答题页<br/>选答 · 计时(切后台暂停) · 提示/改选记录"]
+    A["三层混合推荐引擎<br/>冷启动 / 信心规则 / all_11 模型+护栏"] --> B["专注答题页<br/>选答 · 计时(切后台暂停) · 提示/改选记录"]
     B --> C["三档等权把握度直交<br/>纯靠猜测 / 不太确定 / 很有把握"]
     C --> D["服务端判分与快照<br/>记录 attempt + 11 维防泄漏历史特征"]
     D --> E{"判分与信心路由"}
-    E -- "答错 + 很有把握" --> F["标记「值得复查」<br/>同步入错题本"]
+    E -- "答错 + 很有把握" --> F["标记「值得复查」<br/>并优先切同考点 L1 巩固"]
     E -- "第 5 题起 · 锚题答对<br/>且低/中把握" --> G["追问 · 巩固变式<br/>(每轮至多 1 次)"]
     E -- "第 5 题起 · 锚题答对<br/>且很有把握" --> H["追问 · 反例探针<br/>(每轮至多 1 次)"]
     E -- "常规主干题 / 追问后" --> A
@@ -197,11 +200,12 @@ flowchart LR
 
 <div align="center">
 
-| 推荐模式 | 适用阶段 | 核心选题策略 | 非链式追问 |
+| 层级 / 模式 | 触发条件 | 核心选题与护栏策略 | 非链式追问 |
 | :--- | :--- | :--- | :---: |
-| `collect_only` | 阶段 1 正式数据采集（默认） | 按「知识点 × 难度」均衡覆盖主干题 | ✅ 第 5 题起启用 |
-| `cold_start` | 模型开启后的前 4 题 | 基础摸底并避开锚题，积累初始历史特征 | ➖ 热身阶段关闭 |
-| `model_active` | 接入 Orange `.pkcls` 后 | 连错 `>= 2` 触发基础巩固护栏，否则在 `[0.55, 0.80]` 挑战区趋近 `0.68` | ✅ 第 5 题起启用 |
+| `collect_only` | 阶段 1 正式采集 | 按「知识点 × 难度」均衡覆盖主干题（前 4 题避开锚题） | ✅ 第 5 题起启用 |
+| **第 1 层** `cold_start` | 历史作答 `< 4` 题 | 4 大考点各抽 1 道 `L1` 基础避锚题，积累初始历史特征 | ➖ 热身阶段关闭 |
+| **第 2 层** 信心规则 | 第 5 题起优先判定 | 答对锚题触发**变式 / 反例探针**；**高信心答错**或同考点连错 `>= 2` 强制切同考点 `L1`（巩固连出 `<= 3`） | ✅ 核心触发层 |
+| **第 3 层** `model_active` | 加载 `.pkl` / `.pkcls` | 答错禁升难 + 常规同考点连出 `<= 2`；前半程在 `[0.60, 0.80]` 趋近 `0.70`；后半程或 `max(p̂) < 0.55` 切**候选池中位数相对排序**；平局按「本轮最少考点 → 历史高信心错/探针错薄弱考点 → 哈希」打破 | ✅ 追问后回主干 |
 
 </div>
 
@@ -209,11 +213,36 @@ flowchart LR
 
 ---
 
+<a id="results"></a>
+## 📊 阶段 2 建模消融与校准实测结果
+
+基于阶段 1 冻结快照（**20 位正式账号、21 轮完成会话、606 条 `collect_only` 作答**，剔除测试账号 `DEMO-2026` 与外部数据，`confidence` 缺失 `0` 条），在共享 **5 折按参与者分组交叉验证**（`StratifiedGroupKFold`, `random_state=37`）下完成双实现（Orange `3.41` / sklearn `1.7.2`）消融评估：
+
+| 条件（样本 / 特征） | 模型 | AUC | F1 | LogLoss | **Brier** | 混淆矩阵 `[TN, FP, FN, TP]` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| `all_11`（606 / 11） | `prevalence`（先验基线） | 0.4190* | 0.7720 | 0.6685 | 0.2375 | `[0, 225, 0, 381]` |
+| `all_11`（606 / 11） | `difficulty_only`（难度基线） | 0.5829 | 0.7066 | 0.6357 | 0.2223 | `[55, 170, 80, 301]` |
+| **`all_11`（上线模型）** | **Logistic Regression** | **0.7430** | **0.7960** | **0.5769** | **0.1930** | **`[119, 106, 59, 322]`** |
+| `all_ext`（606 / 19，+历史信心/角色） | Logistic Regression | 0.7237 | 0.7718 | 0.6090 | 0.2031 | `[119, 106, 75, 306]` |
+| `base_11`（504 主干 / 11） | Logistic Regression | **0.7506** | 0.7876 | **0.5676** | **0.1880** | `[93, 90, 54, 267]` |
+| `base_ext`（504 主干 / 19） | Logistic Regression | 0.7457 | **0.8006** | 0.5890 | 0.1917 | `[104, 79, 54, 267]` |
+
+- **把握度校准极强**（主干题 `N=504`）：`纯靠猜测` **`11.4%`**（4/35）→ `不太确定` **`51.1%`**（94/184）→ `很有把握` **`78.3%`**（223/285）。
+- **锚题答对 ≠ 边界掌握**（配对追问，0 未匹配）：`unsure` 答对→变式 **`55.2%`**（16/29），**`sure` 答对→反例探针 `59.2%`**（42/71，即 **`40.8%`** 边界失手）。
+- **诚实选模**：19 维防泄漏扩展特征在 20 人小样本下 Brier 反升 `+0.0101`（受共线性与少数单一信心样本影响），因此上线模型选用表现更稳的 **`all_11` 逻辑回归**（相对先验降 Brier `0.0445`、相对难度基线降 `0.0293`），并将把握度诊断价值通过**三层混合规则层**落地。
+
+> [!WARNING]
+> **小样本与口径局限**：*`prevalence` 表内为全局合并折外 AUC（Orange `Test and Score` 界面对 `常数基线` 显示 `0.500`）。* 本批样本仅 20 个账号，其中 5 个均耗 `< 5s`、4 个全程单一信心档、1 个连续作答 2 轮（均已纳入 606 条主口径且按 `user_id` 同折）；`response_time_ms` 含信心判断时间；逐题即时反馈可能带来轻微信心漂移。以上结果仅用于课程实验闭环验证，不作强泛化宣称。
+
+<p align="right">(<a href="#readme-top">返回顶部</a>)</p>
+
+---
+
 <a id="core-features"></a>
-## ✨ 核心功能与 `v1.1.2` 升级亮点
+## ✨ 核心功能与近期升级亮点（`v1.2.0`）
 
 > [!NOTE]
-> **`v1.1.2` 为前端全面升级版本**（Android `versionCode: 4`）：与 `v1.1.1` 线上后端 API 及 PocketBase 数据表完全兼容，无任何数据库迁移。由于新增了原生依赖 `react-native-svg`，Android 用户需下载新版 APK 覆盖安装。
+> **`v1.2.0`（Android `versionCode: 5`）已正式上线阶段 2 模型与三层混合推荐策略**，前后端版本统一升至 `1.2.0`，且 APK 与 Web 端均内置两条新推荐理由中文标签（`高信心答错 · 基础巩固`、`相对中位匹配`）。可直接访问 [在线 Web 端](http://47.123.3.22:8000) 或在 [Releases](https://github.com/xxxxxx-22/zhilian-learning-app/releases/tag/zhilian_v1.2.0) 下载最新版 APK 覆盖安装（同 V2 签名）。
 
 ### `v1.1.1` → `v1.1.2` 前端架构变化一览
 
@@ -272,7 +301,7 @@ flowchart LR
 ## 🚀 快速开始与部署入口
 
 > [!TIP]
-> **零后端秒级预览**：只需 `npm ci && npm run web -- --localhost` 即可在浏览器点击 **「开始离线体验」** 走完完整前端功能（含 12 道主干题与最多 4 道追问、错题本、公式速查与学习概览）。
+> **零后端秒级预览 / 在线体验**：可直接打开 [http://47.123.3.22:8000](http://47.123.3.22:8000)（微信内若提示风险请改用系统浏览器）或前往 [Releases](https://github.com/xxxxxx-22/zhilian-learning-app/releases) 下载 `v1.2.0` Android APK；也可执行 `npm ci && npm run web -- --localhost` 点击 **「开始离线体验」** 走完完整前端功能（含 12 道主干题与最多 4 道追问、错题本、公式速查与学习概览）。
 
 ```powershell
 # 1. 前端离线体验（无需启动后端）
@@ -314,8 +343,8 @@ zhilian-learning-app/
 ├── assets/                   # 应用图标、自适应图标、启动屏、主题插画与 9 屏截图
 ├── plugins/                  # Expo Android Config Plugin（局域网明文 HTTP 支持）
 ├── backend/                  # FastAPI 服务、PocketBase 迁移脚本与 CLI 管理工具
-│   └── modeling/             # 11 维防泄漏特征构造、导出脚本、Orange 工作流与推荐引擎
-├── tests/                    # Node 前端单元测试（18 项）+ Python API/模型测试（10 项）
+│   └── modeling/             # 11/19 维防泄漏特征、消融导出、.pkcls/.pkl 双加载与三层混合推荐
+├── tests/                    # Node 前端单元测试（18 项）+ Python API/建模测试（13 项）
 ├── app.json                  # Expo 清单与 Android 打包配置
 ├── eas.json                  # EAS APK 构建配置
 ├── DEVELOPMENT.md            # 本地联调、Android 编译、试用采集与 Orange 指南
@@ -333,16 +362,22 @@ zhilian-learning-app/
 ## 🗺️ 版本历程与后续规划
 
 <a id="changelog-anchor"></a>
-### 当前版本：`v1.1.2`（前端重设计与体验升级）
+### 当前版本：`v1.2.0`（阶段 2 模型闭环与三层混合推荐上线）
 
+- [x] **阶段 2 真实建模与 4 组同折消融**：基于冻结 `606` 条真实试点作答完成 Orange `3.41` + sklearn `1.7.2` 评估，上线 `all_11` 逻辑回归（`AUC 0.7430 / Brier 0.1930`），双格式预测差仅 `1.72e-15`
+- [x] **轻量无头 `.pkl` 推理支持**：`inference.py` 新增 `zhilian_sklearn_v1` 包加载（零 Qt 依赖），云端切换 `mode: "auto"` 正常运行
+- [x] **三层混合推荐策略**：新增单次高信心答错 `L1` 巩固、答错禁升难 + 同考点连出上限 `2/3`、`[0.60, 0.80]` 趋近 `0.70`、后半程/低分池中位数相对排序及「最少考点 → 薄弱考点」平局打破
+- [x] **前后端版本与中文标签同步**：统一升级至 `v1.2.0`（Android `versionCode: 5`），补齐 `高信心答错 · 基础巩固` 与 `相对中位匹配` 中文标签；保存 Orange 中文工作流 `workflow.ows`；单测扩充至 JS `18/18` + Python `13/13`
+
+<details>
+  <summary><strong>📜 查看历史版本记录（v1.1.2 · v1.1.1 · v1.1.0 · v1.0.0）</strong></summary>
+
+#### `v1.1.2`
 - [x] **暖纸钴蓝插画风视觉重构**：全面替换 Liquid Glass，推出新应用图标、自适应图标、启动屏与原创概率主题插画，精简 `src/ui/` 逾 2,000 行代码
 - [x] **接入 `react-native-svg`**：以矢量 SVG 重写全套导航/交互图标与四大考点定制插画，学习概览新增主干正确率环形图 `AccuracyRing`
 - [x] **首页与跨页动线打通**：首页直接呈现四大考点进度条（未练直达对应公式，已练直达对应记录），新增「值得复查」横幅直达入口；修复切回错题本时旧筛选预设残留
 - [x] **答题与错题本核心升级**：抽离共享 `StudyPage` / `QuestionBody` 复用；展开提示与提交解析自动滚动定位；错题本改用 `FlatList` 且专项重练支持跟随筛选结果；补齐 Web 端键盘焦点环与空格键选答
 - [x] **9 屏新版截图与双语文档同步**：刷新全套移动端截图、压缩插画体积 80%、清理旧版冗余素材
-
-<details>
-  <summary><strong>📜 查看历史版本记录（v1.1.1 · v1.1.0 · v1.0.0）</strong></summary>
 
 #### `v1.1.1`
 - [x] **消除信心测量干扰**：三档把握度按钮统一为同等视觉权重；「推荐详情」改为仅在提交后展开
@@ -364,18 +399,18 @@ zhilian-learning-app/
 
 </details>
 
-### 后续规划（`v1.2+`）
+### 后续规划（`v1.3+`）
 
-- [ ] 完成阶段 1 正式采集，输出配对追问统计与把握度防泄漏消融评估报告
-- [ ] 支持按知识点自定义题量与专项限时测验模式
-- [ ] 探索深色主题配色与更多数学专题题库扩展
+- [ ] 扩大独立真实学习者样本规模（50+ 人）并对计数特征尝试 `log(1+x)` 截断，降低分布外外推饱和风险
+- [ ] 增加「测评模式（延迟反馈）」与当前「练习模式（即时反馈）」双模式 A/B 对比
+- [ ] 拆分选项作答耗时与把握度确认耗时，支持按知识点自定义题量、深色主题与多专题扩展
 
 <p align="right">(<a href="#readme-top">返回顶部</a>)</p>
 
 ---
 
 <!-- REFERENCE LINKS & BADGES -->
-[version-shield]: https://img.shields.io/badge/Version-v1.1.2-1E49E7?style=for-the-badge
+[version-shield]: https://img.shields.io/badge/Version-v1.2.0-1E49E7?style=for-the-badge
 [platform-shield]: https://img.shields.io/badge/Platform-Android%20%7C%20Web-141B33?style=for-the-badge&logo=android&logoColor=FFDA38
 [expo-shield]: https://img.shields.io/badge/Expo-58-141B33?style=for-the-badge&logo=expo&logoColor=white
 [rn-shield]: https://img.shields.io/badge/React_Native-0.88-1E49E7?style=for-the-badge&logo=react&logoColor=white

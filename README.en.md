@@ -40,6 +40,8 @@
   &nbsp;&middot;&nbsp;
   <a href="DEVELOPMENT.md"><strong>Dev &amp; Deploy Guide »</strong></a>
   &nbsp;&middot;&nbsp;
+  <a href="http://47.123.3.22:8000"><strong>Live Web</strong></a>
+  &nbsp;&middot;&nbsp;
   <a href="https://github.com/xxxxxx-22/zhilian-learning-app/releases"><strong>Download APK</strong></a>
 </p>
 
@@ -55,12 +57,13 @@
      - [Design Pillars](#design-pillars)
      - [Built With](#built-with)
   2. [Visual Showcase (All 9 Screens)](#screenshots)
-  3. [Adaptive Practice & Follow-Up Loop](#architecture)
-  4. [Key Features & v1.1.2 Upgrade Highlights](#core-features)
-  5. [Curriculum & Question Bank](#curriculum)
-  6. [Quick Start & Deployment](#getting-started)
-  7. [Project Structure](#project-structure)
-  8. [Version History & Roadmap](#roadmap)
+  3. [Adaptive Practice & 3-Layer Hybrid Loop](#architecture)
+  4. [Stage 2 Modeling & Calibration Results](#results)
+  5. [Key Features & v1.2.0 Highlights](#core-features)
+  6. [Curriculum & Question Bank](#curriculum)
+  7. [Quick Start & Deployment](#getting-started)
+  8. [Project Structure](#project-structure)
+  9. [Version History & Roadmap](#roadmap)
 </details>
 
 ---
@@ -68,7 +71,7 @@
 <a id="about-the-project"></a>
 ## 🎯 About The Project
 
-**ZhiLian (知练)** is a mobile multiple-choice practice, metacognitive calibration, and learning-analytics app tailored to **Probability Basics**, delivering a unified experience across **real Android devices** and **Web**. In `v1.1.2`, the frontend adopts a crisp **Warm Cream (`#FEFAF2`) × Cobalt Blue (`#1E49E7`) × Golden Yellow (`#FFDA38`)** illustrated design system powered by `react-native-svg`, keeping reading, self-rating, and review focused and legible.
+**ZhiLian (知练)** is a mobile multiple-choice practice, metacognitive calibration, and learning-analytics app tailored to **Probability Basics**, delivering a unified experience across **real Android devices** and **Web**. `v1.1.2` introduced the **Warm Cream (`#FEFAF2`) × Cobalt Blue (`#1E49E7`) × Golden Yellow (`#FFDA38`)** illustrated design system via `react-native-svg`; `v1.2.0` ships the live ML model trained on **606 formal pilot attempts** and the **3-layer hybrid recommendation strategy**.
 
 > [!IMPORTANT]
 > **Research-Grade Data Isolation**: ZhiLian strictly separates **objective performance metrics** from **ML-estimated probabilities**. All 11 numerical features are computed solely from attempts *prior* to question `t` to eliminate pre-attempt data leakage, and local review drills **never write** to the formal backend `attempts` table.
@@ -95,7 +98,7 @@
 | **Mobile & Web UI** | [![Expo][expo-shield]][expo-url] [![React Native][rn-shield]][rn-url] [![SVG][svg-shield]][svg-url] | Expo SDK `58` + React Native `0.88` + TypeScript `6.0` + `react-native-svg` icons & accuracy ring |
 | **Backend API** | [![FastAPI][fastapi-shield]][fastapi-url] | Python FastAPI session auth, server-side grading snapshots, adaptive routing & `/api/health` |
 | **Persistence** | [![PocketBase][pb-shield]][pb-url] | Local-first PocketBase `0.40` bound to loopback only, isolating participant codes and banks |
-| **ML & Evaluation** | [![Orange3][orange-shield]][orange-url] | Orange `3.41` + scikit-learn `1.7.2` grouped CV (`fold_id`) and `.pkcls` online inference |
+| **ML & Evaluation** | [![Orange3][orange-shield]][orange-url] | Orange `3.41` (`.pkcls` GUI workflow) + headless scikit-learn `1.7.2` (`.pkl` cloud serving, max parity diff `1.72e-15`) |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -176,17 +179,17 @@ Captured directly in the mobile viewport (`390 × 844`), covering the full flow 
 ---
 
 <a id="architecture"></a>
-## 🧭 Adaptive Practice & Follow-Up Loop
+## 🧭 Adaptive Practice & 3-Layer Hybrid Loop
 
-The diagram below shows how selection, pre-grading confidence capture, server snapshots, non-chaining follow-ups, and isolated local drills fit together:
+The diagram below shows how selection, pre-grading confidence capture, server snapshots, the **3-layer hybrid recommender**, and isolated local drills fit together (the ML model scores base candidates; confidence rules trigger follow-ups and high-confidence-miss consolidation):
 
 ```mermaid
 flowchart LR
-    A["Selection Engine<br/>(collect_only / cold_start / model_active)"] --> B["Focused Practice<br/>Select · Timer (pauses in bg) · Hint/Switch telemetry"]
+    A["3-Layer Hybrid Engine<br/>Cold Start / Confidence Rules / all_11 + Guardrails"] --> B["Focused Practice<br/>Select · Timer (pauses in bg) · Hint/Switch telemetry"]
     B --> C["3-Tier Neutral Submit<br/>Guess / Unsure / Sure"]
     C --> D["Server Grading & Snapshot<br/>Persist attempt + 11 pre-attempt features"]
     D --> E{"Grading & Confidence Router"}
-    E -- "Wrong + Sure" --> F["Flag 'Worth Reviewing'<br/>Sync to Mistake Notebook"]
+    E -- "Wrong + Sure" --> F["Flag 'Worth Reviewing'<br/>& force same-topic L1"]
     E -- "Step >= 5 · Anchor Hit<br/>+ Guess / Unsure" --> G["Variant Follow-Up<br/>(max 1x per round)"]
     E -- "Step >= 5 · Anchor Hit<br/>+ Sure" --> H["Counterexample Probe<br/>(max 1x per round)"]
     E -- "Regular base / post-followup" --> A
@@ -197,11 +200,12 @@ flowchart LR
 
 <div align="center">
 
-| Mode | Stage | Selection Policy | Non-Chaining Follow-Ups |
+| Layer / Mode | Trigger | Selection & Guardrail Policy | Non-Chaining Follow-Ups |
 | :--- | :--- | :--- | :---: |
-| `collect_only` | Stage 1 formal data collection (default) | Balanced coverage across knowledge point × difficulty | ✅ Active from step 5 |
-| `cold_start` | First 4 items when model is enabled | Baseline warmup avoiding anchors to populate prior features | ➖ Disabled during warmup |
-| `model_active` | After loading Orange `.pkcls` | Wrong-streak `>= 2` consolidation guardrail; otherwise `[0.55, 0.80]` optimal zone targeting `0.68` | ✅ Active from step 5 |
+| `collect_only` | Stage 1 formal collection | Balanced coverage across knowledge point × difficulty (first 4 off anchors) | ✅ Active from step 5 |
+| **Layer 1** `cold_start` | `< 4` prior attempts | 1 `L1` non-anchor base item per topic to populate initial features | ➖ Disabled during warmup |
+| **Layer 2** Confidence Rules | Evaluated first from step 5 | Anchor hits trigger **Variant / Probe**; **high-conf miss** or wrong-streak `>= 2` forces same-topic `L1` (consolidate cap `<= 3`) | ✅ Primary trigger |
+| **Layer 3** `model_active` | With `.pkl` / `.pkcls` loaded | No step-up after miss + regular topic streak `<= 2`; first half targets `0.70` in `[0.60, 0.80]`; second half or `max(p̂) < 0.55` uses **candidate median**; tie-breaks by least-seen topic → high-conf/probe weak topic → hash | ✅ Returns to base |
 
 </div>
 
@@ -209,11 +213,36 @@ flowchart LR
 
 ---
 
+<a id="results"></a>
+## 📊 Stage 2 Modeling & Calibration Results
+
+Evaluated on the frozen Stage 1 snapshot (**20 formal accounts, 21 completed rounds, 606 `collect_only` attempts**; excluding `DEMO-2026` and external data; `0` missing confidence labels) with a shared **5-fold participant-grouped CV** (`StratifiedGroupKFold`, `random_state=37`) across Orange `3.41` and scikit-learn `1.7.2`:
+
+| Condition (Rows / Features) | Model | AUC | F1 | LogLoss | **Brier** | Confusion `[TN, FP, FN, TP]` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| `all_11` (606 / 11) | `prevalence` baseline | 0.4190* | 0.7720 | 0.6685 | 0.2375 | `[0, 225, 0, 381]` |
+| `all_11` (606 / 11) | `difficulty_only` baseline | 0.5829 | 0.7066 | 0.6357 | 0.2223 | `[55, 170, 80, 301]` |
+| **`all_11` (deployed)** | **Logistic Regression** | **0.7430** | **0.7960** | **0.5769** | **0.1930** | **`[119, 106, 59, 322]`** |
+| `all_ext` (606 / 19, +prior conf/role) | Logistic Regression | 0.7237 | 0.7718 | 0.6090 | 0.2031 | `[119, 106, 75, 306]` |
+| `base_11` (504 base / 11) | Logistic Regression | **0.7506** | 0.7876 | **0.5676** | **0.1880** | `[93, 90, 54, 267]` |
+| `base_ext` (504 base / 19) | Logistic Regression | 0.7457 | **0.8006** | 0.5890 | 0.1917 | `[104, 79, 54, 267]` |
+
+- **Strong confidence calibration** (base items, `N=504`): `Guess` **`11.4%`** (4/35) → `Unsure` **`51.1%`** (94/184) → `Sure` **`78.3%`** (223/285).
+- **Correct base ≠ boundary mastery** (paired follow-ups, `0` unmatched): `Unsure` hit → Variant **`55.2%`** (16/29); **`Sure` hit → Counterexample Probe `59.2%`** (42/71, i.e. **`40.8%`** missed).
+- **Honest model selection**: Adding 8 leakage-free prior-confidence/role features hurt small-sample Brier by `+0.0101` (collinearity & 4 single-tier raters), so **`all_11` Logistic Regression** was deployed (`-0.0445` Brier vs. prevalence, `-0.0293` vs. difficulty), while confidence drives the **hybrid rule layer**.
+
+> [!WARNING]
+> **Small-Sample & Methodological Caveats**: *`prevalence` reports pooled out-of-fold AUC (Orange `Test and Score` displays `0.500` for `Constant`).* Across the 20 accounts, 5 averaged `< 5s`/item, 4 rated every item `Sure`, and 1 completed 2 rounds (all retained in the 606-row split and grouped by `user_id`); `response_time_ms` includes confidence selection time; immediate item-level feedback can cause mild confidence drift. Results demonstrate course-scale end-to-end feasibility rather than strong generalization.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
 <a id="core-features"></a>
-## ✨ Key Features & `v1.1.2` Upgrade Highlights
+## ✨ Key Features & `v1.2.0` Highlights
 
 > [!NOTE]
-> **`v1.1.2` is a frontend-focused upgrade** (Android `versionCode: 4`): fully compatible with the `v1.1.1` backend API and PocketBase schema with zero database migrations. Because `react-native-svg` was added as a native dependency, Android users should install the updated APK (signed with the same key for seamless in-place upgrades over `v1.1.0`/`v1.1.1`).
+> **`v1.2.0` (Android `versionCode: 5`) ships the live Stage 2 model and 3-layer hybrid recommendation engine**, unifying frontend and backend versions at `1.2.0` with localized labels for the two new decision reasons (`高信心答错 · 基础巩固` / `相对中位匹配`). Try the [live Web app](http://47.123.3.22:8000) or grab the latest APK from [Releases](https://github.com/xxxxxx-22/zhilian-learning-app/releases/tag/zhilian_v1.2.0) (same V2 signature for in-place upgrades).
 
 ### `v1.1.1` → `v1.1.2` Frontend Architecture Diff
 
@@ -272,7 +301,7 @@ The repository includes **60** Probability Basics multiple-choice items (**36 ba
 ## 🚀 Quick Start & Deployment
 
 > [!TIP]
-> **Zero-Backend Preview**: Run `npm ci && npm run web -- --localhost` and click **Start Offline Preview** to explore the full UI (12 base + up to 4 follow-up items, Mistake Notebook, Formula Reference, and Overview).
+> **Live Web / Zero-Backend Preview**: Open [http://47.123.3.22:8000](http://47.123.3.22:8000) directly (switch to system browser if blocked in WeChat) or download the `v1.2.0` APK from [Releases](https://github.com/xxxxxx-22/zhilian-learning-app/releases); for local offline preview, run `npm ci && npm run web -- --localhost` and click **Start Offline Preview** (12 base + up to 4 follow-up items).
 
 ```powershell
 # 1. Instant offline Web preview (no backend needed)
@@ -314,8 +343,8 @@ zhilian-learning-app/
 ├── assets/                   # App icon, adaptive icon, splash icon, mascot art & 9 screenshots
 ├── plugins/                  # Expo Android Config Plugin (cleartext LAN HTTP support)
 ├── backend/                  # FastAPI server, PocketBase migrations & CLI manager
-│   └── modeling/             # 11-feature builder, dataset exporter, Orange workflow & recommender
-├── tests/                    # Node unit tests (18) + Python API & modeling tests (10)
+│   └── modeling/             # 11/19-feature builders, ablation exporter, .pkcls/.pkl loader & hybrid recommender
+├── tests/                    # Node unit tests (18) + Python API & modeling tests (13)
 ├── app.json                  # Expo manifest & Android configuration
 ├── eas.json                  # EAS APK build profiles
 ├── DEVELOPMENT.md            # Local dev, Android APK build, pilot study & Orange guide
@@ -333,16 +362,22 @@ zhilian-learning-app/
 ## 🗺️ Version History & Roadmap
 
 <a id="changelog-anchor"></a>
-### Current Release: `v1.1.2` (Frontend Visual & UX Overhaul)
+### Current Release: `v1.2.0` (Live Stage 2 Model & 3-Layer Hybrid Recommender)
 
+- [x] **Stage 2 Modeling & 4-Condition Ablation**: Trained and evaluated Orange `3.41` + sklearn `1.7.2` on the frozen `606`-attempt snapshot; deployed `all_11` Logistic Regression (`AUC 0.7430 / Brier 0.1930`, `.pkcls` vs `.pkl` parity `1.72e-15`)
+- [x] **Headless `.pkl` Inference**: Added `zhilian_sklearn_v1` bundle loading in `inference.py` (zero Qt dependency) and switched cloud serving to `mode: "auto"`
+- [x] **3-Layer Hybrid Recommendation Strategy**: Added single high-conf-miss `L1` consolidation, no-step-up + topic streak `2/3` guardrails, `[0.60, 0.80] → 0.70` ZPD target, late/low-score candidate-median ranking, and least-seen → weak-topic tie-breaking
+- [x] **Version & Label Sync**: Unified frontend/backend version at `v1.2.0` (`versionCode: 5`) with localized reason labels; saved Orange Chinese workflow `workflow.ows`; test suite expanded to `18/18` JS + `13/13` Python
+
+<details>
+  <summary><strong>📜 Previous Releases (v1.1.2 · v1.1.1 · v1.1.0 · v1.0.0)</strong></summary>
+
+#### `v1.1.2`
 - [x] **Warm-Paper & Cobalt Illustrated Redesign**: Replaced Liquid Glass with high-contrast cream/cobalt/gold styling, refreshed app/adaptive/splash icons and original mascot artwork, trimming over 2,000 net LOC across `src/ui/`
 - [x] **Native `react-native-svg` Integration**: Rebuilt all UI icons and 4 custom topic illustrations in vector SVG, plus a new SVG `AccuracyRing` in Learning Overview
 - [x] **End-to-End Navigation Shortcuts**: Added live 4-topic cards on Home (unpracticed → formula deep link, practiced → filtered records) and a high-confidence-miss jump banner; cleared stale `reviewPreset` state on tab switch
 - [x] **Practice & Mistake Notebook Upgrades**: Extracted shared `StudyPage` / `QuestionBody` primitives; auto-scroll to hints and explanations; switched Mistake Notebook to `FlatList` with filter-aware drills; added Web `:focus-visible` rings and Spacebar option selection
 - [x] **9-Screen Gallery & Bilingual Docs**: Updated all mobile screenshots, compressed hero art by ~80%, and removed unused legacy assets
-
-<details>
-  <summary><strong>📜 Previous Releases (v1.1.1 · v1.1.0 · v1.0.0)</strong></summary>
 
 #### `v1.1.1`
 - [x] **Eliminated confidence rating bias**: equalized visual weight across all 3 confidence buttons and deferred the recommendation drawer to post-submit only
@@ -364,18 +399,18 @@ zhilian-learning-app/
 
 </details>
 
-### Planned (`v1.2+`)
+### Planned (`v1.3+`)
 
-- [ ] Complete Stage 1 formal pilot collection, paired follow-up analysis, and leakage-free confidence ablation report
-- [ ] Custom topic/length timed quiz mode
-- [ ] Dark theme support and multi-topic question bank expansion
+- [ ] Expand independent real-learner sample size (50+) and test `log(1+x)` dampening on count features against OOD saturation
+- [ ] Add delayed-feedback assessment mode for A/B comparison against immediate-feedback practice
+- [ ] Split option-selection latency from confidence-confirmation latency; add custom timed drills, dark theme, and more math topics
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
 
 <!-- REFERENCE LINKS & BADGES -->
-[version-shield]: https://img.shields.io/badge/Version-v1.1.2-1E49E7?style=for-the-badge
+[version-shield]: https://img.shields.io/badge/Version-v1.2.0-1E49E7?style=for-the-badge
 [platform-shield]: https://img.shields.io/badge/Platform-Android%20%7C%20Web-141B33?style=for-the-badge&logo=android&logoColor=FFDA38
 [expo-shield]: https://img.shields.io/badge/Expo-58-141B33?style=for-the-badge&logo=expo&logoColor=white
 [rn-shield]: https://img.shields.io/badge/React_Native-0.88-1E49E7?style=for-the-badge&logo=react&logoColor=white
