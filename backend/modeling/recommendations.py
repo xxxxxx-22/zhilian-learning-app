@@ -1,14 +1,27 @@
 from collections import Counter
 from hashlib import sha256
+from statistics import median
 
 from .features import build_extended_features, build_pre_attempt_features
 
 
 FOLLOWUP_CONFIDENCES = ("guess", "unsure", "sure")
+ZPD_LOW, ZPD_HIGH, ZPD_TARGET = 0.60, 0.80, 0.70
+MAX_REGULAR_KP_RUN = 2
+MAX_CONSOLIDATE_KP_RUN = 3
 
 
 def _feature_builder(model):
     return build_extended_features if getattr(model, "uses_confidence_features", False) else build_pre_attempt_features
+
+
+def _trailing_kp_run(session_history, knowledge_point: str) -> int:
+    run = 0
+    for row in reversed(session_history):
+        if row.get("knowledge_point") != knowledge_point:
+            break
+        run += 1
+    return run
 
 
 def followup_for(last_attempt, questions, done, *, questions_by_id=None):
@@ -100,23 +113,74 @@ def recommend(mode, history, questions, session_history, step_index, model=None,
         probabilities = model(feature_rows)
         scored = list(zip(eligible, probabilities, feature_rows, strict=True))
         last = history[-1]
-        guard = [item for item in scored if not last["is_correct"]
-                 and item[0]["knowledge_point"] == last["knowledge_point"]
-                 and item[0]["difficulty_level"] == 1 and item[2]["kp_wrong_streak"] >= 2]
-        optimal = [item for item in scored if 0.55 <= item[1] <= 0.8]
-        low = [item for item in scored if item[1] < 0.55]
-        if guard:
-            chosen, _, _ = min(guard, key=lambda item: (abs(item[1] - 0.55), tie(item[0])))
+        last_kp = last["knowledge_point"]
+        last_wrong = not last["is_correct"]
+        last_high_conf_wrong = last_wrong and last.get("confidence") == "sure"
+        last_diff = last.get("difficulty_level")
+
+        # Count current-session KP exposure and historical weak-KP signals for tie-breaking.
+        session_kp_counts = Counter(row.get("knowledge_point") for row in session_history)
+        weak_kp_misses = Counter(
+            row.get("knowledge_point")
+            for row in history
+            if (not row["is_correct"] and (row.get("confidence") == "sure" or row.get("item_role") == "probe"))
+        )
+        session_last_kp = session_history[-1].get("knowledge_point") if session_history else last_kp
+        kp_run = _trailing_kp_run(session_history, session_last_kp) if session_history else 0
+
+        def tie_key(item):
+            q = item[0]
+            return (session_kp_counts[q["knowledge_point"]], -weak_kp_misses[q["knowledge_point"]], tie(q))
+
+        # Layer 2: rule-based consolidation on high-confidence miss or >=2 consecutive KP misses.
+        # Allow up to 3 consecutive same-KP items when consolidating; relax cleanly if no L1 remains.
+        consolidate_allowed = kp_run < MAX_CONSOLIDATE_KP_RUN or session_last_kp != last_kp
+        same_kp_basic = [
+            item for item in scored
+            if last_wrong and consolidate_allowed
+            and item[0]["knowledge_point"] == last_kp
+            and item[0]["difficulty_level"] == 1
+        ]
+        high_conf_guard = same_kp_basic if last_high_conf_wrong else []
+        streak_guard = [item for item in same_kp_basic if item[2]["kp_wrong_streak"] >= 2]
+
+        if high_conf_guard:
+            chosen, _, _ = min(high_conf_guard, key=lambda item: (abs(item[1] - ZPD_TARGET), tie_key(item)))
+            reason = "rule_high_conf_wrong_consolidate"
+        elif streak_guard:
+            chosen, _, _ = min(streak_guard, key=lambda item: (abs(item[1] - 0.55), tie_key(item)))
             reason = "rule_wrong_streak_consolidate"
-        elif optimal:
-            chosen, _, _ = min(optimal, key=lambda item: (abs(item[1] - 0.68), tie(item[0])))
-            reason = "model_optimal_zone"
-        elif low:
-            chosen, _, _ = min(low, key=lambda item: (item[0]["difficulty_level"], -item[1], tie(item[0])))
-            reason = "model_consolidate"
         else:
-            chosen, _, _ = min(scored, key=lambda item: (-item[0]["difficulty_level"], item[2]["kp_prev_acc"], tie(item[0])))
-            reason = "model_advance"
+            # Layer 3: model scoring with hard guardrails that relax progressively so pool is never empty.
+            pool = scored
+            if last_wrong and last_diff is not None:
+                no_step_up = [item for item in pool if item[0]["difficulty_level"] <= last_diff]
+                if no_step_up:
+                    pool = no_step_up
+            if kp_run >= MAX_REGULAR_KP_RUN:
+                other_kp = [item for item in pool if item[0]["knowledge_point"] != session_last_kp]
+                if other_kp:
+                    pool = other_kp
+
+            pool_probs = [item[1] for item in pool]
+            half_point = max(1, (base_limit if base_limit is not None else 24) // 2)
+            use_relative = len(base_history) >= half_point or max(pool_probs) < 0.55
+            optimal = [item for item in pool if ZPD_LOW <= item[1] <= ZPD_HIGH]
+            low = [item for item in pool if item[1] < ZPD_LOW]
+
+            if use_relative:
+                mid = median(pool_probs)
+                chosen, _, _ = min(pool, key=lambda item: (abs(item[1] - mid), tie_key(item)))
+                reason = "model_relative_median"
+            elif optimal:
+                chosen, _, _ = min(optimal, key=lambda item: (abs(item[1] - ZPD_TARGET), tie_key(item)))
+                reason = "model_optimal_zone"
+            elif low:
+                chosen, _, _ = min(low, key=lambda item: (item[0]["difficulty_level"], -item[1], tie_key(item)))
+                reason = "model_consolidate"
+            else:
+                chosen, _, _ = min(pool, key=lambda item: (-item[0]["difficulty_level"], item[2]["kp_prev_acc"], tie_key(item)))
+                reason = "model_advance"
 
     candidates = [{"question_id": q["id"], "knowledge_point": q["knowledge_point"],
                    "difficulty_level": q["difficulty_level"], "predicted_prob": p}

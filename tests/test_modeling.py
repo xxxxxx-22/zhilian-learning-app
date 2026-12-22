@@ -52,7 +52,12 @@ class ModelingTest(unittest.TestCase):
         self.assertEqual(len({(row["knowledge_point"], row["difficulty_level"]) for row in history}), 8)
 
     def test_model_guardrail_overrides_optimal_probability_after_two_wrong_answers(self):
-        history = [record(0, correct=True), record(1, correct=True), record(2), record(3)]
+        history = [
+            record(0, correct=True, point="independence"),
+            record(1, correct=True, point="conditional_prob"),
+            record(2, point="classical_prob"),
+            record(3, point="classical_prob"),
+        ]
         questions = [{"id": "basic", "knowledge_point": "classical_prob", "difficulty_level": 1},
                      {"id": "challenge", "knowledge_point": "independence", "difficulty_level": 2}]
         result = recommend("model_active", history, questions, history, 5, lambda _: [0.40, 0.68])
@@ -178,6 +183,71 @@ class ModelingTest(unittest.TestCase):
             questions = [{"id": "q1", "knowledge_point": "classical_prob", "difficulty_level": 2, "item_role": "base"}]
             res = recommend("model_active", history, questions, [], 5, predictor)
             self.assertEqual((res["mode"], res["predicted_prob"]), ("model_active", 0.67))
+
+    def test_hybrid_strategy_high_conf_miss_guardrails_median_and_tiebreak(self):
+        # 1. Single high-confidence miss forces same-KP L1 consolidation.
+        hist = [
+            {**record(0, correct=True, point="conditional_prob"), "confidence": "sure", "difficulty_level": 1},
+            {**record(1, correct=True, point="independence"), "confidence": "sure", "difficulty_level": 1},
+            {**record(2, correct=True, point="expectation_variance"), "confidence": "sure", "difficulty_level": 1},
+            {**record(3, correct=False, point="classical_prob"), "confidence": "sure", "difficulty_level": 2},
+        ]
+        pool = [
+            {"id": "cp-1", "knowledge_point": "classical_prob", "difficulty_level": 1, "item_role": "base"},
+            {"id": "cp-2", "knowledge_point": "classical_prob", "difficulty_level": 2, "item_role": "base"},
+            {"id": "in-1", "knowledge_point": "independence", "difficulty_level": 1, "item_role": "base"},
+        ]
+        r1 = recommend("model_active", hist, pool, hist, 5, lambda _: [0.72, 0.70, 0.70], base_limit=24)
+        self.assertEqual((r1["question"]["id"], r1["decision_reason"]), ("cp-1", "rule_high_conf_wrong_consolidate"))
+
+        # 2. Absolute same-KP cap (3) stops a 4th consecutive same-KP item even on high-conf miss.
+        streak3 = [
+            {**record(0, correct=True, point="independence"), "confidence": "sure", "difficulty_level": 1},
+            {**record(1, correct=True, point="classical_prob"), "confidence": "sure", "difficulty_level": 1},
+            {**record(2, correct=False, point="classical_prob"), "confidence": "sure", "difficulty_level": 1},
+            {**record(3, correct=False, point="classical_prob"), "confidence": "sure", "difficulty_level": 1},
+        ]
+        r2 = recommend("model_active", streak3, pool, streak3, 5, lambda _: [0.70, 0.70, 0.70], base_limit=24)
+        self.assertEqual(r2["question"]["id"], "in-1")
+
+        # 3. After a miss on L1, no-step-up blocks L2; regular KP run=2 forces switching KP.
+        miss_l1 = [
+            {**record(0, correct=True, point="independence"), "confidence": "sure", "difficulty_level": 1},
+            {**record(1, correct=True, point="conditional_prob"), "confidence": "sure", "difficulty_level": 1},
+            {**record(2, correct=True, point="classical_prob"), "confidence": "sure", "difficulty_level": 1},
+            {**record(3, correct=False, point="classical_prob"), "confidence": "unsure", "difficulty_level": 1},
+        ]
+        no_l1_same = [
+            {"id": "ev-2", "knowledge_point": "expectation_variance", "difficulty_level": 2, "item_role": "base"},
+            {"id": "ev-1", "knowledge_point": "expectation_variance", "difficulty_level": 1, "item_role": "base"},
+        ]
+        r3 = recommend("model_active", miss_l1, no_l1_same, miss_l1, 5, lambda _: [0.70, 0.72], base_limit=24)
+        self.assertEqual(r3["question"]["id"], "ev-1")
+
+        # 4. Second half or all-<0.55 pool switches to relative median ranking.
+        ok_hist = [*hist[:-1], {**hist[-1], "is_correct": True}]
+        r4 = recommend("model_active", ok_hist, pool, ok_hist, 5, lambda _: [0.20, 0.35, 0.50], base_limit=24)
+        self.assertEqual((r4["decision_reason"], r4["question"]["id"]), ("model_relative_median", "cp-2"))
+        # Second half (len(base_history) >= 12 for base_limit=24) also triggers median even with high probs.
+        long_hist = [{**record(i, correct=True, point=["classical_prob", "conditional_prob", "independence", "expectation_variance"][i % 4]),
+                      "confidence": "sure", "difficulty_level": 1} for i in range(12)]
+        r5 = recommend("model_active", long_hist, pool, long_hist, 13, lambda _: [0.82, 0.68, 0.90], base_limit=24)
+        self.assertEqual((r5["decision_reason"], r5["predicted_prob"]), ("model_relative_median", 0.82))
+
+        # 5. Tie-break prefers least-practiced KP in session, then KP with prior high-conf/probe misses.
+        tie_hist = [
+            {**record(0, correct=False, point="classical_prob"), "confidence": "sure", "item_role": "base", "difficulty_level": 1},
+            {**record(1, correct=True, point="conditional_prob"), "confidence": "sure", "item_role": "base", "difficulty_level": 1},
+            {**record(2, correct=True, point="independence"), "confidence": "sure", "item_role": "base", "difficulty_level": 1},
+            {**record(3, correct=True, point="expectation_variance"), "confidence": "sure", "item_role": "base", "difficulty_level": 1},
+        ]
+        # Fresh session with prior history: all session_kp_counts are 0, so weak KP (classical_prob) wins tie.
+        tie_pool = [
+            {"id": "in-2", "knowledge_point": "independence", "difficulty_level": 2, "item_role": "base"},
+            {"id": "cp-2", "knowledge_point": "classical_prob", "difficulty_level": 2, "item_role": "base"},
+        ]
+        r6 = recommend("model_active", tie_hist, tie_pool, [], 1, lambda _: [0.70, 0.70], base_limit=24)
+        self.assertEqual((r6["decision_reason"], r6["question"]["id"]), ("model_optimal_zone", "cp-2"))
 
 
 class _StubClassifier:
