@@ -1,0 +1,609 @@
+user_prev_attempts	user_prev_acc	user_recent5_acc	user_avg_time_ms	user_hint_rate	kp_prev_attempts	kp_prev_acc	kp_wrong_streak	q_difficulty_level	session_step_index	prev_q_is_correct	is_correct	participant_id	session_id	question_id	attempt_id	dataset_source	confidence	item_role	anchor_question_id	fold_id
+c	c	c	c	c	c	c	c	c	c	c	0 1	string	string	string	string	string	string	string	string	d
+											class	meta	meta	meta	meta	meta	meta	meta	meta	meta
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	513ea706130a2a443b20	e10lw2o6z7nj382	9d5kzqvhnh2cnh1	10g7wm4jz3nsr56	real	sure	base		fold_3
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	8c6jfd8g934gwne	1kd524s90rnavjy	real	sure	base		fold_1
+1.0	1.0	1.0	22205.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	ioaj760k5chjx0w	mx0kt04j4bv96v7	real	sure	base		fold_1
+2.0	1.0	1.0	14370.5	0.0	0.0	1.0	0.0	1.0	3.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	2h0icoppfb3wp6r	oqwudalzsec0yud	real	sure	base		fold_1
+3.0	1.0	1.0	13566.33	0.0	0.0	1.0	0.0	1.0	4.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	gxqggr1h9yshk2f	0t9otawa0mxqp4m	real	sure	base		fold_1
+4.0	1.0	1.0	11129.0	0.0	1.0	1.0	0.0	2.0	5.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	g123zid6cqmiodv	qkj94ums8x3r0ul	real	sure	base		fold_1
+5.0	1.0	1.0	10570.2	0.0	2.0	1.0	0.0	2.0	6.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	73eo17navmih4uj	q9of9o1kwjw869z	real	sure	probe	g123zid6cqmiodv	fold_1
+6.0	1.0	1.0	9532.33	0.0	1.0	1.0	0.0	2.0	7.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	r8iw8jbge82z39e	n5cdyvbrcfld10e	real	sure	base		fold_1
+7.0	1.0	1.0	9248.14	0.0	1.0	1.0	0.0	2.0	8.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	31xke7o7x3vabrs	5njqiazou4h4ytb	real	sure	base		fold_1
+8.0	1.0	1.0	8836.25	0.0	1.0	1.0	0.0	2.0	9.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	whx09u7um3mlm55	o6nhargpylbolob	real	sure	base		fold_1
+9.0	1.0	1.0	8362.56	0.0	3.0	1.0	0.0	2.0	10.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	dzemm2mx6mzkmrm	k7jgn5s244r9ipy	real	sure	base		fold_1
+10.0	1.0	1.0	7961.7	0.0	2.0	1.0	0.0	2.0	11.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	5nsfc24hr8tqv8r	rq1o0pl3ineovgv	real	sure	base		fold_1
+11.0	1.0	1.0	7657.18	0.0	3.0	1.0	0.0	2.0	12.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	cuc0wqfme56jwce	t6x8xvgzpxvk57m	real	sure	probe	5nsfc24hr8tqv8r	fold_1
+12.0	1.0	1.0	7538.5	0.0	4.0	1.0	0.0	1.0	13.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	9d5kzqvhnh2cnh1	5gyv1d3vpgdk9ps	real	sure	base		fold_1
+13.0	1.0	1.0	7211.85	0.0	4.0	1.0	0.0	1.0	14.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	eif7qyds1xejfbp	jw0x80q98dlyi0g	real	sure	base		fold_1
+14.0	1.0	1.0	7190.71	0.0	5.0	1.0	0.0	2.0	15.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	oszdpobiazxq8jm	t6vokeihrnj1r5x	real	sure	probe	eif7qyds1xejfbp	fold_1
+15.0	1.0	1.0	7021.07	0.0	2.0	1.0	0.0	2.0	16.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	ahm3wyda4dwgoih	7rcpvlsn45wcwng	real	sure	base		fold_1
+16.0	1.0	1.0	7300.31	0.0	3.0	1.0	0.0	2.0	17.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	1c4gibriwdnrrwo	gpmav2i81p0t875	real	sure	probe	ahm3wyda4dwgoih	fold_1
+17.0	1.0	1.0	7203.82	0.0	4.0	1.0	0.0	1.0	18.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	mqn5gdjlb9ngwb8	wdcu4zxrzv3vszk	real	sure	base		fold_1
+18.0	1.0	1.0	7078.11	0.0	5.0	1.0	0.0	2.0	19.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	c1nwe4nqecvz3b1	xbnjwu1xg0lr6z5	real	sure	probe	mqn5gdjlb9ngwb8	fold_1
+19.0	1.0	1.0	6981.63	0.0	2.0	1.0	0.0	2.0	20.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	4lqtz9rrcc7nckk	00st5lk5y0yij68	real	sure	base		fold_1
+20.0	1.0	1.0	6975.9	0.0	3.0	1.0	0.0	2.0	21.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	hpzpglh5k3p5zpy	pjbdjhw5aarwgsa	real	sure	probe	4lqtz9rrcc7nckk	fold_1
+21.0	1.0	1.0	6942.76	0.0	4.0	1.0	0.0	1.0	22.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	cklza0z3kd8i9m9	j7ygjdbhqho632c	real	sure	base		fold_1
+22.0	1.0	1.0	6814.09	0.0	5.0	1.0	0.0	2.0	23.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	08335vezey8fc4w	of8g99qcq0y7kfc	real	sure	probe	cklza0z3kd8i9m9	fold_1
+23.0	1.0	1.0	6748.78	0.0	6.0	1.0	0.0	1.0	24.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	9jz2k9vxg68tnj4	lf38xgyzyvxu7tj	real	sure	base		fold_1
+24.0	1.0	1.0	6753.29	0.0	7.0	1.0	0.0	2.0	25.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	qg4yti0xaiaa34m	2j65cw6edjtlw07	real	sure	base		fold_1
+25.0	1.0	1.0	6678.64	0.0	6.0	1.0	0.0	2.0	26.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	tgzdylumnwzzkt2	dhevnx6fy3n2u98	real	sure	base		fold_1
+26.0	1.0	1.0	6639.54	0.0	5.0	1.0	0.0	1.0	27.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	o3fmpkvl70pomf7	fre8634m4q9fwp4	real	sure	base		fold_1
+27.0	1.0	1.0	6553.89	0.0	6.0	1.0	0.0	2.0	28.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	dx9s3r79a2e1aew	tcoc7sunodmiuo2	real	sure	probe	o3fmpkvl70pomf7	fold_1
+28.0	1.0	1.0	6644.61	0.0	6.0	1.0	0.0	2.0	29.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	omgzgd5575xx0xt	4orp2v9c2nr1ugb	real	sure	base		fold_1
+29.0	1.0	1.0	6561.59	0.0	7.0	1.0	0.0	1.0	30.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	419een12dv92v7t	5f6cavll16xobcm	real	sure	base		fold_1
+30.0	1.0	1.0	6534.6	0.0	7.0	1.0	0.0	1.0	31.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	v8cymrzwi6f93e8	r6qfz084jaagyia	real	sure	base		fold_1
+31.0	1.0	1.0	6499.1	0.0	7.0	1.0	0.0	2.0	32.0	1.0	1	920f5f15045e2ee48d2b	cl2mnrckervrov3	v2nfm7xsxp3ai7t	sx7nuv3479n5lf7	real	sure	base		fold_1
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	0	822c56d234887c19aec4	q96umc79vlf7vod	v8cymrzwi6f93e8	c5n4f6lpggjduuf	real	unsure	base		fold_3
+1.0	0.0	0.0	22066.0	0.0	0.0	0.0	0.0	1.0	2.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	9jz2k9vxg68tnj4	l2jto2ljvohx60x	real	guess	base		fold_3
+2.0	0.0	0.0	13640.5	0.0	0.0	0.0	0.0	1.0	3.0	0.0	1	822c56d234887c19aec4	q96umc79vlf7vod	2h0icoppfb3wp6r	7rv5wjx2637xfgl	real	unsure	base		fold_3
+3.0	0.3333	0.3333	10180.67	0.0	0.0	0.3333	0.0	1.0	4.0	1.0	0	822c56d234887c19aec4	q96umc79vlf7vod	ioaj760k5chjx0w	bxsh17phla4hzyk	real	unsure	base		fold_3
+4.0	0.25	0.25	12476.25	0.0	1.0	1.0	0.0	2.0	5.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	v2nfm7xsxp3ai7t	y96xguqba7fidlp	real	guess	base		fold_3
+5.0	0.2	0.2	11199.0	0.0	1.0	0.0	1.0	2.0	6.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	31xke7o7x3vabrs	vl5l8lcjhfyeenj	real	unsure	base		fold_3
+6.0	0.1667	0.2	10686.33	0.0	1.0	0.0	1.0	2.0	7.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	r8iw8jbge82z39e	24svsn2pyqag74q	real	guess	base		fold_3
+7.0	0.1429	0.2	10121.57	0.0	1.0	0.0	1.0	2.0	8.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	whx09u7um3mlm55	kx1hz9wdg7yzq88	real	unsure	base		fold_3
+8.0	0.125	0.0	10378.75	0.0	2.0	0.0	2.0	1.0	9.0	0.0	1	822c56d234887c19aec4	q96umc79vlf7vod	mqn5gdjlb9ngwb8	657lyhdrmzantga	real	unsure	base		fold_3
+9.0	0.2222	0.2	9988.0	0.0	3.0	0.3333	0.0	1.0	10.0	1.0	1	822c56d234887c19aec4	q96umc79vlf7vod	tqp8zdd1zzdryh2	xetsmmhijlwdxfz	real	unsure	variant	mqn5gdjlb9ngwb8	fold_3
+10.0	0.3	0.4	9979.1	0.0	2.0	0.5	1.0	2.0	11.0	1.0	0	822c56d234887c19aec4	q96umc79vlf7vod	dzemm2mx6mzkmrm	jdqmjbcudx6dagb	real	unsure	base		fold_3
+11.0	0.2727	0.4	9454.64	0.0	2.0	0.0	2.0	1.0	12.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	eif7qyds1xejfbp	5d39khgr8p3xjew	real	unsure	base		fold_3
+12.0	0.25	0.4	9274.92	0.0	4.0	0.5	0.0	2.0	13.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	qg4yti0xaiaa34m	ym9nqz423bbzwfx	real	unsure	base		fold_3
+13.0	0.2308	0.4	9740.54	0.0	2.0	0.0	2.0	1.0	14.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	cklza0z3kd8i9m9	7tkh5yde7hw0rp2	real	guess	base		fold_3
+14.0	0.2143	0.2	13908.43	0.0	3.0	0.0	3.0	2.0	15.0	0.0	1	822c56d234887c19aec4	q96umc79vlf7vod	4lqtz9rrcc7nckk	c8p6f0n2tfyaeco	real	unsure	base		fold_3
+15.0	0.2667	0.2	14883.2	0.0	4.0	0.25	0.0	2.0	16.0	1.0	1	822c56d234887c19aec4	q96umc79vlf7vod	hptnihvbjqr88yk	8z1bdpkw05l5el1	real	unsure	variant	4lqtz9rrcc7nckk	fold_3
+16.0	0.3125	0.4	15249.75	0.0	3.0	0.0	3.0	2.0	17.0	1.0	0	822c56d234887c19aec4	q96umc79vlf7vod	5nsfc24hr8tqv8r	c6ww7hhmiunaakk	real	guess	base		fold_3
+17.0	0.2941	0.4	14800.94	0.0	3.0	0.3333	2.0	1.0	18.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	o3fmpkvl70pomf7	b68o4i6bu7ksjz4	real	guess	base		fold_3
+18.0	0.2778	0.4	14819.83	0.0	5.0	0.4	1.0	2.0	19.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	ahm3wyda4dwgoih	k4m2k2db1cvfyxp	real	unsure	base		fold_3
+19.0	0.2632	0.4	14384.79	0.0	6.0	0.3333	2.0	1.0	20.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	8c6jfd8g934gwne	xs0xu4zewk7hmuv	real	unsure	base		fold_3
+20.0	0.25	0.2	13991.05	0.0	4.0	0.25	3.0	2.0	21.0	0.0	1	822c56d234887c19aec4	q96umc79vlf7vod	g123zid6cqmiodv	706pkezo80mozw6	real	unsure	base		fold_3
+21.0	0.2857	0.2	13528.19	0.0	5.0	0.4	0.0	2.0	22.0	1.0	0	822c56d234887c19aec4	q96umc79vlf7vod	2gdajomdo3gjr46	g8yrve8rn39oerx	real	unsure	variant	g123zid6cqmiodv	fold_3
+22.0	0.2727	0.2	13397.23	0.0	5.0	0.4	0.0	1.0	23.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	gxqggr1h9yshk2f	s2l9fhcdo1bb290	real	unsure	base		fold_3
+23.0	0.2609	0.2	13350.43	0.0	6.0	0.3333	1.0	1.0	24.0	0.0	0	822c56d234887c19aec4	q96umc79vlf7vod	9d5kzqvhnh2cnh1	vbt788pnhmigsj0	real	unsure	base		fold_3
+24.0	0.25	0.2	13304.79	0.0	6.0	0.3333	1.0	2.0	25.0	0.0	1	822c56d234887c19aec4	q96umc79vlf7vod	omgzgd5575xx0xt	xyumk4sdfvftzf1	real	unsure	base		fold_3
+25.0	0.28	0.4	12950.36	0.0	4.0	0.0	4.0	1.0	26.0	1.0	1	822c56d234887c19aec4	q96umc79vlf7vod	419een12dv92v7t	vw94k8ud8q23iod	real	unsure	base		fold_3
+26.0	0.3077	0.4	12934.23	0.0	5.0	0.2	0.0	2.0	27.0	1.0	0	822c56d234887c19aec4	q96umc79vlf7vod	tgzdylumnwzzkt2	9z9djk4f99fmsyx	real	guess	base		fold_3
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	419een12dv92v7t	f25zz2kx4dwhoj3	real	sure	base		fold_2
+1.0	1.0	1.0	6682.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	v8cymrzwi6f93e8	ott6atb7ac3h7np	real	unsure	base		fold_2
+2.0	0.5	0.5	11444.5	0.0	0.0	0.5	0.0	1.0	3.0	0.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	2h0icoppfb3wp6r	y37jpk0jgfjr1sb	real	unsure	base		fold_2
+3.0	0.6667	0.6667	9222.33	0.0	0.0	0.6667	0.0	1.0	4.0	1.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	9jz2k9vxg68tnj4	elgnb5px5d4ldr2	real	unsure	base		fold_2
+4.0	0.75	0.75	8830.5	0.0	1.0	1.0	0.0	2.0	5.0	1.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	5nsfc24hr8tqv8r	kd4c68nlt3ds6lo	real	unsure	base		fold_2
+5.0	0.6	0.6	8363.2	0.0	1.0	1.0	0.0	2.0	6.0	0.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	31xke7o7x3vabrs	epob5em7cdyq5k7	real	unsure	base		fold_2
+6.0	0.5	0.4	8111.5	0.0	1.0	1.0	0.0	2.0	7.0	0.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	v2nfm7xsxp3ai7t	whzh0v5e84pz5k8	real	unsure	base		fold_2
+7.0	0.4286	0.4	7970.71	0.0	1.0	0.0	1.0	2.0	8.0	0.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	whx09u7um3mlm55	xmpae47hela1349	real	unsure	base		fold_2
+8.0	0.5	0.4	8010.12	0.0	2.0	0.5	1.0	1.0	9.0	1.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	mqn5gdjlb9ngwb8	wxrvpw2teue7c1p	real	sure	base		fold_2
+9.0	0.5556	0.4	11043.11	0.0	3.0	0.6667	0.0	2.0	10.0	1.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	c1nwe4nqecvz3b1	tpbhwl72b1yrhjf	real	unsure	probe	mqn5gdjlb9ngwb8	fold_2
+10.0	0.5	0.4	12196.8	0.0	2.0	0.5	1.0	1.0	11.0	0.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	9d5kzqvhnh2cnh1	zq4a3x2ct23po26	real	unsure	base		fold_2
+11.0	0.5455	0.6	12112.18	0.0	4.0	0.5	1.0	2.0	12.0	1.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	qg4yti0xaiaa34m	33rx2e1cymw7l0a	real	unsure	base		fold_2
+12.0	0.5833	0.8	11722.92	0.0	2.0	0.5	1.0	1.0	13.0	1.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	ioaj760k5chjx0w	4g6wjve8ld7jbk4	real	unsure	base		fold_2
+13.0	0.6154	0.8	11279.85	0.0	3.0	0.6667	0.0	2.0	14.0	1.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	g123zid6cqmiodv	cgobct4xqxm1sus	real	unsure	base		fold_2
+14.0	0.5714	0.6	11037.71	0.0	2.0	0.5	0.0	1.0	15.0	0.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	gxqggr1h9yshk2f	91vp9kzp7fbxz01	real	unsure	base		fold_2
+15.0	0.6	0.8	10891.27	0.0	3.0	0.6667	0.0	2.0	16.0	1.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	r8iw8jbge82z39e	8nrfzpkoki5lbwv	real	unsure	base		fold_2
+16.0	0.5625	0.6	10629.75	0.0	3.0	0.6667	0.0	2.0	17.0	0.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	omgzgd5575xx0xt	5woon9ys6tcwg08	real	unsure	base		fold_2
+17.0	0.5882	0.6	10295.29	0.0	5.0	0.6	0.0	1.0	18.0	1.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	8c6jfd8g934gwne	rpknyjt0xs6z8xq	real	unsure	base		fold_2
+18.0	0.5556	0.4	10184.72	0.0	6.0	0.5	1.0	2.0	19.0	0.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	ahm3wyda4dwgoih	lh1mo2j4qarwx9h	real	unsure	base		fold_2
+19.0	0.5789	0.6	10134.95	0.0	7.0	0.5714	0.0	2.0	20.0	1.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	806mmhr6zqq4k7v	0i7iciw7itgfhgg	real	unsure	variant	ahm3wyda4dwgoih	fold_2
+20.0	0.55	0.4	10401.7	0.0	4.0	0.5	1.0	1.0	21.0	0.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	o3fmpkvl70pomf7	91odzm7szw4bkbn	real	unsure	base		fold_2
+21.0	0.5714	0.6	10247.19	0.0	5.0	0.6	0.0	1.0	22.0	1.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	1q1vp4f0ozrae7g	8smnl4kz3sggayo	real	unsure	variant	o3fmpkvl70pomf7	fold_2
+22.0	0.5455	0.4	10003.86	0.0	6.0	0.5	1.0	2.0	23.0	0.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	dzemm2mx6mzkmrm	okkr9t0ct4ej1hm	real	unsure	base		fold_2
+23.0	0.5217	0.4	9903.96	0.0	4.0	0.5	1.0	2.0	24.0	0.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	tgzdylumnwzzkt2	igzitf9dyel1z9i	real	unsure	base		fold_2
+24.0	0.5417	0.4	9737.42	0.0	4.0	0.75	0.0	1.0	25.0	1.0	1	22c205387407e9c9e15a	ryinc1bsgrx6cd4	cklza0z3kd8i9m9	06brvy7jtllqmgj	real	unsure	base		fold_2
+25.0	0.56	0.6	9584.84	0.0	5.0	0.8	0.0	1.0	26.0	1.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	txr56xwlj97dek7	ex5r2k4r5xvyd7c	real	unsure	variant	cklza0z3kd8i9m9	fold_2
+26.0	0.5385	0.4	9541.54	0.0	5.0	0.6	0.0	1.0	27.0	0.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	eif7qyds1xejfbp	vav4kkmvy3tub3b	real	unsure	base		fold_2
+27.0	0.5185	0.4	9347.7	0.0	6.0	0.6667	1.0	2.0	28.0	0.0	0	22c205387407e9c9e15a	ryinc1bsgrx6cd4	4lqtz9rrcc7nckk	5xsxwdb2a1iggae	real	unsure	base		fold_2
+28.0	0.5	0.4	9511.89	0.0	6.0	0.5	1.0	1.0	1.0	0.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	ioaj760k5chjx0w	cw5q4rsa6jzqm4a	real	sure	base		fold_2
+29.0	0.5172	0.4	9474.14	0.0	8.0	0.5	1.0	1.0	2.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	8c6jfd8g934gwne	mixi5h5n1zowd19	real	sure	base		fold_2
+30.0	0.5333	0.4	9428.3	0.0	7.0	0.5714	2.0	1.0	3.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	v8cymrzwi6f93e8	rbrvdsdyt43bt1m	real	sure	base		fold_2
+31.0	0.5484	0.6	9437.77	0.0	7.0	0.4286	2.0	1.0	4.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	2h0icoppfb3wp6r	w7fq1qaumjoz0bt	real	sure	base		fold_2
+32.0	0.5625	0.8	9552.38	0.0	9.0	0.5556	0.0	2.0	5.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	qg4yti0xaiaa34m	ddp04ktmay8je1y	real	unsure	base		fold_2
+33.0	0.5758	1.0	9457.58	0.0	7.0	0.5714	0.0	2.0	6.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	r8iw8jbge82z39e	f3ibc44ahqpz1vr	real	sure	base		fold_2
+34.0	0.5882	1.0	9320.44	0.0	8.0	0.5	0.0	2.0	7.0	1.0	0	22c205387407e9c9e15a	f54v8uc4iupexzf	dzemm2mx6mzkmrm	eey9qqvnemq4upk	real	unsure	base		fold_2
+35.0	0.5714	0.8	9217.11	0.0	8.0	0.625	0.0	2.0	8.0	0.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	whx09u7um3mlm55	a878k5mrtr8t70r	real	unsure	base		fold_2
+36.0	0.5833	0.8	9084.06	0.0	9.0	0.4444	1.0	1.0	9.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	o3fmpkvl70pomf7	ln9ajb0w7gzrqlf	real	unsure	base		fold_2
+37.0	0.5946	0.8	9044.49	0.0	10.0	0.5	0.0	1.0	10.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	1q1vp4f0ozrae7g	8sxl6nz6jkub3zg	real	unsure	variant	o3fmpkvl70pomf7	fold_2
+38.0	0.6053	0.8	8933.05	0.0	9.0	0.6667	0.0	1.0	11.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	gxqggr1h9yshk2f	mzirccsbsrhdmot	real	unsure	base		fold_2
+39.0	0.6154	0.8	8984.41	0.0	11.0	0.5455	0.0	2.0	12.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	v2nfm7xsxp3ai7t	b2yoliqjflz0oex	real	unsure	base		fold_2
+40.0	0.625	1.0	8989.08	0.0	8.0	0.625	0.0	2.0	13.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	5nsfc24hr8tqv8r	8qln0epj40vg03j	real	unsure	base		fold_2
+41.0	0.6341	1.0	9046.63	0.0	9.0	0.6667	0.0	2.0	14.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	ejwb8ft1q0e7u65	6774rhx1thskouk	real	unsure	variant	5nsfc24hr8tqv8r	fold_2
+42.0	0.6429	1.0	8961.21	0.0	10.0	0.7	0.0	1.0	15.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	419een12dv92v7t	f6wenfhun5e4by2	real	sure	base		fold_2
+43.0	0.6512	1.0	8956.0	0.0	10.0	0.7	0.0	2.0	16.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	omgzgd5575xx0xt	q10xsltubouc1ov	real	sure	base		fold_2
+44.0	0.6591	1.0	8853.0	0.0	10.0	0.6	0.0	2.0	17.0	1.0	0	22c205387407e9c9e15a	f54v8uc4iupexzf	31xke7o7x3vabrs	vabm6y9gax1lg33	real	unsure	base		fold_2
+45.0	0.6444	0.8	9335.62	0.0	11.0	0.5455	1.0	1.0	18.0	0.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	mqn5gdjlb9ngwb8	pewfzzp8ad5525x	real	sure	base		fold_2
+46.0	0.6522	0.8	9252.39	0.0	12.0	0.5833	0.0	2.0	19.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	c1nwe4nqecvz3b1	atvc3x0d5px3wob	real	unsure	probe	mqn5gdjlb9ngwb8	fold_2
+47.0	0.6596	0.8	9189.21	0.0	11.0	0.7273	0.0	2.0	20.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	tgzdylumnwzzkt2	btebrrviqurndtu	real	unsure	base		fold_2
+48.0	0.6667	0.8	9160.77	0.0	11.0	0.7273	0.0	2.0	21.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	4lqtz9rrcc7nckk	hl9d8cp2k7dv7lp	real	unsure	base		fold_2
+49.0	0.6735	0.8	9157.53	0.0	12.0	0.75	0.0	2.0	22.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	hptnihvbjqr88yk	itl80d94r5ceqwl	real	unsure	variant	4lqtz9rrcc7nckk	fold_2
+50.0	0.68	1.0	9173.62	0.0	12.0	0.75	0.0	1.0	23.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	eif7qyds1xejfbp	7wlz02rg0cno1vu	real	unsure	base		fold_2
+51.0	0.6863	1.0	9340.78	0.0	13.0	0.7692	0.0	1.0	24.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	95w38s26kajoxbo	9eyg8ff0tb2shjd	real	unsure	variant	eif7qyds1xejfbp	fold_2
+52.0	0.6923	1.0	9251.29	0.0	12.0	0.5833	0.0	1.0	25.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	9d5kzqvhnh2cnh1	5rd2ox59ly3ceif	real	sure	base		fold_2
+53.0	0.6981	1.0	9277.09	0.0	13.0	0.6154	0.0	2.0	26.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	g123zid6cqmiodv	0mty8o7px1jl94n	real	unsure	base		fold_2
+54.0	0.7037	1.0	9245.61	0.0	14.0	0.6429	0.0	2.0	27.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	2gdajomdo3gjr46	c9w10p0ttsz1n2p	real	unsure	variant	g123zid6cqmiodv	fold_2
+55.0	0.7091	1.0	9172.67	0.0	13.0	0.6154	0.0	1.0	28.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	9jz2k9vxg68tnj4	09fkga7skpst9gx	real	sure	base		fold_2
+56.0	0.7143	1.0	10071.95	0.0	14.0	0.6429	0.0	2.0	29.0	1.0	0	22c205387407e9c9e15a	f54v8uc4iupexzf	ahm3wyda4dwgoih	9rwjokdu83gubkd	real	unsure	base		fold_2
+57.0	0.7018	0.8	10064.88	0.0	13.0	0.7692	0.0	1.0	30.0	0.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	cklza0z3kd8i9m9	vfkzivp8sbmuar6	real	sure	base		fold_2
+58.0	0.7069	0.8	10460.55	0.0	14.0	0.7857	0.0	2.0	31.0	1.0	1	22c205387407e9c9e15a	f54v8uc4iupexzf	08335vezey8fc4w	dc6szsej6cjqcg9	real	unsure	probe	cklza0z3kd8i9m9	fold_2
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	cb25ab8327e03608930e	wypuzqsru47die5	2h0icoppfb3wp6r	ny2fxbhtp1kftn0	real	unsure	base		fold_3
+1.0	1.0	1.0	18803.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	1	cb25ab8327e03608930e	wypuzqsru47die5	419een12dv92v7t	zazuiefzka2e9kx	real	sure	base		fold_3
+2.0	1.0	1.0	14576.0	0.0	0.0	1.0	0.0	1.0	3.0	1.0	1	cb25ab8327e03608930e	wypuzqsru47die5	v8cymrzwi6f93e8	qrp12m0o2ji1now	real	unsure	base		fold_3
+3.0	1.0	1.0	15036.33	0.0	0.0	1.0	0.0	1.0	4.0	1.0	1	cb25ab8327e03608930e	wypuzqsru47die5	9jz2k9vxg68tnj4	67fdpcou5hzy9h1	real	unsure	base		fold_3
+4.0	1.0	1.0	13272.5	0.0	1.0	1.0	0.0	2.0	5.0	1.0	0	cb25ab8327e03608930e	wypuzqsru47die5	31xke7o7x3vabrs	16j2vob74u77erh	real	unsure	base		fold_3
+5.0	0.8	0.8	12458.2	0.0	1.0	1.0	0.0	2.0	6.0	0.0	1	cb25ab8327e03608930e	wypuzqsru47die5	v2nfm7xsxp3ai7t	2s163bqlsm3qjqu	real	unsure	base		fold_3
+6.0	0.8333	0.8	11880.5	0.0	1.0	1.0	0.0	2.0	7.0	1.0	0	cb25ab8327e03608930e	wypuzqsru47die5	5nsfc24hr8tqv8r	q55t29g7plx8ejd	real	unsure	base		fold_3
+7.0	0.7143	0.6	11520.71	0.0	1.0	1.0	0.0	2.0	8.0	0.0	1	cb25ab8327e03608930e	wypuzqsru47die5	whx09u7um3mlm55	qfh6uexi5ddemm9	real	unsure	base		fold_3
+8.0	0.75	0.6	11311.12	0.0	2.0	1.0	0.0	1.0	9.0	1.0	0	cb25ab8327e03608930e	wypuzqsru47die5	o3fmpkvl70pomf7	gqnmyw8pkfau0op	real	unsure	base		fold_3
+9.0	0.6667	0.4	10958.22	0.0	2.0	0.5	1.0	2.0	10.0	0.0	0	cb25ab8327e03608930e	wypuzqsru47die5	ahm3wyda4dwgoih	ky03kyd7oyvch94	real	unsure	base		fold_3
+10.0	0.6	0.4	10653.1	0.0	2.0	0.5	1.0	1.0	11.0	0.0	1	cb25ab8327e03608930e	wypuzqsru47die5	ioaj760k5chjx0w	e3kbwlsolxjifnz	real	unsure	base		fold_3
+11.0	0.6364	0.4	10791.36	0.0	2.0	1.0	0.0	1.0	12.0	1.0	1	cb25ab8327e03608930e	wypuzqsru47die5	gxqggr1h9yshk2f	8h455tu47iwga5a	real	unsure	base		fold_3
+12.0	0.6667	0.6	10656.58	0.0	3.0	0.3333	2.0	1.0	13.0	1.0	1	cb25ab8327e03608930e	wypuzqsru47die5	mqn5gdjlb9ngwb8	4nglqwfrorclucw	real	sure	base		fold_3
+13.0	0.6923	0.6	11142.38	0.0	4.0	0.5	0.0	2.0	14.0	1.0	0	cb25ab8327e03608930e	wypuzqsru47die5	c1nwe4nqecvz3b1	pbg62psglhh433m	real	unsure	probe	mqn5gdjlb9ngwb8	fold_3
+14.0	0.6429	0.6	10965.86	0.0	3.0	0.6667	0.0	2.0	15.0	0.0	1	cb25ab8327e03608930e	wypuzqsru47die5	r8iw8jbge82z39e	j6kggx9ll518cja	real	unsure	base		fold_3
+15.0	0.6667	0.8	10821.33	0.0	3.0	1.0	0.0	2.0	16.0	1.0	0	cb25ab8327e03608930e	wypuzqsru47die5	omgzgd5575xx0xt	zb8w9dnhw38zr0j	real	unsure	base		fold_3
+16.0	0.625	0.6	12891.81	0.0	3.0	0.6667	1.0	2.0	17.0	0.0	0	cb25ab8327e03608930e	wypuzqsru47die5	g123zid6cqmiodv	76dty9sxcg8wged	real	unsure	base		fold_3
+17.0	0.5882	0.4	17310.65	0.0	4.0	0.5	2.0	1.0	18.0	0.0	1	cb25ab8327e03608930e	wypuzqsru47die5	9d5kzqvhnh2cnh1	v4rivqjzohiv2lt	real	sure	base		fold_3
+18.0	0.6111	0.4	16937.83	0.0	5.0	0.4	1.0	2.0	19.0	1.0	0	cb25ab8327e03608930e	wypuzqsru47die5	qg4yti0xaiaa34m	pyld3jl8mx2sk3t	real	unsure	base		fold_3
+19.0	0.5789	0.4	16529.0	0.0	4.0	0.75	0.0	1.0	20.0	0.0	0	cb25ab8327e03608930e	wypuzqsru47die5	eif7qyds1xejfbp	uj2yhbfgtd0glot	real	unsure	base		fold_3
+20.0	0.55	0.2	16292.75	0.0	6.0	0.3333	2.0	1.0	21.0	0.0	1	cb25ab8327e03608930e	wypuzqsru47die5	8c6jfd8g934gwne	l8pllmx7266ljqa	real	unsure	base		fold_3
+21.0	0.5714	0.4	15902.0	0.0	5.0	0.6	1.0	2.0	22.0	1.0	0	cb25ab8327e03608930e	wypuzqsru47die5	tgzdylumnwzzkt2	mbi1gm1g53iu5b9	real	unsure	base		fold_3
+22.0	0.5455	0.4	15520.5	0.0	4.0	0.75	1.0	2.0	23.0	0.0	0	cb25ab8327e03608930e	wypuzqsru47die5	4lqtz9rrcc7nckk	qlroeowg8nk09v1	real	unsure	base		fold_3
+23.0	0.5217	0.2	15360.0	0.0	5.0	0.6	2.0	1.0	24.0	0.0	1	cb25ab8327e03608930e	wypuzqsru47die5	cklza0z3kd8i9m9	gwxjum7hveo3kgy	real	unsure	base		fold_3
+24.0	0.5417	0.4	15059.25	0.0	6.0	0.6667	0.0	1.0	25.0	1.0	0	cb25ab8327e03608930e	wypuzqsru47die5	txr56xwlj97dek7	o0lelhjg0qpitkl	real	unsure	variant	cklza0z3kd8i9m9	fold_3
+25.0	0.52	0.4	14901.52	0.0	5.0	0.6	0.0	2.0	26.0	0.0	1	cb25ab8327e03608930e	wypuzqsru47die5	dzemm2mx6mzkmrm	riaap62qnbrm1fk	real	unsure	base		fold_3
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	9d5kzqvhnh2cnh1	dbspyx7nf6bt69q	real	unsure	base		fold_5
+1.0	0.0	0.0	11769.0	0.0	0.0	0.0	0.0	1.0	2.0	0.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	ioaj760k5chjx0w	gxked4dkfz4gf4v	real	unsure	base		fold_5
+2.0	0.0	0.0	10137.0	0.0	0.0	0.0	0.0	1.0	3.0	0.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	gxqggr1h9yshk2f	izxtk9k42l17on5	real	unsure	base		fold_5
+3.0	0.0	0.0	9971.33	0.0	0.0	0.0	0.0	1.0	4.0	0.0	1	848bad7b49ad25162e9f	nabrc14j3p1mss1	8c6jfd8g934gwne	6qgreeiehqff8j0	real	unsure	base		fold_5
+4.0	0.25	0.25	9633.5	0.0	1.0	1.0	0.0	2.0	5.0	1.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	31xke7o7x3vabrs	enuphtj94839ays	real	unsure	base		fold_5
+5.0	0.2	0.2	9407.2	0.0	1.0	0.0	1.0	2.0	6.0	0.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	r8iw8jbge82z39e	wmh9nzil7i9cd7b	real	unsure	base		fold_5
+6.0	0.1667	0.2	11247.0	0.0	1.0	0.0	1.0	2.0	7.0	0.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	whx09u7um3mlm55	ogb9lc6iofxokck	real	guess	base		fold_5
+7.0	0.1429	0.2	11145.71	0.0	1.0	0.0	1.0	2.0	8.0	0.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	g123zid6cqmiodv	veyr7d230dehzqd	real	unsure	base		fold_5
+8.0	0.125	0.2	12410.12	0.0	2.0	0.0	2.0	1.0	9.0	0.0	1	848bad7b49ad25162e9f	nabrc14j3p1mss1	o3fmpkvl70pomf7	8npq6w42tu3tuhs	real	unsure	base		fold_5
+9.0	0.2222	0.2	11974.11	0.0	3.0	0.3333	0.0	1.0	10.0	1.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	1q1vp4f0ozrae7g	qll6ntqoyqci6m5	real	unsure	variant	o3fmpkvl70pomf7	fold_5
+10.0	0.2	0.2	11522.1	0.0	2.0	0.0	2.0	1.0	11.0	0.0	1	848bad7b49ad25162e9f	nabrc14j3p1mss1	419een12dv92v7t	0qrxjfso0kkx67r	real	sure	base		fold_5
+11.0	0.2727	0.4	11435.64	0.0	2.0	0.0	2.0	1.0	12.0	1.0	1	848bad7b49ad25162e9f	nabrc14j3p1mss1	cklza0z3kd8i9m9	8t55jsy3jlxosjg	real	unsure	base		fold_5
+12.0	0.3333	0.6	15214.42	0.0	3.0	0.3333	0.0	1.0	13.0	1.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	txr56xwlj97dek7	d6a8klvfzn9yrsb	real	unsure	variant	cklza0z3kd8i9m9	fold_5
+13.0	0.3077	0.6	14711.46	0.0	4.0	0.25	1.0	2.0	14.0	0.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	omgzgd5575xx0xt	8dtgxhg0166bobu	real	unsure	base		fold_5
+14.0	0.2857	0.4	14089.21	0.0	2.0	0.5	1.0	2.0	15.0	0.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	qg4yti0xaiaa34m	woee6hrag0j16fd	real	unsure	base		fold_5
+15.0	0.2667	0.4	13629.47	0.0	4.0	0.25	1.0	2.0	16.0	0.0	1	848bad7b49ad25162e9f	nabrc14j3p1mss1	v2nfm7xsxp3ai7t	y9nbgh0b583e5oo	real	unsure	base		fold_5
+16.0	0.3125	0.4	13389.25	0.0	3.0	0.3333	0.0	2.0	17.0	1.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	tgzdylumnwzzkt2	fhp607h7m9cojhx	real	guess	base		fold_5
+17.0	0.2941	0.2	13023.53	0.0	3.0	0.3333	2.0	1.0	18.0	0.0	1	848bad7b49ad25162e9f	nabrc14j3p1mss1	mqn5gdjlb9ngwb8	w1c0i87sy5nbclx	real	unsure	base		fold_5
+18.0	0.3333	0.4	12657.11	0.0	4.0	0.5	0.0	1.0	19.0	1.0	1	848bad7b49ad25162e9f	nabrc14j3p1mss1	tqp8zdd1zzdryh2	6u7t2dux6662mof	real	unsure	variant	mqn5gdjlb9ngwb8	fold_5
+19.0	0.3684	0.6	12287.79	0.0	4.0	0.25	1.0	1.0	20.0	1.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	eif7qyds1xejfbp	kuvoc2jwasn6c6d	real	unsure	base		fold_5
+20.0	0.35	0.6	11913.6	0.0	5.0	0.2	2.0	1.0	21.0	0.0	1	848bad7b49ad25162e9f	nabrc14j3p1mss1	v8cymrzwi6f93e8	sucy76dk5lufm4q	real	unsure	base		fold_5
+21.0	0.381	0.6	11691.76	0.0	5.0	0.6	0.0	2.0	22.0	1.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	ahm3wyda4dwgoih	oi13h8pskdg3kkl	real	unsure	base		fold_5
+22.0	0.3636	0.6	11465.95	0.0	5.0	0.4	0.0	2.0	23.0	0.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	dzemm2mx6mzkmrm	m4ufbom23wfr7cs	real	unsure	base		fold_5
+23.0	0.3478	0.4	11222.13	0.0	6.0	0.3333	0.0	2.0	24.0	0.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	4lqtz9rrcc7nckk	4uttrs0leepuz80	real	unsure	base		fold_5
+24.0	0.3333	0.2	11072.38	0.0	6.0	0.3333	1.0	1.0	25.0	0.0	1	848bad7b49ad25162e9f	nabrc14j3p1mss1	2h0icoppfb3wp6r	f64ba8xt4sjdqpm	real	unsure	base		fold_5
+25.0	0.36	0.4	11040.4	0.0	6.0	0.5	1.0	1.0	26.0	1.0	1	848bad7b49ad25162e9f	nabrc14j3p1mss1	9jz2k9vxg68tnj4	2nunwqt4l5cyp2s	real	unsure	base		fold_5
+26.0	0.3846	0.4	10976.5	0.0	5.0	0.2	2.0	2.0	27.0	1.0	0	848bad7b49ad25162e9f	nabrc14j3p1mss1	5nsfc24hr8tqv8r	awqtjh5ppnyqozv	real	unsure	base		fold_5
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	gxqggr1h9yshk2f	ysktsz5hiy9qcwe	real	sure	base		fold_5
+1.0	1.0	1.0	8541.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	8c6jfd8g934gwne	wm47ixf8omuz3w6	real	sure	base		fold_5
+2.0	1.0	1.0	8014.5	0.0	0.0	1.0	0.0	1.0	3.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	419een12dv92v7t	forfnygvnqg57ln	real	sure	base		fold_5
+3.0	1.0	1.0	7472.67	0.0	0.0	1.0	0.0	1.0	4.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	9d5kzqvhnh2cnh1	kbg3ua14979matu	real	sure	base		fold_5
+4.0	1.0	1.0	7466.25	0.0	1.0	1.0	0.0	2.0	5.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	dzemm2mx6mzkmrm	wbygr4l9fvs81kd	real	unsure	base		fold_5
+5.0	1.0	1.0	7889.4	0.0	1.0	1.0	0.0	2.0	6.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	5nsfc24hr8tqv8r	sn0f075cgtspvwk	real	unsure	base		fold_5
+6.0	1.0	1.0	8171.0	0.0	2.0	1.0	0.0	2.0	7.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	ejwb8ft1q0e7u65	05fdxfkylxqv6ol	real	sure	variant	5nsfc24hr8tqv8r	fold_5
+7.0	1.0	1.0	7945.14	0.0	1.0	1.0	0.0	2.0	8.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	4lqtz9rrcc7nckk	55cj3rs4mykvyl9	real	sure	base		fold_5
+8.0	1.0	1.0	9850.62	0.0	2.0	1.0	0.0	2.0	9.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	hpzpglh5k3p5zpy	vjv8nvqlnhfz71m	real	unsure	probe	4lqtz9rrcc7nckk	fold_5
+9.0	1.0	1.0	9931.67	0.0	1.0	1.0	0.0	2.0	10.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	ahm3wyda4dwgoih	7cya8nl49lfouo5	real	unsure	base		fold_5
+10.0	1.0	1.0	10105.4	0.0	2.0	1.0	0.0	2.0	11.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	806mmhr6zqq4k7v	8sa2zz4r90tm9n3	real	unsure	variant	ahm3wyda4dwgoih	fold_5
+11.0	1.0	1.0	10240.82	0.0	3.0	1.0	0.0	1.0	12.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	eif7qyds1xejfbp	b06lytu8ab9d63d	real	sure	base		fold_5
+12.0	1.0	1.0	9950.33	0.0	4.0	1.0	0.0	2.0	13.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	oszdpobiazxq8jm	7tz1sc517gswm1o	real	unsure	probe	eif7qyds1xejfbp	fold_5
+13.0	1.0	1.0	10553.15	0.0	3.0	1.0	0.0	1.0	14.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	mqn5gdjlb9ngwb8	hylgcqp5i7kpzpr	real	sure	base		fold_5
+14.0	1.0	1.0	11257.36	0.0	4.0	1.0	0.0	2.0	15.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	c1nwe4nqecvz3b1	9rr4d6a152pnd03	real	unsure	probe	mqn5gdjlb9ngwb8	fold_5
+15.0	1.0	1.0	11194.87	0.0	2.0	1.0	0.0	2.0	16.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	v2nfm7xsxp3ai7t	fxgdpnv7zg1ymbx	real	unsure	base		fold_5
+16.0	1.0	1.0	11012.31	0.0	3.0	1.0	0.0	1.0	17.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	cklza0z3kd8i9m9	t8bbjnv0ktffyyn	real	sure	base		fold_5
+17.0	1.0	1.0	10821.06	0.0	4.0	1.0	0.0	2.0	18.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	08335vezey8fc4w	ilc8ta8qc9cif4c	real	unsure	probe	cklza0z3kd8i9m9	fold_5
+18.0	1.0	1.0	10553.0	0.0	5.0	1.0	0.0	2.0	19.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	r8iw8jbge82z39e	pj7uwp4uwnu4jae	real	unsure	base		fold_5
+19.0	1.0	1.0	10801.11	0.0	5.0	1.0	0.0	2.0	20.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	omgzgd5575xx0xt	cy2ze4hltmfj5nr	real	unsure	base		fold_5
+20.0	1.0	1.0	10726.8	0.0	5.0	1.0	0.0	2.0	21.0	1.0	0	8fe9d0da5f83c5583eda	tybkredip7rl87q	31xke7o7x3vabrs	0bqz3tl9ngb55mr	real	unsure	base		fold_5
+21.0	0.9524	0.8	10631.29	0.0	3.0	1.0	0.0	1.0	22.0	0.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	o3fmpkvl70pomf7	xyz3uoe902zyx7k	real	sure	base		fold_5
+22.0	0.9545	0.8	10486.95	0.0	4.0	1.0	0.0	2.0	23.0	1.0	0	8fe9d0da5f83c5583eda	tybkredip7rl87q	dx9s3r79a2e1aew	uc6bbjpmbbs45un	real	unsure	probe	o3fmpkvl70pomf7	fold_5
+23.0	0.913	0.6	10578.52	0.0	6.0	1.0	0.0	1.0	24.0	0.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	ioaj760k5chjx0w	kx2j1p9hvqn7y9b	real	sure	base		fold_5
+24.0	0.9167	0.6	10460.46	0.0	5.0	0.8	1.0	2.0	25.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	g123zid6cqmiodv	5nsib3cedsmzkwt	real	unsure	base		fold_5
+25.0	0.92	0.6	10282.44	0.0	6.0	0.8333	0.0	2.0	26.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	2gdajomdo3gjr46	5bkf5oxfyycfmd7	real	unsure	variant	g123zid6cqmiodv	fold_5
+26.0	0.9231	0.8	10130.85	0.0	6.0	1.0	0.0	1.0	27.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	v8cymrzwi6f93e8	atxtqowvqzlaq9b	real	unsure	base		fold_5
+27.0	0.9259	0.8	10018.04	0.0	7.0	1.0	0.0	2.0	28.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	tgzdylumnwzzkt2	ujvkqh1fjvdcw7n	real	unsure	base		fold_5
+28.0	0.9286	1.0	9953.64	0.0	6.0	0.8333	1.0	2.0	29.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	qg4yti0xaiaa34m	jsr8qlwqeaugsyv	real	unsure	base		fold_5
+29.0	0.931	1.0	10079.03	0.0	7.0	0.8571	0.0	1.0	30.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	9jz2k9vxg68tnj4	lox0krziwj3zy3m	real	unsure	base		fold_5
+30.0	0.9333	1.0	10140.93	0.0	7.0	1.0	0.0	2.0	31.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	whx09u7um3mlm55	6n1850gahhm7qxf	real	unsure	base		fold_5
+31.0	0.9355	1.0	10052.03	0.0	7.0	0.8571	0.0	1.0	32.0	1.0	1	8fe9d0da5f83c5583eda	tybkredip7rl87q	2h0icoppfb3wp6r	fnh45egvg6ylxon	real	sure	base		fold_5
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	4138e86c11188f01482a	3ilv4pnj89tdcye	v8cymrzwi6f93e8	gccxsjlrb6vv5kf	real	unsure	base		fold_3
+1.0	1.0	1.0	17860.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	9jz2k9vxg68tnj4	1rh6hwv2hi18rz5	real	unsure	base		fold_3
+2.0	1.0	1.0	14755.5	0.0	0.0	1.0	0.0	1.0	3.0	1.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	2h0icoppfb3wp6r	7yeiib2gvbc4aew	real	sure	base		fold_3
+3.0	1.0	1.0	13392.33	0.0	0.0	1.0	0.0	1.0	4.0	1.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	ioaj760k5chjx0w	1f5y2y3neu60at4	real	unsure	base		fold_3
+4.0	1.0	1.0	11965.5	0.0	1.0	1.0	0.0	2.0	5.0	1.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	r8iw8jbge82z39e	7rh9pu60vo1whu1	real	unsure	base		fold_3
+5.0	0.8	0.8	11285.4	0.0	1.0	1.0	0.0	2.0	6.0	0.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	g123zid6cqmiodv	4y1iattuitjspzh	real	unsure	base		fold_3
+6.0	0.6667	0.6	11009.0	0.0	1.0	1.0	0.0	2.0	7.0	0.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	qg4yti0xaiaa34m	jktfdahshg5pt46	real	unsure	base		fold_3
+7.0	0.5714	0.4	10953.0	0.0	1.0	1.0	0.0	2.0	8.0	0.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	whx09u7um3mlm55	ybcafjxclrtx58m	real	unsure	base		fold_3
+8.0	0.625	0.4	10903.0	0.0	2.0	0.5	1.0	2.0	9.0	1.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	dzemm2mx6mzkmrm	r5mnv3f8xiwmzfx	real	unsure	base		fold_3
+9.0	0.5556	0.2	10332.56	0.0	3.0	0.3333	2.0	1.0	10.0	0.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	9d5kzqvhnh2cnh1	d5wlzp3twqhw84k	real	sure	base		fold_3
+10.0	0.6	0.4	10490.7	0.0	2.0	1.0	0.0	1.0	11.0	1.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	cklza0z3kd8i9m9	9rus129htyjm83f	real	sure	base		fold_3
+11.0	0.6364	0.6	11559.27	0.0	3.0	1.0	0.0	2.0	12.0	1.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	08335vezey8fc4w	d37vgx55381p59v	real	unsure	probe	cklza0z3kd8i9m9	fold_3
+12.0	0.5833	0.6	11218.67	0.0	2.0	0.5	1.0	2.0	13.0	0.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	tgzdylumnwzzkt2	92nr97ce300xqmc	real	unsure	base		fold_3
+13.0	0.6154	0.6	10882.08	0.0	2.0	0.5	1.0	2.0	14.0	1.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	31xke7o7x3vabrs	6fai1rmcwnr5zsm	real	unsure	base		fold_3
+14.0	0.5714	0.6	10568.0	0.0	3.0	0.6667	0.0	1.0	15.0	0.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	eif7qyds1xejfbp	6nk9z1sl86e3zoo	real	unsure	base		fold_3
+15.0	0.5333	0.4	10478.93	0.0	4.0	0.75	1.0	2.0	16.0	0.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	omgzgd5575xx0xt	uqqgzdvjomm3v00	real	unsure	base		fold_3
+16.0	0.5	0.2	10521.94	0.0	3.0	0.3333	2.0	1.0	17.0	0.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	mqn5gdjlb9ngwb8	86cxlzvtzw89djc	real	unsure	base		fold_3
+17.0	0.5294	0.4	10331.41	0.0	4.0	0.5	0.0	1.0	18.0	1.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	tqp8zdd1zzdryh2	1xglced1axytk4x	real	unsure	variant	mqn5gdjlb9ngwb8	fold_3
+18.0	0.5556	0.4	10215.44	0.0	4.0	0.5	1.0	2.0	19.0	1.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	5nsfc24hr8tqv8r	1xilnwi5m0qjzur	real	unsure	base		fold_3
+19.0	0.5789	0.6	10533.63	0.0	5.0	0.6	0.0	2.0	20.0	1.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	ejwb8ft1q0e7u65	y0uxeehuivhvbyz	real	unsure	variant	5nsfc24hr8tqv8r	fold_3
+20.0	0.55	0.6	10597.25	0.0	5.0	0.6	2.0	1.0	21.0	0.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	gxqggr1h9yshk2f	eq1fdkkhyfwsgum	real	unsure	base		fold_3
+21.0	0.5238	0.6	10629.71	0.0	5.0	0.6	0.0	2.0	22.0	0.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	ahm3wyda4dwgoih	a1scvzw1zjrjy0z	real	unsure	base		fold_3
+22.0	0.5	0.4	10513.95	0.0	4.0	0.5	0.0	1.0	23.0	0.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	o3fmpkvl70pomf7	e66lgcxp14ox703	real	unsure	base		fold_3
+23.0	0.5217	0.4	10655.48	0.0	5.0	0.6	0.0	1.0	24.0	1.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	1q1vp4f0ozrae7g	heojn8y3j6ffsq8	real	unsure	variant	o3fmpkvl70pomf7	fold_3
+24.0	0.5	0.2	10624.58	0.0	6.0	0.5	1.0	2.0	25.0	0.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	v2nfm7xsxp3ai7t	ogazz9j1zqj43xa	real	unsure	base		fold_3
+25.0	0.52	0.4	10505.6	0.0	6.0	0.5	1.0	1.0	26.0	1.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	419een12dv92v7t	flc80eqkwd8pg9u	real	sure	base		fold_3
+26.0	0.5385	0.6	10409.73	0.0	6.0	0.5	1.0	1.0	27.0	1.0	1	4138e86c11188f01482a	3ilv4pnj89tdcye	8c6jfd8g934gwne	obfzbozfltsr3vk	real	unsure	base		fold_3
+27.0	0.5556	0.8	10463.22	0.0	6.0	0.5	3.0	2.0	28.0	1.0	0	4138e86c11188f01482a	3ilv4pnj89tdcye	4lqtz9rrcc7nckk	2o9cenhg72wiudj	real	unsure	base		fold_3
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	9d5kzqvhnh2cnh1	2bowi47ynfnnf7d	real	sure	base		fold_2
+1.0	1.0	1.0	10601.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	9jz2k9vxg68tnj4	t6ywjayzwas4oaf	real	unsure	base		fold_2
+2.0	1.0	1.0	9564.0	0.0	0.0	1.0	0.0	1.0	3.0	1.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	ioaj760k5chjx0w	cjpdqpl0lsxquoy	real	unsure	base		fold_2
+3.0	1.0	1.0	12686.67	0.0	0.0	1.0	0.0	1.0	4.0	1.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	gxqggr1h9yshk2f	4wfe6kt1f56c3uv	real	unsure	base		fold_2
+4.0	0.75	0.75	11689.25	0.0	1.0	0.0	1.0	2.0	5.0	0.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	omgzgd5575xx0xt	nlid9ttnu8e2n5b	real	unsure	base		fold_2
+5.0	0.6	0.6	10925.4	0.0	1.0	1.0	0.0	2.0	6.0	0.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	dzemm2mx6mzkmrm	mgbuef4vtpakgup	real	unsure	base		fold_2
+6.0	0.5	0.4	10393.33	0.0	1.0	1.0	0.0	2.0	7.0	0.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	ahm3wyda4dwgoih	vxj744lj9y46hic	real	unsure	base		fold_2
+7.0	0.4286	0.2	10019.29	0.0	1.0	1.0	0.0	2.0	8.0	0.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	tgzdylumnwzzkt2	ks0daxdq1p0cxse	real	unsure	base		fold_2
+8.0	0.5	0.2	10154.88	0.0	2.0	0.5	1.0	1.0	9.0	1.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	o3fmpkvl70pomf7	8jsod742b3wld6e	real	unsure	base		fold_2
+9.0	0.5556	0.4	10033.56	0.0	3.0	0.6667	0.0	1.0	10.0	1.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	1q1vp4f0ozrae7g	hbc2gbno167s354	real	unsure	variant	o3fmpkvl70pomf7	fold_2
+10.0	0.5	0.4	9525.5	0.0	2.0	0.5	1.0	2.0	11.0	0.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	31xke7o7x3vabrs	qsm54i8u2qm8brc	real	unsure	base		fold_2
+11.0	0.4545	0.4	9775.18	0.0	4.0	0.5	1.0	2.0	12.0	0.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	g123zid6cqmiodv	yzfhntt3epbmoux	real	unsure	base		fold_2
+12.0	0.5	0.6	9763.83	0.0	5.0	0.6	0.0	2.0	13.0	1.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	2gdajomdo3gjr46	xt88beucvkcvnxf	real	unsure	variant	g123zid6cqmiodv	fold_2
+13.0	0.5385	0.6	9542.77	0.0	2.0	0.0	2.0	2.0	14.0	1.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	whx09u7um3mlm55	0qngydqqe1cwgyb	real	unsure	base		fold_2
+14.0	0.5	0.4	9498.29	0.0	3.0	0.0	3.0	1.0	15.0	0.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	cklza0z3kd8i9m9	p240zsv963mwfn3	real	sure	base		fold_2
+15.0	0.5333	0.6	9394.93	0.0	4.0	0.25	0.0	2.0	16.0	1.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	08335vezey8fc4w	vk2u8p2s697jvna	real	unsure	probe	cklza0z3kd8i9m9	fold_2
+16.0	0.5	0.6	9175.44	0.0	3.0	0.3333	2.0	1.0	17.0	0.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	8c6jfd8g934gwne	0a9lcdh5j3a59ud	real	unsure	base		fold_2
+17.0	0.5294	0.6	9136.0	0.0	2.0	1.0	0.0	1.0	18.0	1.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	419een12dv92v7t	akob12ir1ydg2pu	real	sure	base		fold_2
+18.0	0.5556	0.6	9209.5	0.0	3.0	1.0	0.0	2.0	19.0	1.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	5nsfc24hr8tqv8r	tzjxs2gf1b2pwjt	real	unsure	base		fold_2
+19.0	0.5789	0.8	9213.84	0.0	4.0	1.0	0.0	2.0	20.0	1.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	ejwb8ft1q0e7u65	1pjsed8fkqfifkx	real	unsure	variant	5nsfc24hr8tqv8r	fold_2
+20.0	0.55	0.6	9113.45	0.0	6.0	0.6667	0.0	1.0	21.0	0.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	2h0icoppfb3wp6r	ca6q5oxfa08aa5k	real	sure	base		fold_2
+21.0	0.5714	0.8	9152.52	0.0	4.0	0.5	0.0	2.0	22.0	1.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	qg4yti0xaiaa34m	r9zrxr9hie6dk3q	real	unsure	base		fold_2
+22.0	0.5455	0.6	9166.23	0.0	5.0	0.2	1.0	2.0	23.0	0.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	4lqtz9rrcc7nckk	eclcoevteydfd2s	real	guess	base		fold_2
+23.0	0.5217	0.4	9507.65	0.0	7.0	0.7143	0.0	2.0	24.0	0.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	v2nfm7xsxp3ai7t	i30u1n9am7ue6xm	real	unsure	base		fold_2
+24.0	0.5417	0.4	9565.96	0.0	6.0	0.1667	2.0	1.0	25.0	1.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	v8cymrzwi6f93e8	z7owfot75wn6r95	real	unsure	base		fold_2
+25.0	0.56	0.6	9541.68	0.0	5.0	0.8	1.0	2.0	26.0	1.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	r8iw8jbge82z39e	0xeuamlqh36gfb0	real	unsure	base		fold_2
+26.0	0.5769	0.6	9538.62	0.0	5.0	0.4	1.0	1.0	27.0	1.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	mqn5gdjlb9ngwb8	kfbbs7i164z17z3	real	unsure	base		fold_2
+27.0	0.5926	0.8	9949.22	0.0	6.0	0.5	0.0	1.0	28.0	1.0	1	cb3a8b82818778788fe5	tnmj954wbwtk1k5	tqp8zdd1zzdryh2	13bn0plinehu2is	real	unsure	variant	mqn5gdjlb9ngwb8	fold_2
+28.0	0.6071	1.0	9805.79	0.0	6.0	0.8333	0.0	1.0	29.0	1.0	0	cb3a8b82818778788fe5	tnmj954wbwtk1k5	eif7qyds1xejfbp	eit20qwa7yy0msp	real	unsure	base		fold_2
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	8c6jfd8g934gwne	4xx7wk3cfl87ma2	real	unsure	base		fold_5
+1.0	0.0	0.0	10596.0	0.0	0.0	0.0	0.0	1.0	2.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	gxqggr1h9yshk2f	wo8k6x88p476y0u	real	guess	base		fold_5
+2.0	0.0	0.0	9943.0	0.0	0.0	0.0	0.0	1.0	3.0	0.0	1	9d61935d05b47d9ac8cb	uk5j248cgi92da0	2h0icoppfb3wp6r	knl1ofl69g21q4z	real	sure	base		fold_5
+3.0	0.3333	0.3333	10481.0	0.0	0.0	0.3333	0.0	1.0	4.0	1.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	ioaj760k5chjx0w	xrv2x2ifkbc4jc0	real	unsure	base		fold_5
+4.0	0.25	0.25	9565.0	0.0	1.0	0.0	1.0	2.0	5.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	4lqtz9rrcc7nckk	acqipobchhlvwh7	real	guess	base		fold_5
+5.0	0.2	0.2	9498.8	0.0	1.0	0.0	1.0	2.0	6.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	tgzdylumnwzzkt2	4ofersnk1bx9vl0	real	guess	base		fold_5
+6.0	0.1667	0.2	9209.17	0.0	1.0	1.0	0.0	2.0	7.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	g123zid6cqmiodv	c6ydeu3ppxeuqf6	real	guess	base		fold_5
+7.0	0.1429	0.2	8698.29	0.0	1.0	0.0	1.0	2.0	8.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	ahm3wyda4dwgoih	qtevzvlcetj5j1e	real	unsure	base		fold_5
+8.0	0.125	0.0	8902.75	0.0	2.0	0.0	2.0	1.0	9.0	0.0	1	9d61935d05b47d9ac8cb	uk5j248cgi92da0	9jz2k9vxg68tnj4	oafyt3dr362wyqf	real	unsure	base		fold_5
+9.0	0.2222	0.2	8937.0	0.0	2.0	0.5	1.0	1.0	10.0	1.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	o3fmpkvl70pomf7	k6q7fszwpsml1te	real	guess	base		fold_5
+10.0	0.2	0.2	8732.8	0.0	2.0	0.0	2.0	2.0	11.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	r8iw8jbge82z39e	6wwgk37ekp4gjfu	real	guess	base		fold_5
+11.0	0.1818	0.2	8615.18	0.0	3.0	0.3333	0.0	2.0	12.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	qg4yti0xaiaa34m	2awf14sekktdb9z	real	guess	base		fold_5
+12.0	0.1667	0.2	8789.75	0.0	3.0	0.0	3.0	1.0	13.0	0.0	1	9d61935d05b47d9ac8cb	uk5j248cgi92da0	419een12dv92v7t	7j2cqodzimc4nl6	real	sure	base		fold_5
+13.0	0.2308	0.4	9154.46	0.0	2.0	0.0	2.0	2.0	14.0	1.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	whx09u7um3mlm55	24gw314raq3ghpn	real	guess	base		fold_5
+14.0	0.2143	0.2	9182.21	0.0	3.0	0.3333	2.0	2.0	15.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	v2nfm7xsxp3ai7t	s7gbbpgt4mls2x3	real	guess	base		fold_5
+15.0	0.2	0.2	9633.0	0.0	3.0	0.0	3.0	1.0	16.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	cklza0z3kd8i9m9	cg826pp5dnmmszf	real	guess	base		fold_5
+16.0	0.1875	0.2	9494.94	0.0	4.0	0.25	1.0	2.0	17.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	31xke7o7x3vabrs	mk4pl5nen3x12yv	real	guess	base		fold_5
+17.0	0.1765	0.2	9346.65	0.0	5.0	0.2	2.0	1.0	18.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	mqn5gdjlb9ngwb8	rpksua2fdxwwny5	real	guess	base		fold_5
+18.0	0.1667	0.0	9210.78	0.0	4.0	0.25	0.0	1.0	19.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	eif7qyds1xejfbp	73vultu1s8gkrax	real	guess	base		fold_5
+19.0	0.1579	0.0	9134.05	0.0	4.0	0.25	3.0	2.0	20.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	dzemm2mx6mzkmrm	l3wba16x47z2n4x	real	guess	base		fold_5
+20.0	0.15	0.0	9163.85	0.0	5.0	0.2	1.0	2.0	21.0	0.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	5nsfc24hr8tqv8r	j7ylr7zmo71m593	real	guess	base		fold_5
+21.0	0.1429	0.0	9282.19	0.0	5.0	0.2	4.0	1.0	22.0	0.0	1	9d61935d05b47d9ac8cb	uk5j248cgi92da0	9d5kzqvhnh2cnh1	vyevm4i66bf2b4n	real	unsure	base		fold_5
+22.0	0.1818	0.2	9276.32	0.0	4.0	0.0	4.0	2.0	23.0	1.0	0	9d61935d05b47d9ac8cb	uk5j248cgi92da0	omgzgd5575xx0xt	y5i2sxwgoniubgo	real	guess	base		fold_5
+23.0	0.1739	0.2	9169.78	0.0	5.0	0.0	5.0	1.0	24.0	0.0	1	9d61935d05b47d9ac8cb	uk5j248cgi92da0	v8cymrzwi6f93e8	3a3h2428o9sjnr1	real	guess	base		fold_5
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	2h0icoppfb3wp6r	g7zui06n0i2ee11	real	sure	base		fold_5
+1.0	1.0	1.0	9554.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	9jz2k9vxg68tnj4	isvhp58407c81as	real	sure	base		fold_5
+2.0	1.0	1.0	9081.5	0.0	0.0	1.0	0.0	1.0	3.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	v8cymrzwi6f93e8	imchmm1loeb3fhn	real	sure	base		fold_5
+3.0	1.0	1.0	9956.67	0.0	0.0	1.0	0.0	1.0	4.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	ioaj760k5chjx0w	p57fpljgpptqgn6	real	sure	base		fold_5
+4.0	1.0	1.0	9741.75	0.0	1.0	1.0	0.0	2.0	5.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	r8iw8jbge82z39e	mhlnrbd21yyv3bu	real	sure	base		fold_5
+5.0	1.0	1.0	9235.8	0.0	1.0	1.0	0.0	2.0	6.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	ahm3wyda4dwgoih	gdwe8ir36uqu94d	real	sure	base		fold_5
+6.0	1.0	1.0	8850.33	0.0	2.0	1.0	0.0	2.0	7.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	1c4gibriwdnrrwo	7l4n6sh0fs2mfpv	real	sure	probe	ahm3wyda4dwgoih	fold_5
+7.0	1.0	1.0	8743.14	0.0	1.0	1.0	0.0	2.0	8.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	v2nfm7xsxp3ai7t	5ls18zwh5rgak5c	real	sure	base		fold_5
+8.0	1.0	1.0	9076.88	0.0	1.0	1.0	0.0	2.0	9.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	omgzgd5575xx0xt	c5p7zgfimkxryd8	real	sure	base		fold_5
+9.0	1.0	1.0	9046.22	0.0	2.0	1.0	0.0	2.0	10.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	5nsfc24hr8tqv8r	d5c3un5m3phd797	real	sure	base		fold_5
+10.0	1.0	1.0	8818.5	0.0	3.0	1.0	0.0	2.0	11.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	cuc0wqfme56jwce	a36qs857lmajirl	real	sure	probe	5nsfc24hr8tqv8r	fold_5
+11.0	1.0	1.0	8755.27	0.0	3.0	1.0	0.0	2.0	12.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	31xke7o7x3vabrs	vcaki9pbpqaj0bu	real	sure	base		fold_5
+12.0	1.0	1.0	8731.83	0.0	4.0	1.0	0.0	1.0	13.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	mqn5gdjlb9ngwb8	go6sidtf05ro3nn	real	sure	base		fold_5
+13.0	1.0	1.0	8619.92	0.0	5.0	1.0	0.0	2.0	14.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	c1nwe4nqecvz3b1	lhgaeygu37hyrwl	real	sure	probe	mqn5gdjlb9ngwb8	fold_5
+14.0	1.0	1.0	8376.5	0.0	2.0	1.0	0.0	1.0	15.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	o3fmpkvl70pomf7	t45oo7fywc364i0	real	sure	base		fold_5
+15.0	1.0	1.0	8275.47	0.0	3.0	1.0	0.0	2.0	16.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	dx9s3r79a2e1aew	2sgxc24bi0q2ldj	real	sure	probe	o3fmpkvl70pomf7	fold_5
+16.0	1.0	1.0	8395.69	0.0	2.0	1.0	0.0	1.0	17.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	gxqggr1h9yshk2f	m644vo1u0cci2lz	real	sure	base		fold_5
+17.0	1.0	1.0	8391.59	0.0	4.0	1.0	0.0	1.0	18.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	419een12dv92v7t	cs5ij9y0bu7rmfm	real	sure	base		fold_5
+18.0	1.0	1.0	9029.78	0.0	4.0	1.0	0.0	2.0	19.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	dzemm2mx6mzkmrm	gzbc8p2zdcy3xu7	real	sure	base		fold_5
+19.0	1.0	1.0	12069.05	0.0	3.0	1.0	0.0	2.0	20.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	whx09u7um3mlm55	by01aofym44mlbj	real	sure	base		fold_5
+20.0	1.0	1.0	11987.35	0.0	5.0	1.0	0.0	2.0	21.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	tgzdylumnwzzkt2	0o0ernmvrgelcek	real	sure	base		fold_5
+21.0	1.0	1.0	11705.76	0.0	5.0	1.0	0.0	1.0	22.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	9d5kzqvhnh2cnh1	pyyom6999ykq8yo	real	sure	base		fold_5
+22.0	1.0	1.0	11464.14	0.0	6.0	1.0	0.0	1.0	23.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	8c6jfd8g934gwne	4frcput0t9bgnpv	real	sure	base		fold_5
+23.0	1.0	1.0	11246.35	0.0	7.0	1.0	0.0	2.0	24.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	qg4yti0xaiaa34m	njccfnracqqgxy8	real	sure	base		fold_5
+24.0	1.0	1.0	10997.29	0.0	4.0	1.0	0.0	1.0	25.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	cklza0z3kd8i9m9	tbv9l9s7wr4n1ux	real	sure	base		fold_5
+25.0	1.0	1.0	11028.08	0.0	5.0	1.0	0.0	2.0	26.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	08335vezey8fc4w	akc5ymdnnz3ftn7	real	sure	probe	cklza0z3kd8i9m9	fold_5
+26.0	1.0	1.0	10791.54	0.0	6.0	1.0	0.0	1.0	27.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	eif7qyds1xejfbp	5p8085ta5uxewww	real	sure	base		fold_5
+27.0	1.0	1.0	10619.93	0.0	7.0	1.0	0.0	2.0	28.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	oszdpobiazxq8jm	3q6lrgw3ai2jgst	real	sure	probe	eif7qyds1xejfbp	fold_5
+28.0	1.0	1.0	10456.5	0.0	6.0	1.0	0.0	2.0	29.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	g123zid6cqmiodv	3bdl7qrqmq7whgz	real	sure	base		fold_5
+29.0	1.0	1.0	10277.0	0.0	7.0	1.0	0.0	2.0	30.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	73eo17navmih4uj	stham2tnbwhikf8	real	sure	probe	g123zid6cqmiodv	fold_5
+30.0	1.0	1.0	10184.17	0.0	6.0	1.0	0.0	2.0	31.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	4lqtz9rrcc7nckk	8s73ii5xh4ihqup	real	sure	base		fold_5
+31.0	1.0	1.0	10076.65	0.0	7.0	1.0	0.0	2.0	32.0	1.0	1	7c664666a465722fdbcf	1fmscaxbjrpvdxg	hpzpglh5k3p5zpy	kszzm21zm7rni88	real	sure	probe	4lqtz9rrcc7nckk	fold_5
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	51980be8c733c36992a9	wifxo8brr0kpqxk	9d5kzqvhnh2cnh1	393d76vf7k84dqj	real	sure	base		fold_4
+1.0	1.0	1.0	31055.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	ioaj760k5chjx0w	qpdz3msz5pmquyo	real	sure	base		fold_4
+2.0	1.0	1.0	28367.0	0.0	0.0	1.0	0.0	1.0	3.0	1.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	8c6jfd8g934gwne	nhrx7xrt68nji6b	real	sure	base		fold_4
+3.0	1.0	1.0	43772.0	0.0	0.0	1.0	0.0	1.0	4.0	1.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	v8cymrzwi6f93e8	xgmslqpw58gxdz2	real	sure	base		fold_4
+4.0	1.0	1.0	40399.5	0.25	1.0	1.0	0.0	2.0	5.0	1.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	5nsfc24hr8tqv8r	u0q1zagfkmylwq5	real	sure	base		fold_4
+5.0	0.8	0.8	36459.0	0.2	1.0	1.0	0.0	2.0	6.0	0.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	31xke7o7x3vabrs	5fznxpg5ktzz6nr	real	sure	base		fold_4
+6.0	0.6667	0.6	39923.0	0.1667	1.0	1.0	0.0	2.0	7.0	0.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	omgzgd5575xx0xt	e4r9n315pdxn5vq	real	sure	base		fold_4
+7.0	0.5714	0.4	38701.0	0.1429	1.0	1.0	0.0	2.0	8.0	0.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	dzemm2mx6mzkmrm	a7qgg37azmdvx2k	real	guess	base		fold_4
+8.0	0.5	0.2	40504.38	0.25	2.0	0.5	1.0	2.0	9.0	0.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	tgzdylumnwzzkt2	qonto13wm4s1dy9	real	sure	base		fold_4
+9.0	0.5556	0.2	43517.78	0.2222	2.0	0.5	1.0	1.0	10.0	1.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	gxqggr1h9yshk2f	6ejnwc688aniihb	real	sure	base		fold_4
+10.0	0.5	0.2	41894.2	0.3	2.0	0.5	1.0	1.0	11.0	0.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	2h0icoppfb3wp6r	vbm7hekxm1glk29	real	sure	base		fold_4
+11.0	0.5455	0.4	40551.0	0.2727	3.0	0.6667	0.0	2.0	12.0	1.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	v2nfm7xsxp3ai7t	cnt8v0rrdp3h3pc	real	sure	base		fold_4
+12.0	0.5	0.4	37753.0	0.25	3.0	0.3333	2.0	2.0	13.0	0.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	4lqtz9rrcc7nckk	td62fit2kzm8khd	real	sure	base		fold_4
+13.0	0.4615	0.4	36078.85	0.2308	2.0	0.5	1.0	1.0	14.0	0.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	mqn5gdjlb9ngwb8	vz6uulk2ufoblej	real	guess	base		fold_4
+14.0	0.5	0.4	35585.86	0.2857	3.0	0.6667	0.0	1.0	15.0	1.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	tqp8zdd1zzdryh2	rse420xkhceyzzh	real	sure	variant	mqn5gdjlb9ngwb8	fold_4
+15.0	0.5333	0.6	34582.6	0.3333	4.0	0.75	0.0	2.0	16.0	1.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	ahm3wyda4dwgoih	l695346xgl8tln0	real	sure	base		fold_4
+16.0	0.5	0.4	34350.19	0.3125	3.0	0.6667	0.0	1.0	17.0	0.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	eif7qyds1xejfbp	wtnrvkzry0lxk7n	real	sure	base		fold_4
+17.0	0.5294	0.6	33437.41	0.3529	4.0	0.75	0.0	2.0	18.0	1.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	oszdpobiazxq8jm	c180zb89hu0e3l5	real	sure	probe	eif7qyds1xejfbp	fold_4
+18.0	0.5	0.6	35573.0	0.3333	4.0	0.25	3.0	2.0	19.0	0.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	whx09u7um3mlm55	3a2vcuouz1p9oh5	real	sure	base		fold_4
+19.0	0.4737	0.4	34324.0	0.3158	4.0	0.5	1.0	1.0	20.0	0.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	o3fmpkvl70pomf7	3mz54xwlt767y2y	real	sure	base		fold_4
+20.0	0.45	0.2	32810.2	0.3	5.0	0.6	1.0	2.0	21.0	0.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	qg4yti0xaiaa34m	5wn1ad1xt40wvvp	real	guess	base		fold_4
+21.0	0.4286	0.2	31954.24	0.2857	5.0	0.4	2.0	2.0	22.0	0.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	g123zid6cqmiodv	tqo95xel33xvxco	real	sure	base		fold_4
+22.0	0.4091	0.0	30906.41	0.2727	6.0	0.5	2.0	1.0	23.0	0.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	9jz2k9vxg68tnj4	481xh02wa6mm4ha	real	sure	base		fold_4
+23.0	0.4348	0.2	30041.09	0.2609	5.0	0.2	4.0	1.0	24.0	1.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	cklza0z3kd8i9m9	y5q67xmansu0gaq	real	guess	base		fold_4
+24.0	0.4583	0.4	29608.33	0.2917	6.0	0.3333	0.0	1.0	25.0	1.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	txr56xwlj97dek7	2oawjw9wre99o1t	real	sure	variant	cklza0z3kd8i9m9	fold_4
+25.0	0.48	0.6	28786.92	0.28	5.0	0.6	1.0	2.0	26.0	1.0	0	51980be8c733c36992a9	wifxo8brr0kpqxk	r8iw8jbge82z39e	elrq6wuln4717pt	real	sure	base		fold_4
+26.0	0.4615	0.6	28385.88	0.2692	6.0	0.5	2.0	1.0	27.0	0.0	1	51980be8c733c36992a9	wifxo8brr0kpqxk	419een12dv92v7t	46y1xbjnfphi3fs	real	sure	base		fold_4
+1.0	1.0	1.0	17661.0	1.0	0.0	1.0	0.0	1.0	2.0	1.0	1	513ea706130a2a443b20	e10lw2o6z7nj382	419een12dv92v7t	maai4wfuxdltdzq	real	sure	base		fold_3
+2.0	1.0	1.0	14249.5	0.5	0.0	1.0	0.0	1.0	3.0	1.0	1	513ea706130a2a443b20	e10lw2o6z7nj382	9jz2k9vxg68tnj4	94ku822awtk9sxn	real	sure	base		fold_3
+3.0	1.0	1.0	13888.33	0.3333	0.0	1.0	0.0	1.0	4.0	1.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	gxqggr1h9yshk2f	gxbgub9h2ncbdxg	real	unsure	base		fold_3
+4.0	0.75	0.75	11918.25	0.25	1.0	0.0	1.0	2.0	5.0	0.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	omgzgd5575xx0xt	apq8a2lm8kowjem	real	sure	base		fold_3
+5.0	0.6	0.6	13301.4	0.4	1.0	1.0	0.0	2.0	6.0	0.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	dzemm2mx6mzkmrm	mhgxzk4lgncqgnt	real	unsure	base		fold_3
+6.0	0.5	0.4	12956.67	0.5	1.0	1.0	0.0	2.0	7.0	0.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	ahm3wyda4dwgoih	flww15kox0g0ghf	real	unsure	base		fold_3
+7.0	0.4286	0.2	13207.14	0.4286	1.0	1.0	0.0	2.0	8.0	0.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	r8iw8jbge82z39e	6at51dwfca8n11g	real	sure	base		fold_3
+8.0	0.375	0.0	17246.25	0.375	2.0	0.5	1.0	1.0	9.0	0.0	1	513ea706130a2a443b20	e10lw2o6z7nj382	2h0icoppfb3wp6r	zkkzqc67cychjjx	real	sure	base		fold_3
+9.0	0.4444	0.2	17124.67	0.3333	2.0	0.0	2.0	2.0	10.0	1.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	whx09u7um3mlm55	zzlrkv17p810z2y	real	sure	base		fold_3
+10.0	0.4	0.2	18408.4	0.3	3.0	0.0	3.0	1.0	11.0	0.0	1	513ea706130a2a443b20	e10lw2o6z7nj382	cklza0z3kd8i9m9	m6716wiofhq4k7v	real	sure	base		fold_3
+11.0	0.4545	0.4	19072.64	0.3636	4.0	0.25	0.0	2.0	12.0	1.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	08335vezey8fc4w	oknsexrijr072jx	real	sure	probe	cklza0z3kd8i9m9	fold_3
+12.0	0.4167	0.4	18437.25	0.3333	3.0	0.6667	0.0	2.0	13.0	0.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	g123zid6cqmiodv	rrtq9ix8zhuc8yh	real	sure	base		fold_3
+13.0	0.3846	0.4	17485.54	0.3077	2.0	0.5	1.0	1.0	14.0	0.0	1	513ea706130a2a443b20	e10lw2o6z7nj382	mqn5gdjlb9ngwb8	v2pi32dd4ynhco0	real	sure	base		fold_3
+14.0	0.4286	0.4	16518.07	0.2857	3.0	0.6667	0.0	2.0	15.0	1.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	c1nwe4nqecvz3b1	gxcphltqm46d7th	real	sure	probe	mqn5gdjlb9ngwb8	fold_3
+15.0	0.4	0.4	15877.6	0.2667	2.0	0.5	1.0	1.0	16.0	0.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	ioaj760k5chjx0w	1i4l1l35nlicerg	real	sure	base		fold_3
+16.0	0.375	0.2	15969.5	0.25	3.0	0.3333	2.0	2.0	17.0	0.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	tgzdylumnwzzkt2	kf9yqixdls4qu6s	real	sure	base		fold_3
+17.0	0.3529	0.2	16192.18	0.2353	4.0	0.5	1.0	2.0	18.0	0.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	qg4yti0xaiaa34m	dc4v32udp8371ve	real	unsure	base		fold_3
+18.0	0.3333	0.2	15531.72	0.2222	5.0	0.2	1.0	2.0	19.0	0.0	1	513ea706130a2a443b20	e10lw2o6z7nj382	4lqtz9rrcc7nckk	ss1j4z8643dd6dn	real	sure	base		fold_3
+19.0	0.3684	0.2	16331.42	0.2105	6.0	0.3333	0.0	2.0	20.0	1.0	1	513ea706130a2a443b20	e10lw2o6z7nj382	hpzpglh5k3p5zpy	i82jnroag3rmrki	real	sure	probe	4lqtz9rrcc7nckk	fold_3
+20.0	0.4	0.4	17670.75	0.2	4.0	0.5	1.0	1.0	21.0	1.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	o3fmpkvl70pomf7	pdhmwlt90klzeou	real	sure	base		fold_3
+21.0	0.381	0.4	17749.14	0.2381	4.0	0.25	3.0	2.0	22.0	0.0	1	513ea706130a2a443b20	e10lw2o6z7nj382	5nsfc24hr8tqv8r	pq2ws01djzxhd4y	real	sure	base		fold_3
+22.0	0.4091	0.6	17925.18	0.2273	5.0	0.4	0.0	2.0	23.0	1.0	1	513ea706130a2a443b20	e10lw2o6z7nj382	cuc0wqfme56jwce	z2tegol8z9t4yoy	real	sure	probe	5nsfc24hr8tqv8r	fold_3
+23.0	0.4348	0.8	18367.26	0.2174	5.0	0.4	2.0	2.0	24.0	1.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	v2nfm7xsxp3ai7t	funckzlgrnu8kun	real	sure	base		fold_3
+24.0	0.4167	0.6	18696.75	0.25	7.0	0.4286	0.0	1.0	25.0	0.0	1	513ea706130a2a443b20	e10lw2o6z7nj382	v8cymrzwi6f93e8	otfk55cf6cwfgr9	real	sure	base		fold_3
+25.0	0.44	0.6	18533.56	0.24	5.0	0.4	2.0	2.0	26.0	1.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	31xke7o7x3vabrs	u3v9ffnq6jslsqt	real	unsure	base		fold_3
+26.0	0.4231	0.6	20280.38	0.2308	6.0	0.3333	3.0	1.0	27.0	0.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	8c6jfd8g934gwne	01ki02ait8r9nmo	real	unsure	base		fold_3
+27.0	0.4074	0.4	19649.0	0.2222	6.0	0.5	0.0	1.0	28.0	0.0	0	513ea706130a2a443b20	e10lw2o6z7nj382	eif7qyds1xejfbp	eg44wf186xo81o2	real	guess	base		fold_3
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	8c6jfd8g934gwne	dq77m9yyf57weqr	real	unsure	base		fold_4
+1.0	1.0	1.0	4013.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	gxqggr1h9yshk2f	03mhleasi4gggh0	real	sure	base		fold_4
+2.0	1.0	1.0	3700.0	0.0	0.0	1.0	0.0	1.0	3.0	1.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	ioaj760k5chjx0w	gssi4lz0hqkhk87	real	sure	base		fold_4
+3.0	1.0	1.0	6451.0	0.0	0.0	1.0	0.0	1.0	4.0	1.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	2h0icoppfb3wp6r	mtfdtub6rmx9571	real	sure	base		fold_4
+4.0	1.0	1.0	5994.75	0.0	1.0	1.0	0.0	2.0	5.0	1.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	whx09u7um3mlm55	4jkjyr9cu6rx9gw	real	sure	base		fold_4
+5.0	1.0	1.0	6207.6	0.0	1.0	1.0	0.0	2.0	6.0	1.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	v2nfm7xsxp3ai7t	4xkafi7jti11e5h	real	sure	base		fold_4
+6.0	1.0	1.0	5607.67	0.0	1.0	1.0	0.0	2.0	7.0	1.0	0	207c539cc53587ca0ced	rf67ybc4fpir2wx	5nsfc24hr8tqv8r	wvi7kr6nuapc4dy	real	sure	base		fold_4
+7.0	0.8571	0.8	5845.71	0.0	1.0	1.0	0.0	2.0	8.0	0.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	31xke7o7x3vabrs	pcg81a8y5c394ak	real	sure	base		fold_4
+8.0	0.875	0.8	5726.38	0.0	2.0	1.0	0.0	1.0	9.0	1.0	0	207c539cc53587ca0ced	rf67ybc4fpir2wx	cklza0z3kd8i9m9	k8d9wttcyd85ngn	real	unsure	base		fold_4
+9.0	0.7778	0.6	6838.67	0.0	2.0	0.5	1.0	2.0	10.0	0.0	0	207c539cc53587ca0ced	rf67ybc4fpir2wx	r8iw8jbge82z39e	v0cc7gfhgf691s4	real	sure	base		fold_4
+10.0	0.7	0.4	7227.5	0.0	2.0	1.0	0.0	2.0	11.0	0.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	dzemm2mx6mzkmrm	79nngq1tf10s4qb	real	sure	base		fold_4
+11.0	0.7273	0.4	7342.82	0.0	3.0	0.6667	1.0	2.0	12.0	1.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	4lqtz9rrcc7nckk	p63edvnaldqsor8	real	sure	base		fold_4
+12.0	0.75	0.6	7366.33	0.0	4.0	0.75	0.0	2.0	13.0	1.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	hpzpglh5k3p5zpy	snf5gm5v3zss43o	real	sure	probe	4lqtz9rrcc7nckk	fold_4
+13.0	0.7692	0.6	7455.38	0.0	2.0	1.0	0.0	1.0	14.0	1.0	0	207c539cc53587ca0ced	rf67ybc4fpir2wx	mqn5gdjlb9ngwb8	hn2p6dltco3gjje	real	sure	base		fold_4
+14.0	0.7143	0.6	7320.57	0.0	3.0	0.6667	1.0	2.0	15.0	0.0	0	207c539cc53587ca0ced	rf67ybc4fpir2wx	qg4yti0xaiaa34m	bxr3sdgh8qzt29n	real	guess	base		fold_4
+15.0	0.6667	0.6	7067.33	0.0	3.0	1.0	0.0	1.0	16.0	0.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	o3fmpkvl70pomf7	8agcbd38qyp4j07	real	sure	base		fold_4
+16.0	0.6875	0.6	7008.44	0.0	4.0	1.0	0.0	2.0	17.0	1.0	0	207c539cc53587ca0ced	rf67ybc4fpir2wx	dx9s3r79a2e1aew	6lwun1uu8roso2l	real	unsure	probe	o3fmpkvl70pomf7	fold_4
+17.0	0.6471	0.4	6992.29	0.0	3.0	0.3333	2.0	1.0	18.0	0.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	419een12dv92v7t	r3g8idpxi30bvt8	real	sure	base		fold_4
+18.0	0.6667	0.4	6882.61	0.0	5.0	0.8	1.0	2.0	19.0	1.0	0	207c539cc53587ca0ced	rf67ybc4fpir2wx	g123zid6cqmiodv	x1qo29wnvcki5x0	real	sure	base		fold_4
+19.0	0.6316	0.4	6880.21	0.0	4.0	0.5	2.0	2.0	20.0	0.0	0	207c539cc53587ca0ced	rf67ybc4fpir2wx	ahm3wyda4dwgoih	pmnghnmqn70hnlo	real	unsure	base		fold_4
+20.0	0.6	0.4	6865.2	0.0	5.0	0.8	0.0	1.0	21.0	0.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	v8cymrzwi6f93e8	4hkj0jsuedumgf5	real	sure	base		fold_4
+21.0	0.619	0.4	6922.19	0.0	6.0	0.8333	0.0	2.0	22.0	1.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	omgzgd5575xx0xt	cycf5xpozxljirx	real	unsure	base		fold_4
+22.0	0.6364	0.6	6971.32	0.0	4.0	0.5	0.0	1.0	23.0	1.0	0	207c539cc53587ca0ced	rf67ybc4fpir2wx	eif7qyds1xejfbp	0pc8bho02byk4p9	real	guess	base		fold_4
+23.0	0.6087	0.4	6801.39	0.0	6.0	0.6667	2.0	1.0	24.0	0.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	9d5kzqvhnh2cnh1	cscyk68652dy7ur	real	sure	base		fold_4
+24.0	0.625	0.6	6795.96	0.0	5.0	0.4	3.0	1.0	25.0	1.0	1	207c539cc53587ca0ced	rf67ybc4fpir2wx	9jz2k9vxg68tnj4	vfsqi872kn33aj4	real	sure	base		fold_4
+25.0	0.64	0.8	6736.92	0.0	5.0	0.4	1.0	2.0	26.0	1.0	0	207c539cc53587ca0ced	rf67ybc4fpir2wx	tgzdylumnwzzkt2	h7kuhzjnd2ryg1f	real	unsure	base		fold_4
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	419een12dv92v7t	hnmci1t5nv1432e	real	sure	base		fold_4
+1.0	1.0	1.0	3381.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	v8cymrzwi6f93e8	t1i3m2h7ttr6b9t	real	sure	base		fold_4
+2.0	1.0	1.0	4537.5	0.0	0.0	1.0	0.0	1.0	3.0	1.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	2h0icoppfb3wp6r	gfsmrh4kkjz7wpn	real	sure	base		fold_4
+3.0	1.0	1.0	3738.33	0.0	0.0	1.0	0.0	1.0	4.0	1.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	9jz2k9vxg68tnj4	mimnrn11iu2e34j	real	sure	base		fold_4
+4.0	1.0	1.0	3793.5	0.0	1.0	1.0	0.0	2.0	5.0	1.0	0	6c4a27ee74c468e24a47	61e64b0xdlc3adt	r8iw8jbge82z39e	7q68vdvndelhd4p	real	unsure	base		fold_4
+5.0	0.8	0.8	4459.2	0.0	1.0	1.0	0.0	2.0	6.0	0.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	ahm3wyda4dwgoih	ug9bu3b56v1shad	real	unsure	base		fold_4
+6.0	0.8333	0.8	5712.83	0.0	2.0	1.0	0.0	2.0	7.0	1.0	0	6c4a27ee74c468e24a47	61e64b0xdlc3adt	806mmhr6zqq4k7v	872if4bwlv774sk	real	unsure	variant	ahm3wyda4dwgoih	fold_4
+7.0	0.7143	0.6	5548.86	0.0	1.0	1.0	0.0	2.0	8.0	0.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	dzemm2mx6mzkmrm	2nf53bredp2d9g4	real	sure	base		fold_4
+8.0	0.75	0.6	5357.75	0.0	1.0	1.0	0.0	2.0	9.0	1.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	omgzgd5575xx0xt	zhrv3no34t5ogoa	real	sure	base		fold_4
+9.0	0.7778	0.6	5305.11	0.0	3.0	0.6667	1.0	2.0	10.0	1.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	31xke7o7x3vabrs	77i2wbnbjhzxjnl	real	sure	base		fold_4
+10.0	0.8	0.8	5080.3	0.0	2.0	1.0	0.0	1.0	11.0	1.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	gxqggr1h9yshk2f	ly873e2g7sk7g6y	real	sure	base		fold_4
+11.0	0.8182	0.8	4744.91	0.0	2.0	0.5	1.0	1.0	12.0	1.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	eif7qyds1xejfbp	p85l8cqi6da96wq	real	sure	base		fold_4
+12.0	0.8333	1.0	4592.5	0.0	3.0	0.6667	0.0	2.0	13.0	1.0	0	6c4a27ee74c468e24a47	61e64b0xdlc3adt	oszdpobiazxq8jm	ydrkrhjdx2dq2ob	real	unsure	probe	eif7qyds1xejfbp	fold_4
+13.0	0.7692	0.8	4788.38	0.0	3.0	1.0	0.0	2.0	14.0	0.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	whx09u7um3mlm55	czpihybsc2z184l	real	sure	base		fold_4
+14.0	0.7857	0.8	4681.21	0.0	2.0	1.0	0.0	1.0	15.0	1.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	o3fmpkvl70pomf7	5mr9njz2o2ke9af	real	sure	base		fold_4
+15.0	0.8	0.8	4556.87	0.0	3.0	1.0	0.0	2.0	16.0	1.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	dx9s3r79a2e1aew	n79kr202elvj5id	real	sure	probe	o3fmpkvl70pomf7	fold_4
+16.0	0.8125	0.8	4564.06	0.0	4.0	0.75	0.0	1.0	17.0	1.0	0	6c4a27ee74c468e24a47	61e64b0xdlc3adt	8c6jfd8g934gwne	ya1q1ibnri1d7cj	real	sure	base		fold_4
+17.0	0.7647	0.6	4529.29	0.0	4.0	0.5	1.0	2.0	18.0	0.0	0	6c4a27ee74c468e24a47	61e64b0xdlc3adt	5nsfc24hr8tqv8r	8s6ywscmq8xm07z	real	sure	base		fold_4
+18.0	0.7222	0.6	4465.67	0.0	4.0	1.0	0.0	2.0	19.0	0.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	g123zid6cqmiodv	jkiatv9ftnrqeqc	real	sure	base		fold_4
+19.0	0.7368	0.6	4456.74	0.0	5.0	1.0	0.0	2.0	20.0	1.0	0	6c4a27ee74c468e24a47	61e64b0xdlc3adt	73eo17navmih4uj	hjgh5rsacqts5l4	real	sure	probe	g123zid6cqmiodv	fold_4
+20.0	0.7	0.4	4390.9	0.0	5.0	0.6	1.0	2.0	21.0	0.0	0	6c4a27ee74c468e24a47	61e64b0xdlc3adt	qg4yti0xaiaa34m	etiybgagk2swyw8	real	sure	base		fold_4
+21.0	0.6667	0.2	4325.57	0.0	4.0	1.0	0.0	1.0	22.0	0.0	0	6c4a27ee74c468e24a47	61e64b0xdlc3adt	cklza0z3kd8i9m9	7z9fppxcudbi745	real	sure	base		fold_4
+22.0	0.6364	0.2	4254.82	0.0	5.0	0.8	1.0	2.0	23.0	0.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	4lqtz9rrcc7nckk	rz9hwe2svy7i24d	real	sure	base		fold_4
+23.0	0.6522	0.4	4195.09	0.0	6.0	0.8333	0.0	2.0	24.0	1.0	0	6c4a27ee74c468e24a47	61e64b0xdlc3adt	hpzpglh5k3p5zpy	m1469a2gnkazo0j	real	sure	probe	4lqtz9rrcc7nckk	fold_4
+24.0	0.625	0.2	4215.33	0.0	6.0	0.8333	1.0	1.0	25.0	0.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	9d5kzqvhnh2cnh1	ribry62aj9a7838	real	sure	base		fold_4
+25.0	0.64	0.4	4177.48	0.0	5.0	0.4	2.0	1.0	26.0	1.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	ioaj760k5chjx0w	hzcohvtoov551jf	real	sure	base		fold_4
+26.0	0.6538	0.6	4225.81	0.0	6.0	0.5	2.0	1.0	27.0	1.0	0	6c4a27ee74c468e24a47	61e64b0xdlc3adt	mqn5gdjlb9ngwb8	3bpic09n1r86fj1	real	sure	base		fold_4
+27.0	0.6296	0.6	4183.07	0.0	6.0	0.5	0.0	2.0	28.0	0.0	0	6c4a27ee74c468e24a47	61e64b0xdlc3adt	tgzdylumnwzzkt2	9glcfeia6xnj8lp	real	sure	base		fold_4
+28.0	0.6071	0.4	4321.89	0.0	7.0	0.8571	0.0	2.0	29.0	0.0	1	6c4a27ee74c468e24a47	61e64b0xdlc3adt	v2nfm7xsxp3ai7t	tb01tw6ph5hg5oj	real	sure	base		fold_4
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	v8cymrzwi6f93e8	rv6cz5v84z39jys	real	sure	base		fold_1
+1.0	1.0	1.0	16899.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	9d5kzqvhnh2cnh1	9i6wp71gvqi6iti	real	sure	base		fold_1
+2.0	1.0	1.0	9536.0	0.0	0.0	1.0	0.0	1.0	3.0	1.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	8c6jfd8g934gwne	zszj4kexxblvhxc	real	sure	base		fold_1
+3.0	0.6667	0.6667	7063.0	0.0	0.0	0.6667	0.0	1.0	4.0	0.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	ioaj760k5chjx0w	q6d1zxrw37cdgja	real	sure	base		fold_1
+4.0	0.5	0.5	6265.25	0.0	1.0	0.0	1.0	2.0	5.0	0.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	r8iw8jbge82z39e	z06r6gqjgrpk4lh	real	sure	base		fold_1
+5.0	0.4	0.4	6537.2	0.0	1.0	1.0	0.0	2.0	6.0	0.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	v2nfm7xsxp3ai7t	7uraqcz3rffoaqw	real	sure	base		fold_1
+6.0	0.5	0.4	5778.83	0.0	1.0	0.0	1.0	2.0	7.0	1.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	ahm3wyda4dwgoih	omqdfgnv28pagfh	real	sure	base		fold_1
+7.0	0.5714	0.4	5820.86	0.0	2.0	0.5	0.0	2.0	8.0	1.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	1c4gibriwdnrrwo	kps19vxq9skpzd3	real	sure	probe	ahm3wyda4dwgoih	fold_1
+8.0	0.5	0.4	5533.88	0.0	1.0	1.0	0.0	2.0	9.0	0.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	whx09u7um3mlm55	40bbc0p0s0wohgp	real	sure	base		fold_1
+9.0	0.5556	0.6	5260.11	0.0	3.0	0.3333	1.0	1.0	10.0	1.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	mqn5gdjlb9ngwb8	k5umerc00yqgl44	real	sure	base		fold_1
+10.0	0.5	0.6	5212.8	0.0	2.0	1.0	0.0	1.0	11.0	0.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	gxqggr1h9yshk2f	h45nexqmdfruzcz	real	sure	base		fold_1
+11.0	0.5455	0.6	4869.45	0.0	3.0	1.0	0.0	2.0	12.0	1.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	omgzgd5575xx0xt	we9wjzf4artisv7	real	sure	base		fold_1
+12.0	0.5833	0.6	4867.17	0.0	2.0	0.0	2.0	2.0	13.0	1.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	tgzdylumnwzzkt2	ec12iqx1oi5zffr	real	sure	base		fold_1
+13.0	0.5385	0.6	5473.0	0.0	2.0	1.0	0.0	1.0	14.0	0.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	2h0icoppfb3wp6r	9erc0odr8tw8li0	real	sure	base		fold_1
+14.0	0.5714	0.6	5468.14	0.0	3.0	1.0	0.0	2.0	15.0	1.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	dzemm2mx6mzkmrm	qrlrkoc4rvgjl41	real	sure	base		fold_1
+15.0	0.6	0.8	5346.67	0.0	4.0	0.25	2.0	2.0	16.0	1.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	qg4yti0xaiaa34m	y84e341ezonm12h	real	sure	base		fold_1
+16.0	0.5625	0.6	5232.06	0.0	3.0	0.0	3.0	1.0	17.0	0.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	eif7qyds1xejfbp	0gcwy7uk8yccg58	real	sure	base		fold_1
+17.0	0.5882	0.6	5127.41	0.0	4.0	0.25	0.0	2.0	18.0	1.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	oszdpobiazxq8jm	1sumcyo38s9j04q	real	sure	probe	eif7qyds1xejfbp	fold_1
+18.0	0.5556	0.6	5482.44	0.0	5.0	0.2	3.0	1.0	19.0	0.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	9jz2k9vxg68tnj4	nt9s7nuatsw6fok	real	sure	base		fold_1
+19.0	0.5789	0.6	5368.0	0.0	4.0	1.0	0.0	1.0	20.0	1.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	cklza0z3kd8i9m9	vfphv1s4v3s14hu	real	sure	base		fold_1
+20.0	0.55	0.4	6242.65	0.0	4.0	1.0	0.0	2.0	21.0	0.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	g123zid6cqmiodv	elxox8w5vb7kwol	real	sure	base		fold_1
+21.0	0.5714	0.6	6064.86	0.0	5.0	1.0	0.0	2.0	22.0	1.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	73eo17navmih4uj	xa8z8gbxm6x9krw	real	sure	probe	g123zid6cqmiodv	fold_1
+22.0	0.5455	0.4	5960.73	0.0	5.0	0.2	1.0	2.0	23.0	0.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	5nsfc24hr8tqv8r	ibicv6faw05dqhh	real	sure	base		fold_1
+23.0	0.5217	0.4	5819.0	0.0	6.0	0.8333	1.0	1.0	24.0	0.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	o3fmpkvl70pomf7	p2j3tbnymwauhsl	real	sure	base		fold_1
+24.0	0.5417	0.4	5929.29	0.0	7.0	0.8571	0.0	2.0	25.0	1.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	dx9s3r79a2e1aew	plhy8nyxmtejl3t	real	sure	probe	o3fmpkvl70pomf7	fold_1
+25.0	0.52	0.4	5869.12	0.0	6.0	0.1667	2.0	1.0	26.0	0.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	419een12dv92v7t	y3yzznqquv5pyzl	real	sure	base		fold_1
+26.0	0.5385	0.4	5785.65	0.0	5.0	0.8	1.0	2.0	27.0	1.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	4lqtz9rrcc7nckk	oaxp33qwikbzujh	real	sure	base		fold_1
+27.0	0.5556	0.6	5706.48	0.0	6.0	0.8333	0.0	2.0	28.0	1.0	1	7f22a753a93c8175127b	37ug8f4zeab5ix6	hpzpglh5k3p5zpy	deulsdkve8reyxl	real	sure	probe	4lqtz9rrcc7nckk	fold_1
+28.0	0.5714	0.8	5576.89	0.0	6.0	0.3333	0.0	2.0	29.0	1.0	0	7f22a753a93c8175127b	37ug8f4zeab5ix6	31xke7o7x3vabrs	gxa2wtzy6nnynm0	real	sure	base		fold_1
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	v8cymrzwi6f93e8	pwsx8etjexk9ziq	real	sure	base		fold_1
+1.0	1.0	1.0	19977.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	9jz2k9vxg68tnj4	qnv7big9onnsmed	real	unsure	base		fold_1
+2.0	0.5	0.5	30222.5	0.0	0.0	0.5	0.0	1.0	3.0	0.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	419een12dv92v7t	cb4imi7aq35ciiw	real	unsure	base		fold_1
+3.0	0.6667	0.6667	25052.33	0.0	0.0	0.6667	0.0	1.0	4.0	1.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	9d5kzqvhnh2cnh1	kyz1vaaf4gmpu7q	real	unsure	base		fold_1
+4.0	0.75	0.75	22178.75	0.0	1.0	0.0	1.0	2.0	5.0	1.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	31xke7o7x3vabrs	phugr90t0sbasm5	real	unsure	base		fold_1
+5.0	0.6	0.6	22410.8	0.0	1.0	1.0	0.0	2.0	6.0	0.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	v2nfm7xsxp3ai7t	pljkrv7r03yxozy	real	unsure	base		fold_1
+6.0	0.6667	0.6	22276.0	0.0	1.0	1.0	0.0	2.0	7.0	1.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	4lqtz9rrcc7nckk	5f9ukc6r1khabrn	real	unsure	base		fold_1
+7.0	0.5714	0.6	28488.71	0.0	1.0	1.0	0.0	2.0	8.0	0.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	5nsfc24hr8tqv8r	hm1x1noyr0xkglt	real	sure	base		fold_1
+8.0	0.5	0.4	26257.0	0.0	2.0	0.0	2.0	1.0	9.0	0.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	mqn5gdjlb9ngwb8	48wxj0a8q81bkgm	real	sure	base		fold_1
+9.0	0.5556	0.4	25655.11	0.0	3.0	0.3333	0.0	2.0	10.0	1.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	c1nwe4nqecvz3b1	c8sr0zf7df90urd	real	sure	probe	mqn5gdjlb9ngwb8	fold_1
+10.0	0.6	0.6	27534.5	0.0	2.0	0.5	1.0	1.0	11.0	1.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	gxqggr1h9yshk2f	1h8wsbhwaaahrd3	real	sure	base		fold_1
+11.0	0.6364	0.6	26845.45	0.0	2.0	0.5	1.0	1.0	12.0	1.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	ioaj760k5chjx0w	z07tikk6vvtsppi	real	sure	base		fold_1
+12.0	0.6667	0.8	26222.5	0.0	2.0	1.0	0.0	2.0	13.0	1.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	g123zid6cqmiodv	hvju3t5vmaq3r9e	real	sure	base		fold_1
+13.0	0.6923	1.0	26832.69	0.0769	3.0	1.0	0.0	2.0	14.0	1.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	73eo17navmih4uj	iagogf9nlakht63	real	unsure	probe	g123zid6cqmiodv	fold_1
+14.0	0.7143	1.0	27292.93	0.1429	3.0	0.6667	0.0	2.0	15.0	1.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	whx09u7um3mlm55	sf92w45gjxvsr61	real	sure	base		fold_1
+15.0	0.6667	0.8	27406.53	0.1333	4.0	1.0	0.0	1.0	16.0	0.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	o3fmpkvl70pomf7	3keike3zlmi61ps	real	sure	base		fold_1
+16.0	0.6875	0.8	26141.88	0.125	5.0	1.0	0.0	2.0	17.0	1.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	dx9s3r79a2e1aew	3giqt0935m9s84z	real	sure	probe	o3fmpkvl70pomf7	fold_1
+17.0	0.7059	0.8	25153.65	0.1176	4.0	0.5	0.0	2.0	18.0	1.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	qg4yti0xaiaa34m	9dk7e9d36hewr22	real	unsure	base		fold_1
+18.0	0.6667	0.6	24732.22	0.1667	3.0	0.6667	0.0	2.0	19.0	0.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	r8iw8jbge82z39e	aj5wjyv2vuuqxgw	real	unsure	base		fold_1
+19.0	0.6316	0.4	24338.11	0.1579	4.0	0.5	1.0	1.0	20.0	0.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	eif7qyds1xejfbp	b1uxcl0ivb6xfyf	real	unsure	base		fold_1
+20.0	0.6	0.4	23649.95	0.15	6.0	1.0	0.0	2.0	21.0	0.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	dzemm2mx6mzkmrm	jwyhevoro0zqn5u	real	unsure	base		fold_1
+21.0	0.5714	0.2	23062.29	0.1429	5.0	0.4	1.0	2.0	22.0	0.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	ahm3wyda4dwgoih	bo9w7wckrd1cq7x	real	unsure	base		fold_1
+22.0	0.5455	0.0	22369.77	0.1364	6.0	0.3333	2.0	1.0	23.0	0.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	8c6jfd8g934gwne	t3q46qppd3i4mf7	real	guess	base		fold_1
+23.0	0.5652	0.2	22066.13	0.1304	7.0	0.8571	1.0	1.0	24.0	1.0	1	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	2h0icoppfb3wp6r	sz4duaiuumlfabd	real	sure	base		fold_1
+24.0	0.5833	0.4	21408.75	0.125	4.0	0.5	1.0	1.0	25.0	1.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	cklza0z3kd8i9m9	dfl3e8oblb7iqx1	real	sure	base		fold_1
+25.0	0.56	0.4	20996.32	0.12	5.0	0.4	2.0	2.0	26.0	0.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	omgzgd5575xx0xt	pj3tsl5oyog6sg0	real	unsure	base		fold_1
+26.0	0.5385	0.4	21175.54	0.1154	5.0	0.4	2.0	2.0	27.0	0.0	0	d2a3cd11ca463ae5e92a	sb33td0cq2s1yqm	tgzdylumnwzzkt2	2d9t9cp2vert113	real	unsure	base		fold_1
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	1159c96be1d8f5218012	l3mfcgc18o171wq	9jz2k9vxg68tnj4	vu9gzxh5uh315es	real	sure	base		fold_2
+1.0	1.0	1.0	3025.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	0	1159c96be1d8f5218012	l3mfcgc18o171wq	ioaj760k5chjx0w	kk0qijlxwr30g9r	real	sure	base		fold_2
+2.0	0.5	0.5	3409.5	0.0	0.0	0.5	0.0	1.0	3.0	0.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	2h0icoppfb3wp6r	36t8fhuq5smumgm	real	sure	base		fold_2
+3.0	0.6667	0.6667	3088.67	0.0	0.0	0.6667	0.0	1.0	4.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	v8cymrzwi6f93e8	wwej7ihvwl366sb	real	sure	base		fold_2
+4.0	0.75	0.75	3189.75	0.0	1.0	1.0	0.0	2.0	5.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	v2nfm7xsxp3ai7t	fgux5zs0ca3xlue	real	sure	base		fold_2
+5.0	0.8	0.8	3132.8	0.0	1.0	1.0	0.0	2.0	6.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	ahm3wyda4dwgoih	h9g2hquzr13svga	real	sure	base		fold_2
+6.0	0.8333	0.8	3347.5	0.0	2.0	1.0	0.0	2.0	7.0	1.0	0	1159c96be1d8f5218012	l3mfcgc18o171wq	1c4gibriwdnrrwo	cbiboyvjzqvaoec	real	sure	probe	ahm3wyda4dwgoih	fold_2
+7.0	0.7143	0.8	3520.29	0.0	1.0	0.0	1.0	2.0	8.0	0.0	0	1159c96be1d8f5218012	l3mfcgc18o171wq	tgzdylumnwzzkt2	mc6rrz4uh71ed78	real	sure	base		fold_2
+8.0	0.625	0.6	3982.25	0.0	1.0	1.0	0.0	2.0	9.0	0.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	whx09u7um3mlm55	k3yoq6nbf03ys95	real	sure	base		fold_2
+9.0	0.6667	0.6	3908.11	0.0	3.0	0.6667	1.0	2.0	10.0	1.0	0	1159c96be1d8f5218012	l3mfcgc18o171wq	qg4yti0xaiaa34m	ummdkm8v1t80r69	real	sure	base		fold_2
+10.0	0.6	0.4	3888.3	0.0	2.0	1.0	0.0	1.0	11.0	0.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	gxqggr1h9yshk2f	qh7ibgfnjmko8pq	real	sure	base		fold_2
+11.0	0.6364	0.4	3696.73	0.0	4.0	0.5	2.0	1.0	12.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	8c6jfd8g934gwne	hy39ryecpu3p6bz	real	sure	base		fold_2
+12.0	0.6667	0.6	3630.92	0.0	2.0	1.0	0.0	1.0	13.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	9d5kzqvhnh2cnh1	s1f7w3aj60w42z0	real	sure	base		fold_2
+13.0	0.6923	0.8	3536.38	0.0	2.0	0.0	2.0	2.0	14.0	1.0	0	1159c96be1d8f5218012	l3mfcgc18o171wq	5nsfc24hr8tqv8r	wkavix9hgsqnb9r	real	sure	base		fold_2
+14.0	0.6429	0.6	3829.21	0.0	3.0	1.0	0.0	2.0	15.0	0.0	0	1159c96be1d8f5218012	l3mfcgc18o171wq	omgzgd5575xx0xt	5uv7ej5bz34jxov	real	sure	base		fold_2
+15.0	0.6	0.6	4328.0	0.0	3.0	0.0	3.0	1.0	16.0	0.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	419een12dv92v7t	kcv0sy4fgpt25tx	real	sure	base		fold_2
+16.0	0.625	0.6	4201.12	0.0	3.0	1.0	0.0	2.0	17.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	g123zid6cqmiodv	mbt61ew40kq5h07	real	sure	base		fold_2
+17.0	0.6471	0.6	4095.71	0.0	4.0	1.0	0.0	2.0	18.0	1.0	0	1159c96be1d8f5218012	l3mfcgc18o171wq	73eo17navmih4uj	eiaozx1d5j08jfp	real	unsure	probe	g123zid6cqmiodv	fold_2
+18.0	0.6111	0.4	4012.94	0.0	5.0	0.6	0.0	2.0	19.0	0.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	31xke7o7x3vabrs	tjx1erzm1up3ae3	real	unsure	base		fold_2
+19.0	0.6316	0.6	4112.74	0.0	4.0	0.75	1.0	1.0	20.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	cklza0z3kd8i9m9	y3aemo8s3syo2nu	real	unsure	base		fold_2
+20.0	0.65	0.8	4041.25	0.0	5.0	0.8	0.0	1.0	21.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	txr56xwlj97dek7	00c9kdugdptupkk	real	unsure	variant	cklza0z3kd8i9m9	fold_2
+21.0	0.6667	0.8	4074.1	0.0	6.0	0.6667	0.0	1.0	22.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	mqn5gdjlb9ngwb8	v4g5n1necm5fw6a	real	unsure	base		fold_2
+22.0	0.6818	0.8	4123.36	0.0	7.0	0.7143	0.0	1.0	23.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	tqp8zdd1zzdryh2	v2810jjxecdfnie	real	sure	variant	mqn5gdjlb9ngwb8	fold_2
+23.0	0.6957	1.0	4089.26	0.0	6.0	0.8333	0.0	2.0	24.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	4lqtz9rrcc7nckk	9oo0l4x73ql7ahv	real	sure	base		fold_2
+24.0	0.7083	1.0	4041.62	0.0	7.0	0.8571	0.0	2.0	25.0	1.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	hpzpglh5k3p5zpy	fl5auuw7nucko7p	real	sure	probe	4lqtz9rrcc7nckk	fold_2
+25.0	0.72	1.0	4006.44	0.0	4.0	0.25	0.0	2.0	26.0	1.0	0	1159c96be1d8f5218012	l3mfcgc18o171wq	r8iw8jbge82z39e	b8ghv0m7go6gje7	real	sure	base		fold_2
+26.0	0.6923	0.8	4046.73	0.0	5.0	0.8	1.0	1.0	27.0	0.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	o3fmpkvl70pomf7	c7bxwd2an5qcz8d	real	sure	base		fold_2
+27.0	0.7037	0.8	3982.44	0.0	6.0	0.8333	0.0	2.0	28.0	1.0	0	1159c96be1d8f5218012	l3mfcgc18o171wq	dx9s3r79a2e1aew	ff9jmhjhgq9gbcr	real	sure	probe	o3fmpkvl70pomf7	fold_2
+28.0	0.6786	0.6	3970.5	0.0	5.0	0.2	1.0	1.0	29.0	0.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	eif7qyds1xejfbp	ujkluf11k12iwyg	real	unsure	base		fold_2
+29.0	0.6897	0.6	3911.55	0.0	6.0	0.3333	0.0	1.0	30.0	1.0	0	1159c96be1d8f5218012	l3mfcgc18o171wq	95w38s26kajoxbo	dtfheksp0imur76	real	unsure	variant	eif7qyds1xejfbp	fold_2
+30.0	0.6667	0.4	3857.2	0.0	7.0	0.7143	1.0	2.0	31.0	0.0	1	1159c96be1d8f5218012	l3mfcgc18o171wq	dzemm2mx6mzkmrm	qk57jeiy517pthr	real	sure	base		fold_2
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	0	7064270825b751bf63dd	8434abrre9vhkm5	v8cymrzwi6f93e8	5wwntj9962ytupc	real	unsure	base		fold_2
+1.0	0.0	0.0	5375.0	0.0	0.0	0.0	0.0	1.0	2.0	0.0	1	7064270825b751bf63dd	8434abrre9vhkm5	9d5kzqvhnh2cnh1	x82nhq8q17sp19y	real	sure	base		fold_2
+2.0	0.5	0.5	3914.5	0.0	0.0	0.5	0.0	1.0	3.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	ioaj760k5chjx0w	0bi663p9myur3ls	real	sure	base		fold_2
+3.0	0.6667	0.6667	6220.33	0.0	0.0	0.6667	0.0	1.0	4.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	8c6jfd8g934gwne	1mwdzh5lqut7ud4	real	sure	base		fold_2
+4.0	0.75	0.75	5141.25	0.0	1.0	1.0	0.0	2.0	5.0	1.0	0	7064270825b751bf63dd	8434abrre9vhkm5	qg4yti0xaiaa34m	pntwvji48qm13vf	real	sure	base		fold_2
+5.0	0.6	0.6	4500.6	0.0	1.0	0.0	1.0	2.0	6.0	0.0	1	7064270825b751bf63dd	8434abrre9vhkm5	whx09u7um3mlm55	slpjrm9e3ite8iq	real	sure	base		fold_2
+6.0	0.6667	0.8	4085.83	0.0	1.0	1.0	0.0	2.0	7.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	dzemm2mx6mzkmrm	in2bldnbvd0yolh	real	sure	base		fold_2
+7.0	0.7143	0.8	3643.43	0.0	1.0	1.0	0.0	2.0	8.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	5nsfc24hr8tqv8r	wlpcfap5qb3u2gj	real	sure	base		fold_2
+8.0	0.75	0.8	3373.38	0.0	2.0	1.0	0.0	2.0	9.0	1.0	0	7064270825b751bf63dd	8434abrre9vhkm5	cuc0wqfme56jwce	q6duc5sgoby2vtn	real	sure	probe	5nsfc24hr8tqv8r	fold_2
+9.0	0.6667	0.6	3333.11	0.0	2.0	0.5	1.0	2.0	10.0	0.0	0	7064270825b751bf63dd	8434abrre9vhkm5	31xke7o7x3vabrs	qgf7kcgk13gyk4e	real	sure	base		fold_2
+10.0	0.6	0.6	3256.9	0.0	2.0	0.5	0.0	2.0	11.0	0.0	1	7064270825b751bf63dd	8434abrre9vhkm5	omgzgd5575xx0xt	xzps5cn9z5650ap	real	unsure	base		fold_2
+11.0	0.6364	0.6	3325.09	0.0	2.0	1.0	0.0	2.0	12.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	g123zid6cqmiodv	0jl9gjt14l4n8ut	real	sure	base		fold_2
+12.0	0.6667	0.6	3226.17	0.0	3.0	1.0	0.0	2.0	13.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	73eo17navmih4uj	plltmoxnb468cya	real	sure	probe	g123zid6cqmiodv	fold_2
+13.0	0.6923	0.6	3157.0	0.0	4.0	1.0	0.0	1.0	14.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	o3fmpkvl70pomf7	nrawbsmit4jwpcr	real	sure	base		fold_2
+14.0	0.7143	0.8	3059.21	0.0	5.0	1.0	0.0	2.0	15.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	dx9s3r79a2e1aew	p3pc1wy036rkja5	real	sure	probe	o3fmpkvl70pomf7	fold_2
+15.0	0.7333	1.0	3030.0	0.0	3.0	0.6667	0.0	1.0	16.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	cklza0z3kd8i9m9	itmuknhe4jxj8be	real	sure	base		fold_2
+16.0	0.75	1.0	2975.0	0.0	4.0	0.75	0.0	2.0	17.0	1.0	0	7064270825b751bf63dd	8434abrre9vhkm5	08335vezey8fc4w	pj47xeld7jkdcmc	real	sure	probe	cklza0z3kd8i9m9	fold_2
+17.0	0.7059	0.8	2902.94	0.0	3.0	0.6667	1.0	2.0	18.0	0.0	0	7064270825b751bf63dd	8434abrre9vhkm5	r8iw8jbge82z39e	lrgnfs06syg07cx	real	sure	base		fold_2
+18.0	0.6667	0.6	2953.78	0.0	4.0	0.5	2.0	1.0	19.0	0.0	1	7064270825b751bf63dd	8434abrre9vhkm5	eif7qyds1xejfbp	dz24zh40q659ljm	real	sure	base		fold_2
+19.0	0.6842	0.6	2939.37	0.0	5.0	0.6	0.0	2.0	20.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	oszdpobiazxq8jm	ld3h7cqmyv3811b	real	sure	probe	eif7qyds1xejfbp	fold_2
+20.0	0.7	0.6	2899.25	0.0	3.0	0.3333	2.0	1.0	21.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	mqn5gdjlb9ngwb8	2fvmks4kn3q1l8j	real	sure	base		fold_2
+21.0	0.7143	0.6	2858.9	0.0	4.0	0.5	0.0	2.0	22.0	1.0	0	7064270825b751bf63dd	8434abrre9vhkm5	c1nwe4nqecvz3b1	w07nwx3vddsjg5d	real	sure	probe	mqn5gdjlb9ngwb8	fold_2
+22.0	0.6818	0.6	2907.68	0.0	5.0	0.4	1.0	2.0	23.0	0.0	1	7064270825b751bf63dd	8434abrre9vhkm5	ahm3wyda4dwgoih	0kepqp28ltglxph	real	sure	base		fold_2
+23.0	0.6957	0.8	2898.96	0.0	6.0	0.5	0.0	2.0	24.0	1.0	0	7064270825b751bf63dd	8434abrre9vhkm5	1c4gibriwdnrrwo	qswvf11ct909dkq	real	sure	probe	ahm3wyda4dwgoih	fold_2
+24.0	0.6667	0.6	2840.38	0.0	6.0	1.0	0.0	1.0	25.0	0.0	1	7064270825b751bf63dd	8434abrre9vhkm5	2h0icoppfb3wp6r	oo089gs3g94iwa3	real	sure	base		fold_2
+25.0	0.68	0.6	2841.12	0.0	7.0	1.0	0.0	2.0	26.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	v2nfm7xsxp3ai7t	d3yrf0ta38vicsv	real	sure	base		fold_2
+26.0	0.6923	0.6	2851.62	0.0	5.0	0.6	1.0	2.0	27.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	4lqtz9rrcc7nckk	j32fc1nmbqruzlu	real	sure	base		fold_2
+27.0	0.7037	0.8	2808.0	0.0	6.0	0.6667	0.0	2.0	28.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	hpzpglh5k3p5zpy	u9h2xib7unmwtpi	real	sure	probe	4lqtz9rrcc7nckk	fold_2
+28.0	0.7143	0.8	2989.04	0.0	7.0	0.7143	0.0	1.0	29.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	gxqggr1h9yshk2f	asip4whu4bbb1fm	real	sure	base		fold_2
+29.0	0.7241	1.0	2958.07	0.0	6.0	0.6667	0.0	2.0	30.0	1.0	0	7064270825b751bf63dd	8434abrre9vhkm5	tgzdylumnwzzkt2	ac5vjn9dt55hycs	real	sure	base		fold_2
+30.0	0.7	0.8	2950.4	0.0	7.0	0.5714	1.0	1.0	31.0	0.0	1	7064270825b751bf63dd	8434abrre9vhkm5	419een12dv92v7t	qp1d8f0245i028q	real	sure	base		fold_2
+31.0	0.7097	0.8	2903.55	0.0	7.0	0.4286	1.0	1.0	32.0	1.0	1	7064270825b751bf63dd	8434abrre9vhkm5	9jz2k9vxg68tnj4	8rwfsia1b993cro	real	sure	base		fold_2
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	v8cymrzwi6f93e8	zat9dcw1muwxh7m	real	sure	base		fold_1
+1.0	1.0	1.0	9301.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	8c6jfd8g934gwne	mfibit15a9xd4ny	real	sure	base		fold_1
+2.0	0.5	0.5	5527.0	0.0	0.0	0.5	0.0	1.0	3.0	0.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	2h0icoppfb3wp6r	qw0hgg9011tu6ha	real	sure	base		fold_1
+3.0	0.6667	0.6667	4395.67	0.0	0.0	0.6667	0.0	1.0	4.0	1.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	419een12dv92v7t	4wteu75d3xny1a9	real	sure	base		fold_1
+4.0	0.75	0.75	3847.75	0.0	1.0	0.0	1.0	2.0	5.0	1.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	qg4yti0xaiaa34m	ug6va92ir9qwr7v	real	sure	base		fold_1
+5.0	0.6	0.6	3570.6	0.0	1.0	1.0	0.0	2.0	6.0	0.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	5nsfc24hr8tqv8r	f4wrg3fo69ev7ff	real	sure	base		fold_1
+6.0	0.5	0.4	3510.5	0.0	1.0	1.0	0.0	2.0	7.0	0.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	g123zid6cqmiodv	bb14tt15ebftlvq	real	sure	base		fold_1
+7.0	0.5714	0.6	3420.71	0.0	2.0	1.0	0.0	2.0	8.0	1.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	73eo17navmih4uj	97w1ypzr9njvqf9	real	unsure	probe	g123zid6cqmiodv	fold_1
+8.0	0.625	0.6	3310.38	0.0	1.0	1.0	0.0	2.0	9.0	1.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	whx09u7um3mlm55	ve1wjnnpyjby0jh	real	unsure	base		fold_1
+9.0	0.6667	0.6	3187.0	0.0	2.0	0.0	2.0	1.0	10.0	1.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	9jz2k9vxg68tnj4	knhlj7tqm4xaf50	real	sure	base		fold_1
+10.0	0.7	0.8	3281.6	0.0	3.0	1.0	0.0	1.0	11.0	1.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	o3fmpkvl70pomf7	2m5m48rxm5h8b86	real	sure	base		fold_1
+11.0	0.7273	1.0	3157.73	0.0	4.0	1.0	0.0	2.0	12.0	1.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	dx9s3r79a2e1aew	fhgn6243h3vyi96	real	sure	probe	o3fmpkvl70pomf7	fold_1
+12.0	0.75	1.0	3094.67	0.0	2.0	0.5	1.0	2.0	13.0	1.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	tgzdylumnwzzkt2	onf45drk3fhk06l	real	sure	base		fold_1
+13.0	0.6923	0.8	3192.15	0.0	3.0	0.3333	2.0	1.0	14.0	0.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	eif7qyds1xejfbp	qolv5l8v3idn8nd	real	sure	base		fold_1
+14.0	0.7143	0.8	3137.21	0.0	4.0	0.5	0.0	2.0	15.0	1.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	oszdpobiazxq8jm	34qji0u5m5kuw4s	real	sure	probe	eif7qyds1xejfbp	fold_1
+15.0	0.6667	0.6	3456.07	0.0	2.0	1.0	0.0	2.0	16.0	0.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	4lqtz9rrcc7nckk	sz24fr6t37m1t0c	real	sure	base		fold_1
+16.0	0.6875	0.6	3348.62	0.0	3.0	1.0	0.0	2.0	17.0	1.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	hpzpglh5k3p5zpy	csjnwg2fpsvp21j	real	sure	probe	4lqtz9rrcc7nckk	fold_1
+17.0	0.6471	0.4	3508.12	0.0	4.0	0.75	1.0	1.0	18.0	0.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	gxqggr1h9yshk2f	gg8dyvzqq5n3kau	real	sure	base		fold_1
+18.0	0.6667	0.6	3392.11	0.0	3.0	0.3333	0.0	2.0	19.0	1.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	31xke7o7x3vabrs	6cnyx5qbdy3nuu7	real	sure	base		fold_1
+19.0	0.6316	0.4	3396.0	0.0	5.0	1.0	0.0	2.0	20.0	0.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	dzemm2mx6mzkmrm	d1kj3dloe1yjtsq	real	sure	base		fold_1
+20.0	0.65	0.6	3337.15	0.0	4.0	0.25	1.0	1.0	21.0	1.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	mqn5gdjlb9ngwb8	rs47usaq2npmnlb	real	sure	base		fold_1
+21.0	0.6667	0.6	3291.95	0.0	5.0	0.4	0.0	2.0	22.0	1.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	c1nwe4nqecvz3b1	f6ui6s87p7ye4zv	real	sure	probe	mqn5gdjlb9ngwb8	fold_1
+22.0	0.6364	0.6	3231.68	0.0	6.0	1.0	0.0	1.0	23.0	0.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	9d5kzqvhnh2cnh1	z6aki6cbicbm2sj	real	sure	base		fold_1
+23.0	0.6522	0.6	3151.09	0.0	5.0	0.4	1.0	1.0	24.0	1.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	ioaj760k5chjx0w	ljigcf7sk8wvhm9	real	sure	base		fold_1
+24.0	0.625	0.6	3241.38	0.0	5.0	0.8	0.0	1.0	25.0	0.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	cklza0z3kd8i9m9	y0qslcokmzvc7w8	real	sure	base		fold_1
+25.0	0.64	0.6	3196.16	0.0	6.0	0.8333	0.0	2.0	26.0	1.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	08335vezey8fc4w	hjafsxp68nl7ozn	real	guess	probe	cklza0z3kd8i9m9	fold_1
+26.0	0.6154	0.4	3182.15	0.0	7.0	0.7143	1.0	2.0	27.0	0.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	omgzgd5575xx0xt	9bswu3kbmbx5ieo	real	sure	base		fold_1
+27.0	0.5926	0.4	3138.59	0.0	6.0	0.3333	2.0	2.0	28.0	0.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	r8iw8jbge82z39e	yuovgjmmk4ouysn	real	sure	base		fold_1
+28.0	0.5714	0.2	3136.43	0.0	6.0	0.3333	1.0	2.0	29.0	0.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	ahm3wyda4dwgoih	ufi7e9wnxmb02oj	real	sure	base		fold_1
+29.0	0.5862	0.4	3252.28	0.0	7.0	0.4286	0.0	2.0	30.0	1.0	0	1bca9f03173d8ccced2f	783dxdi06m3ivcy	1c4gibriwdnrrwo	ohz0wka94g74jjy	real	sure	probe	ahm3wyda4dwgoih	fold_1
+30.0	0.5667	0.2	3187.1	0.0	7.0	1.0	0.0	2.0	31.0	0.0	1	1bca9f03173d8ccced2f	783dxdi06m3ivcy	v2nfm7xsxp3ai7t	kqdzc73oouah00v	real	sure	base		fold_1
+0.0	0.5	0.5	25000.0	0.0	0.0	0.5	0.0	1.0	1.0	0.5	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	2h0icoppfb3wp6r	9a28983czx9s1bh	real	sure	base		fold_4
+1.0	1.0	1.0	5363.0	0.0	0.0	1.0	0.0	1.0	2.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	v8cymrzwi6f93e8	o0ix9xoick311i4	real	sure	base		fold_4
+2.0	1.0	1.0	4273.5	0.0	0.0	1.0	0.0	1.0	3.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	419een12dv92v7t	ohfiplddg2scqnd	real	sure	base		fold_4
+3.0	1.0	1.0	3382.0	0.0	0.0	1.0	0.0	1.0	4.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	8c6jfd8g934gwne	xjp068tenyj5s1f	real	sure	base		fold_4
+4.0	1.0	1.0	3032.0	0.0	1.0	1.0	0.0	2.0	5.0	1.0	0	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	tgzdylumnwzzkt2	68afmtgnvva4xav	real	sure	base		fold_4
+5.0	0.8	0.8	2918.0	0.0	1.0	1.0	0.0	2.0	6.0	0.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	v2nfm7xsxp3ai7t	yobbu6j9ctxuq9y	real	sure	base		fold_4
+6.0	0.8333	0.8	2650.83	0.0	1.0	1.0	0.0	2.0	7.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	whx09u7um3mlm55	54bbdrte2y9tkqn	real	sure	base		fold_4
+7.0	0.8571	0.8	2419.29	0.0	1.0	1.0	0.0	2.0	8.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	qg4yti0xaiaa34m	evzp2jhwnys6les	real	sure	base		fold_4
+8.0	0.875	0.8	2467.88	0.0	2.0	1.0	0.0	1.0	9.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	cklza0z3kd8i9m9	hcp1rp5mu8g7fng	real	sure	base		fold_4
+9.0	0.8889	0.8	2478.78	0.0	3.0	1.0	0.0	2.0	10.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	08335vezey8fc4w	hc5mqvg7vd9fqmg	real	sure	probe	cklza0z3kd8i9m9	fold_4
+10.0	0.9	1.0	2525.9	0.0	2.0	1.0	0.0	1.0	11.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	9d5kzqvhnh2cnh1	v9nn8k9j7lw04de	real	sure	base		fold_4
+11.0	0.9091	1.0	2416.09	0.0	2.0	0.5	1.0	2.0	12.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	r8iw8jbge82z39e	737nf0ggdzwdjhp	real	sure	base		fold_4
+12.0	0.9167	1.0	2574.5	0.0	3.0	1.0	0.0	2.0	13.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	dzemm2mx6mzkmrm	h9qjktiiihxviw7	real	sure	base		fold_4
+13.0	0.9231	1.0	2481.08	0.0	4.0	1.0	0.0	2.0	14.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	4lqtz9rrcc7nckk	bome0q8nyst7hoy	real	sure	base		fold_4
+14.0	0.9286	1.0	2400.29	0.0	5.0	1.0	0.0	2.0	15.0	1.0	0	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	hpzpglh5k3p5zpy	y9cbf8u9a0gmgxl	real	sure	probe	4lqtz9rrcc7nckk	fold_4
+15.0	0.8667	0.8	2409.0	0.0	2.0	1.0	0.0	1.0	16.0	0.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	mqn5gdjlb9ngwb8	l6kh3hn6lqeslk6	real	sure	base		fold_4
+16.0	0.875	0.8	2487.19	0.0	3.0	1.0	0.0	2.0	17.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	c1nwe4nqecvz3b1	nf5nbgxjse0e1wv	real	sure	probe	mqn5gdjlb9ngwb8	fold_4
+17.0	0.8824	0.8	2519.29	0.0	3.0	0.6667	0.0	1.0	18.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	ioaj760k5chjx0w	2oi4bjz0tgp6gmh	real	sure	base		fold_4
+18.0	0.8889	0.8	2538.61	0.0	4.0	1.0	0.0	2.0	19.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	31xke7o7x3vabrs	s9tedgmk4elnldr	real	sure	base		fold_4
+19.0	0.8947	0.8	2643.0	0.0	6.0	0.8333	1.0	1.0	20.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	gxqggr1h9yshk2f	0l49vxpr87xs2n7	real	sure	base		fold_4
+20.0	0.9	1.0	2562.15	0.0	4.0	1.0	0.0	2.0	21.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	g123zid6cqmiodv	j9yj0q43vb7f7ca	real	sure	base		fold_4
+21.0	0.9048	1.0	2545.0	0.0	5.0	1.0	0.0	2.0	22.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	73eo17navmih4uj	tejjbo3dod9ump0	real	sure	probe	g123zid6cqmiodv	fold_4
+22.0	0.9091	1.0	2562.95	0.0	6.0	1.0	0.0	1.0	23.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	o3fmpkvl70pomf7	yvhhm41ss55rhee	real	sure	base		fold_4
+23.0	0.913	1.0	2542.35	0.0	7.0	1.0	0.0	2.0	24.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	dx9s3r79a2e1aew	l33lvudgpf6nv2i	real	sure	probe	o3fmpkvl70pomf7	fold_4
+24.0	0.9167	1.0	2567.46	0.0	5.0	1.0	0.0	1.0	25.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	9jz2k9vxg68tnj4	p539a51n4j8kuew	real	sure	base		fold_4
+25.0	0.92	1.0	2679.76	0.0	4.0	0.75	0.0	2.0	26.0	1.0	0	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	5nsfc24hr8tqv8r	wki8surkaretgue	real	sure	base		fold_4
+26.0	0.8846	0.8	2661.85	0.0	7.0	0.8571	0.0	2.0	27.0	0.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	omgzgd5575xx0xt	aupwwp6b0ryghjh	real	sure	base		fold_4
+27.0	0.8889	0.8	2720.74	0.0	6.0	1.0	0.0	2.0	28.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	ahm3wyda4dwgoih	oine99p4wo1hp2e	real	sure	base		fold_4
+28.0	0.8929	0.8	2746.57	0.0	7.0	1.0	0.0	2.0	29.0	1.0	1	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	1c4gibriwdnrrwo	sbo35mrp309tkty	real	sure	probe	ahm3wyda4dwgoih	fold_4
+29.0	0.8966	0.8	2721.9	0.0	5.0	0.6	1.0	1.0	30.0	1.0	0	ad94c9f6a479fc370e66	fpz3hvp5bh4uxza	eif7qyds1xejfbp	qehza7higfzocxh	real	sure	base		fold_4

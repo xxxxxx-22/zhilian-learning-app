@@ -2,7 +2,14 @@ node_modules/
 .expo/
 dist/
 dist-web/
-.zhilian/
+.zhilian/*
+!.zhilian/study/
+.zhilian/study/*
+!.zhilian/study/model.pkcls
+!.zhilian/study/model.pkl
+!.zhilian/study/training_data.csv
+!.zhilian/study/training_data.tab
+!.zhilian/study/metrics.json
 .venv/
 __pycache__/
 *.pyc

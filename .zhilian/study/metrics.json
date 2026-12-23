@@ -1,0 +1,700 @@
+{
+  "dataset_source": "real",
+  "orange_version": "3.41.0",
+  "scikit_learn_version": "1.7.2",
+  "fold_count": 5,
+  "selected_orange": {
+    "condition": "all_11",
+    "learner": "orange_logistic",
+    "feature_count": 11,
+    "metrics": {
+      "auc": 0.7430271216097987,
+      "f1": 0.796044499381953,
+      "log_loss": 0.5768520237379486,
+      "brier": 0.19300020757670552,
+      "confusion_tn_fp_fn_tp": [
+        119,
+        106,
+        59,
+        322
+      ]
+    },
+    "beats_both_baselines_brier": true,
+    "model_path": ".zhilian\\study\\model.pkcls"
+  },
+  "selected_sklearn": {
+    "condition": "all_11",
+    "learner": "sklearn_logistic",
+    "feature_count": 11,
+    "metrics": {
+      "auc": 0.7430271216097987,
+      "f1": 0.796044499381953,
+      "log_loss": 0.5768520237379613,
+      "brier": 0.1930002075767098,
+      "confusion_tn_fp_fn_tp": [
+        119,
+        106,
+        59,
+        322
+      ]
+    },
+    "beats_both_baselines_brier": true,
+    "model_path": ".zhilian\\study\\model.pkl"
+  },
+  "conditions": {
+    "all_11": {
+      "tab_path": ".zhilian\\study\\training_data.tab",
+      "feature_count": 11,
+      "attempt_count": 606,
+      "participant_count": 20,
+      "fold_count": 5,
+      "scores": {
+        "prevalence": {
+          "auc": 0.4189967920676582,
+          "f1": 0.7720364741641338,
+          "log_loss": 0.6684921417502017,
+          "brier": 0.2374943072073978,
+          "confusion_tn_fp_fn_tp": [
+            0,
+            225,
+            0,
+            381
+          ]
+        },
+        "difficulty_only": {
+          "auc": 0.5828638086905803,
+          "f1": 0.7065727699530516,
+          "log_loss": 0.6356792964117061,
+          "brier": 0.22226697481638819,
+          "confusion_tn_fp_fn_tp": [
+            55,
+            170,
+            80,
+            301
+          ]
+        },
+        "orange_logistic": {
+          "auc": 0.7430271216097987,
+          "f1": 0.796044499381953,
+          "log_loss": 0.5768520237379486,
+          "brier": 0.19300020757670552,
+          "confusion_tn_fp_fn_tp": [
+            119,
+            106,
+            59,
+            322
+          ]
+        },
+        "orange_tree": {
+          "auc": 0.683312919218431,
+          "f1": 0.7506297229219143,
+          "log_loss": 1.5860807212686934,
+          "brier": 0.22854058493497167,
+          "confusion_tn_fp_fn_tp": [
+            110,
+            115,
+            83,
+            298
+          ]
+        },
+        "orange_naive_bayes": {
+          "auc": 0.7137766112569262,
+          "f1": 0.7436918990703851,
+          "log_loss": 0.7148330323480521,
+          "brier": 0.22676457811501544,
+          "confusion_tn_fp_fn_tp": [
+            133,
+            92,
+            101,
+            280
+          ]
+        },
+        "sklearn_logistic": {
+          "auc": 0.7430271216097987,
+          "f1": 0.796044499381953,
+          "log_loss": 0.5768520237379613,
+          "brier": 0.1930002075767098,
+          "confusion_tn_fp_fn_tp": [
+            119,
+            106,
+            59,
+            322
+          ]
+        },
+        "sklearn_tree": {
+          "auc": 0.6921143190434529,
+          "f1": 0.7801778907242694,
+          "log_loss": 1.2985900013999996,
+          "brier": 0.21819257494291222,
+          "confusion_tn_fp_fn_tp": [
+            126,
+            99,
+            74,
+            307
+          ]
+        },
+        "sklearn_naive_bayes": {
+          "auc": 0.6955030621172353,
+          "f1": 0.7503201024327785,
+          "log_loss": 0.6525375902003886,
+          "brier": 0.21812823787525154,
+          "confusion_tn_fp_fn_tp": [
+            118,
+            107,
+            88,
+            293
+          ]
+        }
+      },
+      "best_orange": "orange_logistic",
+      "best_sklearn": "sklearn_logistic",
+      "best_orange_beats_baselines_brier": true,
+      "best_sklearn_beats_baselines_brier": true
+    },
+    "all_ext": {
+      "tab_path": ".zhilian\\study\\training_data_ext.tab",
+      "feature_count": 19,
+      "attempt_count": 606,
+      "participant_count": 20,
+      "fold_count": 5,
+      "scores": {
+        "prevalence": {
+          "auc": 0.4189967920676582,
+          "f1": 0.7720364741641338,
+          "log_loss": 0.6684921417502017,
+          "brier": 0.2374943072073978,
+          "confusion_tn_fp_fn_tp": [
+            0,
+            225,
+            0,
+            381
+          ]
+        },
+        "difficulty_only": {
+          "auc": 0.5828638086905803,
+          "f1": 0.7065727699530516,
+          "log_loss": 0.6356792964117061,
+          "brier": 0.22226697481638819,
+          "confusion_tn_fp_fn_tp": [
+            55,
+            170,
+            80,
+            301
+          ]
+        },
+        "orange_logistic": {
+          "auc": 0.7236862058909304,
+          "f1": 0.7717528373266078,
+          "log_loss": 0.6090399243244303,
+          "brier": 0.20305956375595302,
+          "confusion_tn_fp_fn_tp": [
+            119,
+            106,
+            75,
+            306
+          ]
+        },
+        "orange_tree": {
+          "auc": 0.6757072032662583,
+          "f1": 0.751269035532995,
+          "log_loss": 1.9311690735025822,
+          "brier": 0.23305041243882968,
+          "confusion_tn_fp_fn_tp": [
+            114,
+            111,
+            85,
+            296
+          ]
+        },
+        "orange_naive_bayes": {
+          "auc": 0.6867191601049869,
+          "f1": 0.6931818181818182,
+          "log_loss": 0.8960182101855096,
+          "brier": 0.2629056541888103,
+          "confusion_tn_fp_fn_tp": [
+            146,
+            79,
+            137,
+            244
+          ]
+        },
+        "sklearn_logistic": {
+          "auc": 0.7236862058909304,
+          "f1": 0.7717528373266078,
+          "log_loss": 0.6090399243244343,
+          "brier": 0.20305956375595133,
+          "confusion_tn_fp_fn_tp": [
+            119,
+            106,
+            75,
+            306
+          ]
+        },
+        "sklearn_tree": {
+          "auc": 0.6749139690871975,
+          "f1": 0.7746835443037975,
+          "log_loss": 1.8717683782555703,
+          "brier": 0.22722956249797938,
+          "confusion_tn_fp_fn_tp": [
+            122,
+            103,
+            75,
+            306
+          ]
+        },
+        "sklearn_naive_bayes": {
+          "auc": 0.683697871099446,
+          "f1": 0.7341115434500648,
+          "log_loss": 0.7119587030096354,
+          "brier": 0.23021669864335148,
+          "confusion_tn_fp_fn_tp": [
+            118,
+            107,
+            98,
+            283
+          ]
+        }
+      },
+      "best_orange": "orange_logistic",
+      "best_sklearn": "sklearn_logistic",
+      "best_orange_beats_baselines_brier": true,
+      "best_sklearn_beats_baselines_brier": true
+    },
+    "base_11": {
+      "tab_path": ".zhilian\\study\\training_data_base.tab",
+      "feature_count": 11,
+      "attempt_count": 504,
+      "participant_count": 20,
+      "fold_count": 5,
+      "scores": {
+        "prevalence": {
+          "auc": 0.3958173739849854,
+          "f1": 0.7781818181818182,
+          "log_loss": 0.6666772807572096,
+          "brier": 0.236491846985486,
+          "confusion_tn_fp_fn_tp": [
+            0,
+            183,
+            0,
+            321
+          ]
+        },
+        "difficulty_only": {
+          "auc": 0.6087789183392064,
+          "f1": 0.679549114331723,
+          "log_loss": 0.6193695458823616,
+          "brier": 0.21454412316827856,
+          "confusion_tn_fp_fn_tp": [
+            94,
+            89,
+            110,
+            211
+          ]
+        },
+        "orange_logistic": {
+          "auc": 0.7505575132356196,
+          "f1": 0.7876106194690266,
+          "log_loss": 0.567610902790855,
+          "brier": 0.1879604475733373,
+          "confusion_tn_fp_fn_tp": [
+            93,
+            90,
+            54,
+            267
+          ]
+        },
+        "orange_tree": {
+          "auc": 0.6934698602386667,
+          "f1": 0.7798165137614679,
+          "log_loss": 2.298660272539501,
+          "brier": 0.2226259281518306,
+          "confusion_tn_fp_fn_tp": [
+            105,
+            78,
+            66,
+            255
+          ]
+        },
+        "orange_naive_bayes": {
+          "auc": 0.7398413427982907,
+          "f1": 0.7571884984025559,
+          "log_loss": 0.6948320237835267,
+          "brier": 0.212076847420826,
+          "confusion_tn_fp_fn_tp": [
+            115,
+            68,
+            84,
+            237
+          ]
+        },
+        "sklearn_logistic": {
+          "auc": 0.7505575132356196,
+          "f1": 0.7876106194690266,
+          "log_loss": 0.5676109027908548,
+          "brier": 0.18796044757333716,
+          "confusion_tn_fp_fn_tp": [
+            93,
+            90,
+            54,
+            267
+          ]
+        },
+        "sklearn_tree": {
+          "auc": 0.7019730010384215,
+          "f1": 0.7840735068912711,
+          "log_loss": 1.63404699604911,
+          "brier": 0.2202431175285846,
+          "confusion_tn_fp_fn_tp": [
+            107,
+            76,
+            65,
+            256
+          ]
+        },
+        "sklearn_naive_bayes": {
+          "auc": 0.7179749076485709,
+          "f1": 0.7701674277016742,
+          "log_loss": 0.6349422240773562,
+          "brier": 0.2060588864653533,
+          "confusion_tn_fp_fn_tp": [
+            100,
+            83,
+            68,
+            253
+          ]
+        }
+      },
+      "best_orange": "orange_logistic",
+      "best_sklearn": "sklearn_logistic",
+      "best_orange_beats_baselines_brier": true,
+      "best_sklearn_beats_baselines_brier": true
+    },
+    "base_ext": {
+      "tab_path": ".zhilian\\study\\training_data_base_ext.tab",
+      "feature_count": 19,
+      "attempt_count": 504,
+      "participant_count": 20,
+      "fold_count": 5,
+      "scores": {
+        "prevalence": {
+          "auc": 0.3958173739849854,
+          "f1": 0.7781818181818182,
+          "log_loss": 0.6666772807572096,
+          "brier": 0.236491846985486,
+          "confusion_tn_fp_fn_tp": [
+            0,
+            183,
+            0,
+            321
+          ]
+        },
+        "difficulty_only": {
+          "auc": 0.6087789183392064,
+          "f1": 0.679549114331723,
+          "log_loss": 0.6193695458823616,
+          "brier": 0.21454412316827856,
+          "confusion_tn_fp_fn_tp": [
+            94,
+            89,
+            110,
+            211
+          ]
+        },
+        "orange_logistic": {
+          "auc": 0.7456888480329569,
+          "f1": 0.800599700149925,
+          "log_loss": 0.5890437826751299,
+          "brier": 0.1917441853857533,
+          "confusion_tn_fp_fn_tp": [
+            104,
+            79,
+            54,
+            267
+          ]
+        },
+        "orange_tree": {
+          "auc": 0.690354595441159,
+          "f1": 0.7798165137614679,
+          "log_loss": 2.3611614026720975,
+          "brier": 0.22099465657757913,
+          "confusion_tn_fp_fn_tp": [
+            105,
+            78,
+            66,
+            255
+          ]
+        },
+        "orange_naive_bayes": {
+          "auc": 0.7141361523926255,
+          "f1": 0.7221297836938436,
+          "log_loss": 0.8625941317478495,
+          "brier": 0.2453423349722851,
+          "confusion_tn_fp_fn_tp": [
+            120,
+            63,
+            104,
+            217
+          ]
+        },
+        "sklearn_logistic": {
+          "auc": 0.7456888480329569,
+          "f1": 0.800599700149925,
+          "log_loss": 0.5890437826751326,
+          "brier": 0.19174418538575366,
+          "confusion_tn_fp_fn_tp": [
+            104,
+            79,
+            54,
+            267
+          ]
+        },
+        "sklearn_tree": {
+          "auc": 0.7001770423710059,
+          "f1": 0.7901990811638591,
+          "log_loss": 1.7599824285653773,
+          "brier": 0.21714683993367043,
+          "confusion_tn_fp_fn_tp": [
+            109,
+            74,
+            63,
+            258
+          ]
+        },
+        "sklearn_naive_bayes": {
+          "auc": 0.704577566688797,
+          "f1": 0.7507692307692307,
+          "log_loss": 0.6971536166937776,
+          "brier": 0.2183445906536806,
+          "confusion_tn_fp_fn_tp": [
+            98,
+            85,
+            77,
+            244
+          ]
+        }
+      },
+      "best_orange": "orange_logistic",
+      "best_sklearn": "sklearn_logistic",
+      "best_orange_beats_baselines_brier": true,
+      "best_sklearn_beats_baselines_brier": true
+    }
+  },
+  "analysis": {
+    "formal_attempt_count": 606,
+    "participant_count": 20,
+    "session_count": 21,
+    "missing_confidence_count": 0,
+    "by_role": {
+      "base": {
+        "count": 504,
+        "correct": 321,
+        "accuracy": 0.6369,
+        "avg_time_ms": 10261.5,
+        "hint_rate": 0.0278
+      },
+      "variant": {
+        "count": 31,
+        "correct": 18,
+        "accuracy": 0.5806,
+        "avg_time_ms": 8295.3,
+        "hint_rate": 0.0323
+      },
+      "probe": {
+        "count": 71,
+        "correct": 42,
+        "accuracy": 0.5915,
+        "avg_time_ms": 8610.6,
+        "hint_rate": 0.0141
+      }
+    },
+    "by_confidence": {
+      "guess": {
+        "count": 36,
+        "correct": 4,
+        "accuracy": 0.1111,
+        "avg_time_ms": 12378.3,
+        "hint_rate": 0.0833
+      },
+      "unsure": {
+        "count": 227,
+        "correct": 116,
+        "accuracy": 0.511,
+        "avg_time_ms": 11244.5,
+        "hint_rate": 0.0132
+      },
+      "sure": {
+        "count": 343,
+        "correct": 261,
+        "accuracy": 0.7609,
+        "avg_time_ms": 8869.2,
+        "hint_rate": 0.0292
+      }
+    },
+    "by_role_confidence": {
+      "base": {
+        "guess": {
+          "count": 35,
+          "correct": 4,
+          "accuracy": 0.1143,
+          "avg_time_ms": 12651.1,
+          "hint_rate": 0.0857
+        },
+        "unsure": {
+          "count": 184,
+          "correct": 94,
+          "accuracy": 0.5109,
+          "avg_time_ms": 11784.4,
+          "hint_rate": 0.0109
+        },
+        "sure": {
+          "count": 285,
+          "correct": 223,
+          "accuracy": 0.7825,
+          "avg_time_ms": 8984.7,
+          "hint_rate": 0.0316
+        }
+      },
+      "variant": {
+        "guess": {
+          "count": 0,
+          "correct": 0,
+          "accuracy": null,
+          "avg_time_ms": null,
+          "hint_rate": null
+        },
+        "unsure": {
+          "count": 27,
+          "correct": 14,
+          "accuracy": 0.5185,
+          "avg_time_ms": 8059.8,
+          "hint_rate": 0.0
+        },
+        "sure": {
+          "count": 4,
+          "correct": 4,
+          "accuracy": 1.0,
+          "avg_time_ms": 9884.8,
+          "hint_rate": 0.25
+        }
+      },
+      "probe": {
+        "guess": {
+          "count": 1,
+          "correct": 0,
+          "accuracy": 0.0,
+          "avg_time_ms": 2832.0,
+          "hint_rate": 0.0
+        },
+        "unsure": {
+          "count": 16,
+          "correct": 8,
+          "accuracy": 0.5,
+          "avg_time_ms": 10410.0,
+          "hint_rate": 0.0625
+        },
+        "sure": {
+          "count": 54,
+          "correct": 34,
+          "accuracy": 0.6296,
+          "avg_time_ms": 8184.4,
+          "hint_rate": 0.0
+        }
+      }
+    },
+    "paired_followups": {
+      "guess_correct_to_variant": {
+        "count": 2,
+        "correct": 2,
+        "accuracy": 1.0,
+        "avg_time_ms": 14805.0,
+        "hint_rate": 0.5
+      },
+      "sure_correct_to_probe": {
+        "count": 71,
+        "correct": 42,
+        "accuracy": 0.5915,
+        "avg_time_ms": 8610.6,
+        "hint_rate": 0.0141
+      },
+      "unsure_correct_to_variant": {
+        "count": 29,
+        "correct": 16,
+        "accuracy": 0.5517,
+        "avg_time_ms": 7846.3,
+        "hint_rate": 0.0
+      }
+    },
+    "paired_by_kp": {
+      "classical_prob": {
+        "probe": {
+          "count": 12,
+          "correct": 7,
+          "accuracy": 0.5833,
+          "avg_time_ms": 14544.1,
+          "hint_rate": 0.0
+        },
+        "variant": {
+          "count": 6,
+          "correct": 3,
+          "accuracy": 0.5,
+          "avg_time_ms": 6338.2,
+          "hint_rate": 0.0
+        }
+      },
+      "conditional_prob": {
+        "probe": {
+          "count": 18,
+          "correct": 9,
+          "accuracy": 0.5,
+          "avg_time_ms": 8070.3,
+          "hint_rate": 0.0
+        },
+        "variant": {
+          "count": 9,
+          "correct": 7,
+          "accuracy": 0.7778,
+          "avg_time_ms": 9469.1,
+          "hint_rate": 0.1111
+        }
+      },
+      "expectation_variance": {
+        "probe": {
+          "count": 20,
+          "correct": 13,
+          "accuracy": 0.65,
+          "avg_time_ms": 6565.5,
+          "hint_rate": 0.05
+        },
+        "variant": {
+          "count": 9,
+          "correct": 4,
+          "accuracy": 0.4444,
+          "avg_time_ms": 6793.0,
+          "hint_rate": 0.0
+        }
+      },
+      "independence": {
+        "probe": {
+          "count": 21,
+          "correct": 13,
+          "accuracy": 0.619,
+          "avg_time_ms": 7630.8,
+          "hint_rate": 0.0
+        },
+        "variant": {
+          "count": 7,
+          "correct": 4,
+          "accuracy": 0.5714,
+          "avg_time_ms": 10395.0,
+          "hint_rate": 0.0
+        }
+      }
+    },
+    "paired_unmatched_count": 0,
+    "quality_flags": {
+      "fast_users_avg_under_5s": 5,
+      "uniform_confidence_users": 4,
+      "multi_session_users": 1
+    }
+  }
+}
