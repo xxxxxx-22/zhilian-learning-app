@@ -4,7 +4,7 @@
 
 # 知练开发、部署与实验指南（Development & Operations Guide）
 
-本文档汇总**本地环境搭建、Android 真机 APK 编译、局域网联调、课程正式试用数据采集，以及 Orange 模型评估与闭环上线**的操作命令。练习流程、界面截图与题库说明见 [README.md](README.md)（[English](README.en.md)）。
+本文档汇总 `v1.2.0` 的**本地环境搭建、Android 真机 APK 编译、局域网联调、课程正式试用数据采集，以及 Orange / scikit-learn 模型评估与三层混合推荐上线**操作命令。练习流程、界面截图、阶段 2 实测结果与题库说明见 [README.md](README.md)（[English](README.en.md)）。
 
 ---
 
@@ -13,7 +13,7 @@
 1. [Windows 本地联调](#1-windows-本地联调)
 2. [Android 真机 APK 打包与局域网联调](#2-android-真机-apk-打包与局域网联调)
 3. [正式试用与数据采集](#3-正式试用与数据采集)
-4. [Orange 离线评估与闭环接入](#4-orange-离线评估与闭环接入)
+4. [离线消融评估与三层混合推荐接入](#4-离线消融评估与三层混合推荐接入)
 5. [自动化检查与测试](#5-自动化检查与测试)
 
 ---
@@ -31,8 +31,8 @@ python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' serve
 ```
 
 - 初始化会在项目下的 `.zhilian/pb_data` 中创建公开题库（12 道主干题、8 道备选追问）、正式题库（24 道主干题、16 道备选追问）和测试账号 `DEMO-2026`。
-- PocketBase 仅监听回环地址 `127.0.0.1:18090`，FastAPI 默认监听 `127.0.0.1:8000`。
-- `.zhilian/` 包含服务凭据与个人试用码，已在 `.gitignore` 中排除，请保留在本机。
+- PocketBase 仅监听回环地址 `127.0.0.1:18090`，FastAPI 默认监听 `127.0.0.1:8000`（未设置 `ZHILIAN_MODE` 时默认运行 `collect_only` 采集模式；如需直接加载仓库内置的阶段 2 模型体验三层混合推荐，见 [第 4 节](#4-离线消融评估与三层混合推荐接入)）。
+- `.zhilian/` 下的运行时数据库（`pb_data`）、服务凭据（`service.json`）与个人试用码（`pilot-codes.json`）已在 `.gitignore` 中排除，请保留在本机；仅 `.zhilian/study/` 下的 5 个阶段 2 匿名公开复现产物（`training_data.csv`/`.tab`、`model.pkcls`/`model.pkl`、`metrics.json`）随仓库追踪。
 
 ### 启动前端 Web 预览
 
@@ -87,7 +87,7 @@ npm run web -- --localhost
    .\gradlew.bat assembleRelease --no-daemon '-PreactNativeArchitectures=arm64-v8a,armeabi-v7a'
    ```
 
-   编译产物位于 `android\app\build\outputs\apk\release\app-release.apk`，可使用 `apksigner` 校验签名后直接拷贝至手机安装（或通过 `adb install -r` 安装）：
+   编译产物位于 `android\app\build\outputs\apk\release\app-release.apk`（当前清单版本 `1.2.0`，`versionCode: 5`；预编译签名包亦可在 [GitHub Releases](https://github.com/xxxxxx-22/zhilian-learning-app/releases/tag/zhilian_v1.2.0) 直接下载 `zhilian-v1.2.0-release.apk`），可使用 `apksigner` 校验签名后直接拷贝至手机安装（或通过 `adb install -r` 安装）：
 
    ```powershell
    & 'D:\Android\android-sdk\build-tools\36.0.0\apksigner.bat' verify --print-certs android\app\build\outputs\apk\release\app-release.apk
@@ -118,33 +118,61 @@ eas build -p android --profile preview
 
 ## 3. 正式试用与数据采集
 
-数据库初始化后，项目维护者可生成 12 个独立试用码（重复运行会保留同一批试用码，请勿公开共享整个试用码文件）：
+数据库初始化后，项目维护者可生成独立试用码（重复运行会保留同一批试用码；若后续需在不改动既有账号与作答记录的前提下增量扩容，可加上 `--append` 参数，范围 `1–100`）：
 
 ```powershell
+# 首次生成 12 个独立试用码
 python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' issue --count 12
+
+# 保留原有试用码并安全追加扩容至 20 个
+python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' issue --count 20 --append
 ```
 
-- 将 `.zhilian/pilot-codes.json` 中的试用码分别私下发放给参加者（1 人对应 1 码，每轮 24 道主干题及最多 8 道追问）。
-- 参加者无需填写姓名、学号或邮箱；App 在线阶段记录答对情况、作答耗时（含切后台暂停剔除）、是否查看提示及选项切换次数。
-- 正式数据采集阶段后端默认运行 `collect_only` 模式，按「知识点 × 难度」均衡覆盖选题；**本地错题重练与收藏操作不会写入后端 `attempts` 表，确保实验样本纯净**。
-- 网页端跨域访问需将前端来源写入 `ZHILIAN_CORS_ORIGINS`；公网远程试用建议配置 HTTPS 反向代理，PocketBase 始终保留在服务端回环地址 `127.0.0.1:18090`。
+- 将 `.zhilian/pilot-codes.json` 中的试用码分别私下发放给参加者（请勿公开共享整个试用码文件；1 人对应 1 码，每轮 24 道主干题及最多 8 道配对追问）。
+- 参加者无需填写姓名、学号或邮箱；App 在线阶段记录作答正误、**必填三档把握度 `confidence`（`guess` / `unsure` / `sure`，空值或旧客户端缺省会被后端 `422` 拦截）**、题目角色 `item_role`（`base` / `variant` / `probe`）与配对锚题 `anchor_question_id`、有效作答耗时（切后台暂停自动剔除）、是否查看提示及选项切换次数。
+- 正式数据采集阶段后端默认运行 `collect_only` 模式，按「知识点 × 难度」均衡覆盖主干题（前 4 题避开锚题，第 5 题起答对锚题按信心触发非链式变式/反例探针）；**本地错题重练与收藏操作不会写入后端 `attempts` 表，确保实验样本纯净**。
+- 网页端跨域访问需将前端来源写入 `ZHILIAN_CORS_ORIGINS`；若已执行 `npx expo export -p web --output-dir dist-web`（或设置 `ZHILIAN_WEB_DIR`），FastAPI 会自动同源托管静态 Web 端；PocketBase 始终保留在服务端回环地址 `127.0.0.1:18090`。
 
 <p align="right">(<a href="#dev-top">返回顶部</a>)</p>
 
 ---
 
-## 4. Orange 离线评估与闭环接入
+## 4. 离线消融评估与三层混合推荐接入
 
-模型训练与线上推理基于 Orange 3.41.0 与 scikit-learn 1.7.2。导出前请确保本项目 PocketBase 正在运行：
+模型训练与线上推理基于 **Orange `3.41.0`** 与 **scikit-learn `1.7.2`**。仓库 `.zhilian/study/` 目录已内置阶段 1 冻结快照（20 位正式账号、606 条 `collect_only` 作答，`participant_id` 已做加盐 SHA-256 截断匿名化）导出的主训练集 `training_data.{csv,tab}`、双格式上线模型 `model.pkcls` / `model.pkl`（全量预测最大差 `1.72e-15`）及完整消融报告 `metrics.json`，克隆仓库后可直接开箱复现或接入线上推理。
 
-```powershell
-& 'D:/Orange/python.exe' -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' export --output-dir '.zhilian/study'
-& 'D:/Orange/python.exe' -m backend.modeling train --input '.zhilian/study/training_data.tab' --output-dir '.zhilian/study'
-```
+### Orange 可视化工作流与命令行训练 / 消融
 
-- **严格防泄漏口径**：导出自动排除测试账号，仅保留正式采集记录；每行 11 个数值特征均严格基于该题作答之前的历史记录生成，与线上推理共用同一特征构造逻辑。
-- **Orange 可视化工作流**：打开 [backend/modeling/workflow.ows](backend/modeling/workflow.ows)，在 `File` 节点选择 `.zhilian/study/training_data.tab`，核对 `Test & Score` 使用 **Cross validation by feature**（按 `fold_id` 分组，确保每位参加者仅落在单个折内）。命令行脚本还会额外输出两条概率基线、Brier Score、LogLoss、折外预测与 `model.pkcls`。
-- **开启模型推荐闭环**：当模型评估通过后，在包含相同 Orange 版本的解释器中设置 `ZHILIAN_MODE=auto` 与 `ZHILIAN_MODEL_PATH` 启动服务：
+- **直接打开 Orange 工作流验证**：用 Orange `3.41` 打开 [backend/modeling/workflow.ows](backend/modeling/workflow.ows)，`文件` 节点已通过相对路径指向 `.zhilian/study/training_data.tab`，`测试与评分` 节点使用 **按特征分组交叉验证（`fold_id`）**，确保同一参与者的所有作答严格落在同一折内。
+- **从运行中的本地数据库重新导出并训练 11 维主模型**（同时产出 `.pkcls` 与无头 `.pkl`）：
+
+  ```powershell
+  & 'D:/Orange/python.exe' -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' export --output-dir '.zhilian/study'
+  & 'D:/Orange/python.exe' -m backend.modeling train --input '.zhilian/study/training_data.tab' --output-dir '.zhilian/study'
+  ```
+
+- **从冻结 JSON 快照复现 4 组同折防泄漏消融（`all_11` / `all_ext` / `base_11` / `base_ext`）**：
+
+  ```powershell
+  & 'D:/Orange/python.exe' -m backend.modeling ablate --snapshot '.zhilian/cloud-stage1-snapshot/stage1-freeze.json' --output-dir '.zhilian/study'
+  ```
+
+  所有特征（11 维基线与 19 维历史信心/角色扩展集）均严格仅基于第 `t` 题之前的已完成历史构造，与线上推理共用 [backend/modeling/features.py](backend/modeling/features.py)。
+
+### 开启线上三层混合推荐闭环（`ZHILIAN_MODE=auto`）
+
+后端 [inference.py](backend/modeling/inference.py) 同时支持轻量无头 `scikit-learn` `.pkl`（`zhilian_sklearn_v1` 包）与 Orange `.pkcls`，加载任一模型后即启用**冷启动摸底 → 信心规则追问/高信心错巩固 → `all_11` 模型打分 + 防漂移护栏 + 中位数相对排序**三层混合推荐，可通过 `GET /api/health` 核验 `"version": "1.2.0"`, `"mode": "auto"`, `"model_loaded": true`：
+
+- **方式 A（推荐 · 轻量无头 `.pkl`，与云端生产一致，零 Qt 依赖）**：
+
+  ```powershell
+  python -m pip install -r backend/requirements.txt scikit-learn==1.7.2
+  $env:ZHILIAN_MODE = 'auto'
+  $env:ZHILIAN_MODEL_PATH = (Resolve-Path '.zhilian/study/model.pkl').Path
+  python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' serve
+  ```
+
+- **方式 B（使用 Orange 解释器加载 `.pkcls`）**：
 
   ```powershell
   & 'D:/Orange/python.exe' -m pip install --target '.zhilian/orange-runtime' -r backend/requirements.txt
@@ -167,6 +195,8 @@ python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' issue --cou
 ---
 
 ## 5. 自动化检查与测试
+
+运行 TypeScript 类型检查、Node 前端单元测试（`18/18`）与 Python 后端/建模单元测试（`13/13`）：
 
 ```powershell
 npm run typecheck

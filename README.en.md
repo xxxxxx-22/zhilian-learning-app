@@ -190,8 +190,8 @@ flowchart LR
     C --> D["Server Grading & Snapshot<br/>Persist attempt + 11 pre-attempt features"]
     D --> E{"Grading & Confidence Router"}
     E -- "Wrong + Sure" --> F["Flag 'Worth Reviewing'<br/>& force same-topic L1"]
-    E -- "Step >= 5 · Anchor Hit<br/>+ Guess / Unsure" --> G["Variant Follow-Up<br/>(max 1x per round)"]
-    E -- "Step >= 5 · Anchor Hit<br/>+ Sure" --> H["Counterexample Probe<br/>(max 1x per round)"]
+    E -- "Step >= 5 · Anchor Hit<br/>+ Guess / Unsure" --> G["Variant Follow-Up<br/>(max 1x per anchor)"]
+    E -- "Step >= 5 · Anchor Hit<br/>+ Sure" --> H["Counterexample Probe<br/>(max 1x per anchor)"]
     E -- "Regular base / post-followup" --> A
     G --> A
     H --> A
@@ -204,7 +204,7 @@ flowchart LR
 | :--- | :--- | :--- | :---: |
 | `collect_only` | Stage 1 formal collection | Balanced coverage across knowledge point × difficulty (first 4 off anchors) | ✅ Active from step 5 |
 | **Layer 1** `cold_start` | `< 4` prior attempts | 1 `L1` non-anchor base item per topic to populate initial features | ➖ Disabled during warmup |
-| **Layer 2** Confidence Rules | Evaluated first from step 5 | Anchor hits trigger **Variant / Probe**; **high-conf miss** or wrong-streak `>= 2` forces same-topic `L1` (consolidate cap `<= 3`) | ✅ Primary trigger |
+| **Layer 2** Confidence Rules | Post-warmup priority | Step 5+ anchor hits trigger **Variant / Probe**; **high-conf miss** or wrong-streak `>= 2` forces same-topic `L1` (consolidate cap `<= 3`) | ✅ Primary trigger |
 | **Layer 3** `model_active` | With `.pkl` / `.pkcls` loaded | No step-up after miss + regular topic streak `<= 2`; first half targets `0.70` in `[0.60, 0.80]`; second half or `max(p̂) < 0.55` uses **candidate median**; tie-breaks by least-seen topic → high-conf/probe weak topic → hash | ✅ Returns to base |
 
 </div>
@@ -344,6 +344,7 @@ zhilian-learning-app/
 ├── plugins/                  # Expo Android Config Plugin (cleartext LAN HTTP support)
 ├── backend/                  # FastAPI server, PocketBase migrations & CLI manager
 │   └── modeling/             # 11/19-feature builders, ablation exporter, .pkcls/.pkl loader & hybrid recommender
+├── .zhilian/study/           # Tracked Stage 2 dataset (606 rows), .pkcls/.pkl models & ablation metrics
 ├── tests/                    # Node unit tests (18) + Python API & modeling tests (13)
 ├── app.json                  # Expo manifest & Android configuration
 ├── eas.json                  # EAS APK build profiles
@@ -389,7 +390,7 @@ zhilian-learning-app/
 #### `v1.1.0`
 - [x] 3-tier confidence direct-submit (`guess` / `unsure` / `sure`) with Worth Reviewing tagging and filtering
 - [x] Expanded bank to 60 items (+24 paired variant/probe follow-ups) with offline parity
-- [x] Non-chaining follow-up routing (4-step warmup off anchors, step 5+ triggers, once per round, capped base count)
+- [x] Non-chaining follow-up routing (4-step warmup off anchors, step 5+ triggers, once per anchor per round, capped base count)
 - [x] Added PocketBase migration `1796867500_add_confidence_and_followups.js`, fixed same-origin Web auto-connect, and exposed `version` on `/api/health`
 
 #### `v1.0.0`
