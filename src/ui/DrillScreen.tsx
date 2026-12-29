@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, Platform, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import type { Option } from '../practice';
 import { reduceDrill, startDrill, type DrillState, type ReviewQuestion } from '../study';
-import { GlassButton, GlassCard, GlassProgressBar, TimerPill } from './components';
+import { GlassButton, GlassProgressBar, MarkedTitle, TimerPill } from './components';
 import { BookmarkButton, Explanation, QuestionBody, StudyPage } from './PracticeScreen';
 import { palette, space, tabularNums, type } from './tokens';
 
@@ -90,6 +90,7 @@ export function DrillScreen({
   return (
     <StudyPage
       backLabel="退出巩固重练"
+      title={finished ? '重练结果' : `重练 ${state.index + 1} / ${total}`}
       onBack={onExit}
       timer={current && showTimer ? (
         <TimerPill key={state.index} startedAt={state.input.startedAt} responseTime={state.submitted?.response_time_ms} />
@@ -109,7 +110,6 @@ export function DrillScreen({
         <QuestionBody
           key={state.index}
           question={current}
-          position={`重练 ${state.index + 1} / ${total}`}
           input={state.input}
           locked={Boolean(state.submitted)}
           onSelect={selectOption}
@@ -126,15 +126,15 @@ export function DrillScreen({
         </QuestionBody>
       ) : (
         <ScrollView contentContainerStyle={styles.completion}>
-          <Text accessibilityRole="header" style={type.display}>重练完成</Text>
-          <GlassCard style={styles.summary}>
+          <MarkedTitle large>重练完成</MarkedTitle>
+          <View style={styles.summary}>
             <Text style={type.subtitle}>本轮攻克</Text>
             <Text style={[styles.score, tabularNums]}>{correctCount} / {total}</Text>
             <Text style={type.body}>
               {correctCount === total ? '全部答对了！' : `还有 ${total - correctCount} 道题需要巩固。`}
               答对的题目已标记为「已攻克」。
             </Text>
-          </GlassCard>
+          </View>
         </ScrollView>
       )}
     </StudyPage>
@@ -144,6 +144,6 @@ export function DrillScreen({
 const styles = StyleSheet.create({
   caption: { ...type.label, textAlign: 'center' },
   completion: { paddingVertical: space.xl, gap: space.lg },
-  summary: { padding: space.lg, gap: space.sm },
+  summary: { paddingVertical: space.lg, gap: space.sm },
   score: { ...type.display, color: palette.primary },
 });

@@ -2,17 +2,17 @@
   "expo": {
     "name": "知练",
     "slug": "zhilian",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FEFAF2"
+      "backgroundColor": "#FFFDF9"
     },
     "android": {
       "package": "com.zhilian.practice",
-      "versionCode": 5,
+      "versionCode": 6,
       "edgeToEdgeEnabled": true,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {

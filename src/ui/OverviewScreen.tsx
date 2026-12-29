@@ -1,10 +1,12 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
-import { knowledgeNames, summarizeAttempts, type KnowledgePoint } from '../learning';
+import Svg, { Circle, Path, Text as Label } from 'react-native-svg';
+import { buildTrail, confidenceLabels, knowledgeNames, summarizeAttempts, type KnowledgePoint } from '../learning';
 import type { OnlineAttempt } from '../online';
 import type { Attempt } from '../practice';
-import { GlassButton, GlassCard, GlassProgressBar, NavPill, NoticeBanner, TopBar } from './components';
-import { CheckIcon, ChevronIcon, CloseIcon, TopicIcon } from './Icons';
+import { TrailReview } from './PracticeTrail';
+import { StudyCat } from './LandingScreens';
+import { GlassButton, GlassCard, MarkedTitle, NavPill, NoticeBanner, TopBar } from './components';
+import { BookmarkIcon, ChevronIcon, TopicIcon } from './Icons';
 import { formatAccuracy, formatReasonLabel, knowledgeShortNames, palette, radius, space, tabularNums, type } from './tokens';
 
 const roles = [
@@ -13,31 +15,34 @@ const roles = [
   ['probe', '探针'],
 ] as const;
 
-function AccuracyRing({ accuracy }: { accuracy: number | null }) {
-  const circumference = 2 * Math.PI * 48;
+function AccuracyTrend({ values, count }: { values: number[]; count: number }) {
+  if (!values.length) return <Text style={[type.label, styles.chart]}>完成一道主干题后，可以在这里查看正确率走势。</Text>;
+  const points = values.map((value, i) => ({
+    x: values.length === 1 ? 123 : 40 + i * 166 / (values.length - 1),
+    y: 12 + (1 - value) * 85,
+  }));
+  const start = count - values.length + 1;
+  const summary = values.map((p, i) => `第${i + start}题 ${formatAccuracy(p)}`).join('，');
   return (
-    <View style={styles.ring}>
-      <Svg width={110} height={110} viewBox="0 0 110 110" aria-hidden>
-        <Circle cx={55} cy={55} r={48} stroke={palette.primaryContainer} fill="none" strokeWidth={9} />
-        {accuracy ? (
-          <Circle
-            cx={55}
-            cy={55}
-            r={48}
-            fill="none"
-            stroke={palette.primary}
-            strokeWidth={9}
-            strokeLinecap="round"
-            strokeDasharray={[circumference, circumference]}
-            strokeDashoffset={circumference * (1 - accuracy)}
-            transform="rotate(-90 55 55)"
-          />
-        ) : null}
+    <View style={styles.chart} accessible accessibilityLabel={`主干累计正确率，${summary}`}>
+      <Svg width="100%" height={119} viewBox="0 0 218 125" aria-hidden>
+        {[100, 50, 0].map((tick, i) => (
+          <Path key={tick} d={`M40 ${12 + i * 42.5}H209`} stroke={palette.border} strokeDasharray="3 4" fill="none" />
+        ))}
+        {[100, 50, 0].map((tick, i) => (
+          <Label key={tick} x={32} y={16 + i * 42.5} fontSize={12} textAnchor="end" fill={palette.inkMuted}>{`${tick}%`}</Label>
+        ))}
+        {points.length > 1 && (
+          <Path d={'M' + points.map(p => `${p.x} ${p.y}`).join('L')} fill="none"
+            stroke={palette.primary} strokeWidth={3} strokeLinejoin="round" />
+        )}
+        {points.map(({ x, y }, i) => (
+          <Circle key={i} cx={x} cy={y} r={i === points.length - 1 ? 5.3 : 3.9}
+            fill={i === points.length - 1 ? palette.accent : palette.canvas} stroke={palette.primary} strokeWidth={2.5} />
+        ))}
+        {start !== count && <Label x={40} y={119} fontSize={12} fill={palette.inkMuted}>{`第${start}题`}</Label>}
+        <Label x={start === count ? 145 : 209} y={119} textAnchor="end" fontSize={12} fill={palette.inkMuted}>{`第${count}题`}</Label>
       </Svg>
-      <View style={styles.ringLabel}>
-        <Text maxFontSizeMultiplier={1.1} style={styles.ringValue}>{formatAccuracy(accuracy)}</Text>
-        <Text maxFontSizeMultiplier={1.1} style={type.caption}>主干正确率</Text>
-      </View>
     </View>
   );
 }
@@ -53,6 +58,7 @@ export function OverviewScreen({
   highConfWrongCount = 0,
   onInspectKnowledgePoint,
   onInspectHighConfWrong,
+  onGoPractice,
 }: {
   attempts: readonly Attempt[];
   backLabel?: string;
@@ -64,14 +70,32 @@ export function OverviewScreen({
   highConfWrongCount?: number;
   onInspectKnowledgePoint?: (kp: KnowledgePoint) => void;
   onInspectHighConfWrong?: () => void;
+  onGoPractice?: () => void;
 }) {
   const summary = summarizeAttempts(attempts);
-  const recent = summary.recentTimeline;
+  const steps = buildTrail(attempts);
   const metrics = [
     [`近 ${Math.min(5, summary.count)} 题正确率`, formatAccuracy(summary.recentAccuracy)],
     ['平均耗时', summary.averageTimeMs === null ? '—' : `${(summary.averageTimeMs / 1000).toFixed(1)} 秒`],
     ['连对 / 最高', `${summary.currentStreak} / ${summary.bestStreak}`],
   ];
+
+  if (!summary.count) {
+    return (
+      <ScrollView contentContainerStyle={styles.column}>
+        {onBack && backLabel && <NavPill back label={backLabel} onPress={onBack} disabled={busy} />}
+        <TopBar title="学习概览" />
+        <NoticeBanner message={error} />
+        {error && onRetry && <GlassButton label="重新加载" onPress={onRetry} disabled={busy} />}
+        <View style={styles.empty}>
+          <StudyCat size={175} />
+          <View><MarkedTitle>{busy ? '正在更新作答记录…' : '练完第一题，再来看看'}</MarkedTitle></View>
+          <Text style={[styles.secondary, { textAlign: 'center' }]}>答题后，这里会记录正确率走势、每次追问的结果，以及你在不同把握度下的表现。</Text>
+          {onGoPractice && <GlassButton label="去练习" onPress={onGoPractice} disabled={busy} />}
+        </View>
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.column} showsVerticalScrollIndicator={false}>
@@ -82,79 +106,83 @@ export function OverviewScreen({
       <NoticeBanner message={error} tone="error" />
       {error && onRetry ? <GlassButton label="重新加载" onPress={onRetry} variant="tonal" /> : null}
 
-      <GlassCard style={styles.panel}>
+      <View style={styles.scores}>
+        <View style={styles.scoreColumn}>
+          <Text style={styles.score}>{formatAccuracy(summary.baseAccuracy)}</Text>
+          <MarkedTitle>主干正确率</MarkedTitle>
+          <Text style={[type.subtitle, tabularNums]}>{summary.baseCorrectCount} / {summary.baseCount}</Text>
+        </View>
+        <AccuracyTrend values={summary.baseTrend} count={summary.baseCount} />
+      </View>
+
+      <View style={styles.group}>
         <View style={styles.between}>
-          <Text accessibilityRole="header" style={type.title}>实际表现</Text>
-          {summary.followupTotalCount > 0 ? <Text style={type.caption}>含 {summary.followupTotalCount} 道追问</Text> : null}
+          <MarkedTitle>把握度与正确率</MarkedTitle>
+          <Text style={type.caption}>主干答对 / 已答</Text>
         </View>
-        <View style={styles.scores}>
-          <AccuracyRing accuracy={summary.baseAccuracy} />
-          <View style={styles.breakdown}>
-            <View style={styles.row}>
-              <Text style={type.caption}>题型</Text>
-              <Text style={[styles.fraction, type.caption]}>答对 / 总数</Text>
-              <Text style={[styles.rate, type.caption]}>正确率</Text>
+        {(['guess', 'unsure', 'sure'] as const).map(tier => {
+          const { count, correct, accuracy } = summary.byConfidence[tier];
+          return (
+            <View key={tier} style={styles.confRow} accessible
+              accessibilityLabel={`${confidenceLabels[tier]}，${count ? `${count} 题中答对 ${correct} 题，正确率 ${formatAccuracy(accuracy)}` : '暂无记录'}`}>
+              <Text style={[type.label, styles.confLabel]}>{confidenceLabels[tier]}</Text>
+              <View style={styles.track}>
+                {accuracy !== null && (
+                  <View style={[styles.value, { width: `${accuracy * 100}%` }]}>
+                    <View style={styles.knob} />
+                  </View>
+                )}
+              </View>
+              <Text style={[type.caption, tabularNums, styles.fraction]}>{count ? `${correct}/${count}` : '未选'}</Text>
+              <Text style={[type.subtitle, tabularNums, styles.rate]}>{formatAccuracy(accuracy)}</Text>
             </View>
-            {roles.map(([id, name]) => {
-              const stat = summary.byRole[id];
-              return (
-                <View key={id} style={styles.row}>
-                  <Text style={type.label}>{name}</Text>
-                  <Text style={[type.label, styles.fraction, tabularNums]}>{stat.correct} / {stat.count}</Text>
-                  <Text style={[type.label, styles.rate, tabularNums, id === 'base' && styles.primary]}>
-                    {formatAccuracy(stat.accuracy)}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-        {summary.count === 0 ? (
-          <Text style={styles.secondary}>完成第一题后，就能在这里查看正确率、答题耗时和连对纪录。</Text>
-        ) : (
-          <>
-            <View style={styles.metrics}>
-              {metrics.map(([label, value]) => (
-                <View key={label} style={styles.metric}>
-                  <Text style={[type.subtitle, tabularNums]}>{value}</Text>
-                  <Text style={type.caption}>{label}</Text>
-                </View>
-              ))}
-            </View>
-            <View style={styles.between}>
-              <Text style={type.label}>最近 {recent.length} 题</Text>
-              <Text style={type.caption}>累计提示率 {formatAccuracy(summary.hintRate)} · 改选率 {formatAccuracy(summary.optionChangeRate)}</Text>
-            </View>
-            <View style={styles.timeline} accessible accessibilityLabel={`从早到晚，${recent.map(ok => ok ? '对' : '错').join('，')}`}>
-              {recent.map((ok, index) => (
-                <View key={index} style={[styles.dot, { backgroundColor: ok ? palette.successContainer : palette.errorContainer }]}>
-                  {ok ? <CheckIcon color={palette.success} size={14} /> : <CloseIcon color={palette.error} size={14} />}
-                </View>
-              ))}
-            </View>
-          </>
+          );
+        })}
+        {Object.values(summary.byConfidence).reduce((n, tier) => n + tier.count, 0) < summary.baseCount && (
+          <Text style={type.caption}>未记录把握度的作答不参与这项对比。</Text>
         )}
-      </GlassCard>
+      </View>
 
       {highConfWrongCount > 0 && onInspectHighConfWrong ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onInspectHighConfWrong}
-          style={({ pressed }) => [styles.review, pressed && styles.pressed]}
-        >
+        <Pressable accessibilityRole="button" onPress={onInspectHighConfWrong}
+          style={({ pressed }) => [styles.review, pressed && styles.pressed]}>
+          <BookmarkIcon color={palette.review} size={20} />
           <Text style={styles.reviewLabel}>有 {highConfWrongCount} 道题很有把握却答错了</Text>
-          <View style={styles.row}>
-            <Text style={styles.reviewLabel}>值得复查</Text>
-            <ChevronIcon color={palette.review} size={16} direction="right" />
-          </View>
+          <ChevronIcon color={palette.review} size={16} direction="right" />
         </Pressable>
       ) : null}
 
+      <TrailReview steps={steps} />
+
+      <View style={styles.group}>
+        <MarkedTitle>作答统计</MarkedTitle>
+        <View style={styles.metrics}>
+          {roles.map(([id, name]) => {
+            const stat = summary.byRole[id];
+            return (
+              <View key={id} style={styles.metric}>
+                <Text style={type.label}>{name}</Text>
+                <Text style={[type.title, tabularNums]}>{formatAccuracy(stat.accuracy)}</Text>
+                <Text style={type.caption}>{stat.count ? `答对 ${stat.correct}/${stat.count}` : '未作答'}</Text>
+              </View>
+            );
+          })}
+        </View>
+        <View style={styles.metrics}>
+          {metrics.map(([label, value]) => (
+            <View key={label} style={styles.metric}>
+              <Text style={[type.subtitle, tabularNums]}>{value}</Text>
+              <Text style={type.caption}>{label}</Text>
+            </View>
+          ))}
+        </View>
+        <Text style={type.caption}>累计提示率 {formatAccuracy(summary.hintRate)}　改选率 {formatAccuracy(summary.optionChangeRate)}</Text>
+      </View>
       <View style={styles.between}>
-        <Text accessibilityRole="header" style={type.title}>考点回顾</Text>
+        <MarkedTitle>考点回顾</MarkedTitle>
         <Text style={type.caption}>主干答对 / 总数</Text>
       </View>
-      <GlassCard style={styles.topics}>
+      <View style={styles.topics}>
         {summary.knowledgePoints.map((kp, idx) => {
           const interactive = Boolean(onInspectKnowledgePoint && kp.count);
           const content = (
@@ -168,11 +196,6 @@ export function OverviewScreen({
                       {kp.baseCount ? `${kp.baseCorrectCount}/${kp.baseCount}  ·  ${formatAccuracy(kp.baseAccuracy)}` : kp.count ? '暂无主干题' : '未作答'}
                     </Text>
                   </View>
-                  <GlassProgressBar
-                    completed={Math.round((kp.baseAccuracy ?? 0) * 100)}
-                    total={100}
-                    label={`${kp.name}主干正确率`}
-                  />
                 </View>
                 {interactive ? <ChevronIcon color={palette.ink} direction="right" /> : null}
               </View>
@@ -183,7 +206,8 @@ export function OverviewScreen({
               ) : null}
               {kp.followupTotalCount > 0 ? (
                 <Text style={type.caption}>
-                  追问答对　变式 {kp.byRole.variant.correct}/{kp.byRole.variant.count}　探针 {kp.byRole.probe.correct}/{kp.byRole.probe.count}
+                  追问答对　{kp.byRole.variant.count ? `变式 ${kp.byRole.variant.correct}/${kp.byRole.variant.count}　` : ''}
+                  {kp.byRole.probe.count ? `探针 ${kp.byRole.probe.correct}/${kp.byRole.probe.count}` : ''}
                 </Text>
               ) : null}
             </View>
@@ -202,13 +226,13 @@ export function OverviewScreen({
             <View key={kp.id}>{content}</View>
           );
         })}
-      </GlassCard>
+      </View>
 
       <GlassCard variant="model" style={styles.panel}>
         <Text accessibilityRole="header" style={type.title}>模型估计</Text>
         <Text style={styles.secondary}>
           {predictions.length
-            ? '每个考点只显示最近一次答题前的预测正确率，供系统选题时参考。'
+            ? '每个考点只显示最近一次选题时，系统估计你答对那道题的机会。'
             : '暂无预测记录。在线模型启用后，这里会显示各考点答题前的预测正确率。'}
         </Text>
         {predictions.map(prediction => (
@@ -217,12 +241,6 @@ export function OverviewScreen({
               <Text style={type.subtitle}>{knowledgeNames[prediction.knowledge_point]}</Text>
               <Text style={[type.subtitle, tabularNums, styles.modelProb]}>{formatAccuracy(prediction.predicted_prob)}</Text>
             </View>
-            <GlassProgressBar
-              completed={Math.round((prediction.predicted_prob ?? 0) * 100)}
-              total={100}
-              tone="cerulean"
-              label={`${knowledgeNames[prediction.knowledge_point]}模型估计`}
-            />
             <Text style={type.label}>{formatReasonLabel(prediction.decision_reason)}</Text>
           </View>
         ))}
@@ -232,10 +250,11 @@ export function OverviewScreen({
 }
 
 const styles = StyleSheet.create({
+  empty: { alignItems: 'center', gap: space.xl, padding: space.xl },
   column: {
     padding: space.xl,
     paddingBottom: space.xxl,
-    gap: space.lg,
+    gap: space.xxl,
   },
   panel: {
     padding: space.lg,
@@ -253,43 +272,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.sm,
   },
-  scores: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: space.lg,
-  },
-  ring: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ringLabel: {
-    position: 'absolute',
-    alignItems: 'center',
-  },
-  ringValue: {
-    color: palette.primary,
-    fontWeight: '800',
-    fontSize: 25,
-    ...tabularNums,
-  },
-  breakdown: {
-    flex: 1,
-    minWidth: 155,
-    gap: space.sm,
-  },
-  fraction: {
-    flex: 1,
-    textAlign: 'center',
-  },
-  rate: {
-    minWidth: 42,
-    textAlign: 'right',
-  },
-  primary: {
-    color: palette.primary,
-  },
+  scores: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md },
+  scoreColumn: { gap: 4, minWidth: 106, maxWidth: '100%' },
+  score: { ...type.display, ...tabularNums, fontSize: 49, lineHeight: 56, color: palette.primary, fontWeight: '900', letterSpacing: -1.9 },
+  chart: { flex: 1, minWidth: 155 },
+  group: { gap: space.md },
+  confRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 34 },
+  confLabel: { fontSize: 14, color: palette.ink, flexShrink: 1 },
+  track: { flex: 1, height: 7, borderRadius: 4, marginHorizontal: 6, backgroundColor: palette.borderSubtle },
+  value: { height: 7, borderRadius: 4, backgroundColor: palette.primary },
+  knob: { position: 'absolute', right: -7, top: -4, width: 15, height: 15, backgroundColor: palette.canvas, borderWidth: 3, borderColor: palette.primary, borderRadius: 8 },
+  fraction: { minWidth: 35, textAlign: 'right' },
+  rate: { minWidth: 46, textAlign: 'right' },
   secondary: {
     color: palette.inkSecondary,
     fontSize: 14,
@@ -310,42 +304,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
   },
-  timeline: {
-    flexDirection: 'row',
-    gap: 4,
-    marginTop: -4,
-  },
-  dot: {
-    flex: 1,
-    maxWidth: 26,
-    height: 24,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   review: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: space.sm,
-    minHeight: 50,
-    padding: space.md,
-    backgroundColor: palette.reviewContainer,
-    borderColor: palette.reviewBorder,
-    borderWidth: 1,
-    borderRadius: radius.sm,
+    flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 54, padding: space.md,
+    backgroundColor: palette.reviewContainer, borderRadius: radius.md,
   },
-  reviewLabel: {
-    ...type.label,
-    color: palette.review,
-  },
-  topics: {
-    paddingVertical: 0,
-    gap: 0,
-    paddingHorizontal: space.lg,
-    marginTop: -6,
-  },
+  reviewLabel: { ...type.label, fontSize: 14, color: palette.review, flex: 1 },
+  topics: { marginTop: -18 },
   topic: {
     paddingVertical: space.lg,
     gap: space.sm,

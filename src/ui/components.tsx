@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { AlertIcon, ArrowIcon, TimerIcon } from './Icons';
+import Svg, { Path } from 'react-native-svg';
+import { AlertIcon, ArrowIcon, DieIcon, TimerIcon } from './Icons';
 import { ReduceMotion, palette, radius, space, tabularNums, touchMin, type } from './tokens';
 
 const fluidEase = Easing.bezier(0.16, 1, 0.3, 1);
@@ -8,12 +9,23 @@ const fluidEase = Easing.bezier(0.16, 1, 0.3, 1);
 export function BrandLockup() {
   return (
     <View style={styles.brand}>
-      <View aria-hidden style={styles.die}>
-        {[0, 1, 2, 3, 4].map(i => (
-          <View key={i} style={[styles.dot, { left: [7, 21, 14, 7, 21][i], top: [7, 7, 14, 21, 21][i] }]} />
-        ))}
-      </View>
+      <DieIcon />
       <Text style={styles.wordmark}>知练</Text>
+    </View>
+  );
+}
+
+export function MarkedTitle({ children, large = false }: { children: string; large?: boolean }) {
+  const [width, setWidth] = useState(0);
+  return (
+    <View style={styles.heading} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+      {width > 0 && (
+        <Svg width={width * (large ? 0.93 : 0.54)} height={large ? 13 : 8} style={styles.mark}
+          viewBox="0 0 122 14" preserveAspectRatio="none" aria-hidden>
+          <Path d="M3 5Q48-2 115 2Q123 2 120 7L116 8Q120 10 113 11Q63 8 6 14Q2 14 5 11Q-2 11 3 5" fill={palette.accent} />
+        </Svg>
+      )}
+      <Text accessibilityRole="header" style={large ? styles.title : type.title}>{children}</Text>
     </View>
   );
 }
@@ -89,12 +101,7 @@ export function NavPill({ label, onPress, disabled, back, accessibilityLabel }: 
 export function TopBar({ left, right, title }: { left?: ReactNode; right?: ReactNode; title?: string }) {
   return (
     <View style={styles.topBar}>
-      {left ?? (
-        <View style={styles.heading}>
-          <View style={styles.mark} />
-          <Text accessibilityRole="header" style={type.display}>{title}</Text>
-        </View>
-      )}
+      {left ?? <Text accessibilityRole="header" style={type.display}>{title}</Text>}
       {right && <View style={styles.topRight}>{right}</View>}
     </View>
   );
@@ -248,11 +255,6 @@ export function AnimatedReveal({ children, style }: { children: ReactNode; style
 
 const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  die: {
-    width: 34, height: 36, borderRadius: 10,
-    backgroundColor: palette.primary, borderBottomColor: palette.primaryDeep, borderBottomWidth: 3,
-  },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: palette.onPrimary, position: 'absolute' },
   wordmark: { ...type.display, fontSize: 26, lineHeight: 36, fontWeight: '900', letterSpacing: 1 },
   panel: { borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surfaceOption },
   model: { backgroundColor: palette.surfaceModel, borderColor: palette.borderModel },
@@ -261,10 +263,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm, gap: 12, paddingVertical: 10, paddingHorizontal: space.lg,
   },
   compact: { minHeight: touchMin, paddingHorizontal: 14, gap: 6 },
-  primaryButton: { backgroundColor: palette.primary, borderBottomWidth: 4, borderBottomColor: palette.primaryDeep },
+  primaryButton: { backgroundColor: palette.primary, borderRadius: radius.md },
   tonal: { backgroundColor: palette.primaryContainer },
   disabled: { backgroundColor: palette.disabledSurface, borderBottomWidth: 0 },
-  pressed: { opacity: 0.76 },
+  pressed: { opacity: 0.82, transform: [{ scale: 0.985 }] },
   buttonLabel: { ...type.title, fontWeight: '800', flexShrink: 1, color: palette.primary, textAlign: 'center' },
   smallLabel: { fontSize: 15, lineHeight: 22 },
   white: { color: palette.onPrimary },
@@ -275,10 +277,11 @@ const styles = StyleSheet.create({
   },
   topBar: { minHeight: touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   topRight: { flexShrink: 1, alignItems: 'flex-end' },
-  heading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  mark: { width: 6, height: 28, borderRadius: 3, backgroundColor: palette.accent },
+  heading: { alignSelf: 'flex-start', flexShrink: 1 },
+  mark: { position: 'absolute', left: -2, bottom: -1 },
+  title: { ...type.display, fontWeight: '900', fontSize: 35, lineHeight: 48 },
   timer: { flexDirection: 'row', gap: 7, alignItems: 'center' },
-  clock: { ...type.subtitle, fontSize: 19, lineHeight: 26 },
+  clock: { ...type.subtitle, fontSize: 16, lineHeight: 24 },
   progressTrack: { height: 7, backgroundColor: '#E3E4EB', borderRadius: 5, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 5 },
   chip: { paddingVertical: 4, paddingHorizontal: 8, borderRadius: radius.xs },

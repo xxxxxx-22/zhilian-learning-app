@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useContext, useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PracticeIcon, ProfileIcon, ReviewIcon, StatsIcon } from './Icons';
-import { palette, radius, tabularNums } from './tokens';
+import { ReduceMotion, palette, radius, tabularNums } from './tokens';
 
 export type MainTab = 'home' | 'review' | 'overview' | 'profile';
 
@@ -23,6 +24,20 @@ export function BottomNav({
   disabled?: boolean;
 }) {
   const badgeText = pendingMistakesCount > 99 ? '99+' : String(pendingMistakesCount);
+  const reduceMotion = useContext(ReduceMotion);
+  const index = items.findIndex(item => item.id === activeTab);
+  const position = useRef(new Animated.Value(index)).current;
+  useEffect(() => {
+    if (reduceMotion) return position.setValue(index);
+    const slide = Animated.timing(position, {
+      toValue: index,
+      duration: 200,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    });
+    slide.start();
+    return () => slide.stop();
+  }, [index, position, reduceMotion]);
 
   return (
     <View accessibilityRole="tablist" style={styles.bar}>
@@ -53,10 +68,14 @@ export function BottomNav({
             <Text numberOfLines={1} style={[styles.label, active && styles.labelActive]}>
               {label}
             </Text>
-            <View style={[styles.indicator, active && styles.indicatorActive]} />
           </Pressable>
         );
       })}
+      <Animated.View pointerEvents="none" style={[styles.indicator, {
+        left: position.interpolate({ inputRange: [0, 3], outputRange: ['0%', '75%'] }),
+      }]}>
+        <View style={styles.underline} />
+      </Animated.View>
     </View>
   );
 }
@@ -70,9 +89,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     backgroundColor: palette.surfaceOption,
   },
-  tab: { flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  indicator: { width: 36, height: 4, borderRadius: 3 },
-  indicatorActive: { backgroundColor: palette.primary },
+  tab: { flex: 1, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 3, paddingBottom: 7 },
+  indicator: { position: 'absolute', bottom: 8, width: '25%', alignItems: 'center' },
+  underline: { width: 36, height: 4, borderRadius: 3, backgroundColor: palette.primary },
   iconWrap: {
     width: 34,
     height: 24,

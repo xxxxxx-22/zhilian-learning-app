@@ -10,7 +10,7 @@ import {
   type ReviewItem,
   type ReviewQuestion,
 } from '../study';
-import { AnimatedReveal, GlassButton, GlassCard, StatusChip, TopBar } from './components';
+import { AnimatedReveal, GlassButton, StatusChip, TopBar } from './components';
 import { BookmarkIcon, CheckIcon, ChevronIcon, CloseIcon, ReviewIcon, TopicIcon } from './Icons';
 import { knowledgeShortNames, palette, radius, space, tabularNums, touchMin, type } from './tokens';
 
@@ -164,7 +164,7 @@ export function ReviewScreen({
           onPress={() => setOnlyReview(current => !current)}
           style={({ pressed }) => [styles.filter, onlyReview && styles.selected, pressed && styles.pressed]}
         >
-          <View style={[styles.checkbox, onlyReview && styles.activeTab]}>
+          <View style={[styles.checkbox, onlyReview && styles.checked]}>
             {onlyReview ? <CheckIcon color={palette.onPrimary} size={14} /> : null}
           </View>
           <Text style={type.label}>值得复查 {worthReview.length}</Text>
@@ -257,7 +257,7 @@ export function ReviewScreen({
         const bookmarked = bookmarkSet.has(entry.question_id);
         const roleLabel = entry.item_role === 'variant' ? '变式' : entry.item_role === 'probe' ? '探针' : '';
         return (
-          <GlassCard style={styles.item}>
+          <View style={styles.item}>
             <View style={styles.between}>
               <View style={styles.badges}>
                 {tab === 'mistakes' ? (
@@ -301,7 +301,7 @@ export function ReviewScreen({
               </View>
             </Pressable>
             {expanded ? <Explanation entry={entry} /> : null}
-          </GlassCard>
+          </View>
         );
       }}
     />
@@ -327,31 +327,18 @@ const styles = StyleSheet.create({
   },
   tabs: {
     flexDirection: 'row',
-    padding: 3,
-    backgroundColor: palette.surfaceOption,
-    borderWidth: 1,
-    borderColor: palette.border,
-    borderRadius: radius.md,
+    borderBottomWidth: 1,
+    borderColor: palette.borderSubtle,
+    gap: space.sm,
   },
   tab: {
-    minHeight: touchMin,
-    flex: 1,
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
+    minHeight: touchMin, flex: 1, alignItems: 'center', justifyContent: 'center',
+    borderBottomWidth: 3, borderColor: 'transparent',
   },
-  tabText: {
-    ...type.body,
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  activeTab: {
-    backgroundColor: palette.primary,
-    borderColor: palette.primary,
-  },
-  activeTabText: {
-    color: palette.onPrimary,
-  },
+  tabText: { ...type.subtitle, fontSize: 15, color: palette.inkMuted },
+  activeTab: { borderColor: palette.primary },
+  activeTabText: { color: palette.primary },
+  checked: { backgroundColor: palette.primary, borderColor: palette.primary },
   filters: {
     flexDirection: 'row',
     gap: space.sm,
@@ -434,11 +421,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   item: {
-    marginTop: space.md,
-    gap: 4,
-    paddingTop: space.xs,
-    paddingHorizontal: space.lg,
+    paddingTop: space.sm,
     paddingBottom: space.lg,
+    borderBottomColor: palette.borderSubtle,
+    borderBottomWidth: 1,
   },
   badges: {
     flex: 1,
@@ -467,9 +453,9 @@ const styles = StyleSheet.create({
   },
   detail: {
     marginTop: space.md,
-    paddingTop: space.md,
-    borderTopWidth: 1,
-    borderColor: palette.borderSubtle,
+    padding: space.md,
+    backgroundColor: palette.surfaceOption,
+    borderRadius: radius.md,
     gap: space.sm,
   },
   option: {

@@ -4,7 +4,7 @@
 
 # 知练开发、部署与实验指南（Development & Operations Guide）
 
-本文档汇总 `v1.2.0` 的**本地环境搭建、Android 真机 APK 编译、局域网联调、课程正式试用数据采集，以及 Orange / scikit-learn 模型评估与三层混合推荐上线**操作命令。练习流程、界面截图、阶段 2 实测结果与题库说明见 [README.md](README.md)（[English](README.en.md)）。
+本文档汇总 `v1.2.1` 的**本地环境搭建、Android 真机 APK 编译、局域网联调、课程正式试用数据采集，以及 Orange / scikit-learn 模型评估与三层混合推荐上线**操作命令。练习流程、界面截图、阶段 2 实测结果与题库说明见 [README.md](README.md)（[English](README.en.md)）。
 
 ---
 
@@ -15,6 +15,7 @@
 3. [正式试用与数据采集](#3-正式试用与数据采集)
 4. [离线消融评估与三层混合推荐接入](#4-离线消融评估与三层混合推荐接入)
 5. [自动化检查与测试](#5-自动化检查与测试)
+6. [练习足迹的设计取舍](#6-练习足迹的设计取舍)
 
 ---
 
@@ -85,9 +86,12 @@ npm run web -- --localhost
    $env:NODE_ENV = 'production'
    Set-Location android
    .\gradlew.bat assembleRelease --no-daemon '-PreactNativeArchitectures=arm64-v8a,armeabi-v7a'
+   Set-Location ..
    ```
 
-   编译产物位于 `android\app\build\outputs\apk\release\app-release.apk`（当前清单版本 `1.2.0`，`versionCode: 5`；预编译签名包亦可在 [GitHub Releases](https://github.com/xxxxxx-22/zhilian-learning-app/releases/tag/zhilian_v1.2.0) 直接下载 `zhilian-v1.2.0-release.apk`），可使用 `apksigner` 校验签名后直接拷贝至手机安装（或通过 `adb install -r` 安装）：
+   本版清单为 `versionName 1.2.1`、`versionCode 6`，包名为 `com.zhilian.practice`。[GitHub Release](https://github.com/xxxxxx-22/zhilian-learning-app/releases/tag/zhilian_v1.2.1) 中的 `zhilian-v1.2.1-release.apk` 支持 arm64-v8a 与 armeabi-v7a，沿用上一版的 Android Debug 证书，便于原有 GitHub 试用包覆盖升级。应用商店分发前需单独规划正式签名和升级路径。
+
+   核对本地构建产物的签名时，从项目根目录运行下列命令。覆盖安装需要包名与签名一致，切勿为解决签名冲突直接卸载有本地记录的应用。
 
    ```powershell
    & 'D:\Android\android-sdk\build-tools\36.0.0\apksigner.bat' verify --print-certs android\app\build\outputs\apk\release\app-release.apk
@@ -161,7 +165,7 @@ python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' issue --cou
 
 ### 开启线上三层混合推荐闭环（`ZHILIAN_MODE=auto`）
 
-后端 [inference.py](backend/modeling/inference.py) 同时支持轻量无头 `scikit-learn` `.pkl`（`zhilian_sklearn_v1` 包）与 Orange `.pkcls`，加载任一模型后即启用**冷启动摸底 → 信心规则追问/高信心错巩固 → `all_11` 模型打分 + 防漂移护栏 + 中位数相对排序**三层混合推荐，可通过 `GET /api/health` 核验 `"version": "1.2.0"`, `"mode": "auto"`, `"model_loaded": true`：
+后端 [inference.py](backend/modeling/inference.py) 同时支持轻量无头 `scikit-learn` `.pkl`（`zhilian_sklearn_v1` 包）与 Orange `.pkcls`，加载任一模型后即启用**冷启动摸底 → 信心规则追问/高信心错巩固 → `all_11` 模型打分 + 防漂移护栏 + 中位数相对排序**三层混合推荐，可通过 `GET /api/health` 核验 `"version": "1.2.1"`, `"mode": "auto"`, `"model_loaded": true`：
 
 - **方式 A（推荐 · 轻量无头 `.pkl`，与云端生产一致，零 Qt 依赖）**：
 
@@ -196,12 +200,22 @@ python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' issue --cou
 
 ## 5. 自动化检查与测试
 
-运行 TypeScript 类型检查、Node 前端单元测试（`18/18`）与 Python 后端/建模单元测试（`13/13`）：
+运行 TypeScript 类型检查、Node 前端单元测试（`20/20`）与 Python 后端/建模单元测试（`13/13`）：
 
 ```powershell
 npm run typecheck
 npm test
 python -m unittest discover -s tests -v
 ```
+
+## 6. 练习足迹的设计取舍
+
+面试演示时可以从一次「主干答对、追问答错」开始，沿着首页、练习、概览和错题本说明三个决定。
+
+- **主干进度如何保持可比**　同样完成 12 道主干题，两位学习者可能各答了 0 道和 4 道追问。[数据整理函数](src/learning.ts)按轮次截取记录，把紧接主干的追问挂到原题上。有锚题编号时再校验编号，避免跨题、跨轮错配。追问保留学习证据，主干进度和把握度对比都使用统一分母口径。
+- **如何处理缺失值**　累计曲线只画最近 12 个主干时点，但每一点都用截至该题的全部主干记录计算。某档把握度没有记录时显示「—」，有记录且全错时显示 0%。[单元测试](tests/study.test.mjs)覆盖跨轮、错配、缺失值、零正确率和长历史。
+- **为什么复用 SVG**　[足迹组件](src/ui/PracticeTrail.tsx)每行最多展示 12 个主干节点。练习页只显示当前位置附近的一段，复盘页按行展示全轮。使用已有的 `react-native-svg`，让 Android 和 Web 共用几何布局。小节点可以点按，另有上一题、下一题按钮和读屏描述，答对与答错同时用形状和颜色区分。
+
+验收时，先用离线样题触发两类追问，再开第二轮检查历史统计是否保留。在线联调时断开一次提交请求，恢复后点「重试提交」，核对作答只记一次，且解析与选题依据都在提交成功后出现。
 
 <p align="right">(<a href="#dev-top">返回顶部</a> · <a href="README.md">返回简体中文 README</a> · <a href="README.en.md">English README</a>)</p>

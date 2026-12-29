@@ -12,7 +12,7 @@ import {
   type AppMode,
   type ServerState,
 } from './config';
-import { isHighConfWrong, summarizeByRole, type KnowledgePoint } from './learning';
+import type { KnowledgePoint } from './learning';
 import { apiUrl, createApi, latestPredictions, useOnlinePractice } from './online';
 import {
   getCurrentOfflineQuestion,
@@ -304,6 +304,11 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
   }, []);
 
   const currentQuestion = getCurrentOfflineQuestion(practice);
+  const attempts = practice.attempts.slice(practice.roundStartIndex);
+  const slotIndex = practice.questionIndex + practice.followupCount;
+  const attempt = attempts[slotIndex];
+  const nextFollowup = currentQuestion && attempt ? getNextOfflineFollowup(currentQuestion, attempt) : null;
+  const nextRole: ItemRole | null = nextFollowup?.item_role ?? (practice.questionIndex + 1 < questions.length ? 'base' : null);
   const practiceLabel = !currentQuestion
     ? '查看本轮结果'
     : practice.attempts.length > practice.roundStartIndex || practice.selectedOption
@@ -315,33 +320,18 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
   }
 
   if (screen === 'practice') {
-    const attempts = practice.attempts.slice(practice.roundStartIndex);
-    const slotIndex = practice.questionIndex + practice.followupCount;
-    const attempt = attempts[slotIndex];
     const questionId = currentQuestion
       ? (currentQuestion.item_role === 'base' ? `probability-${practice.questionIndex + 1}` : currentQuestion.code)
       : undefined;
-    const nextFollowup = currentQuestion && attempt ? getNextOfflineFollowup(currentQuestion, attempt) : null;
-    const nextRole: ItemRole | null = nextFollowup
-      ? nextFollowup.item_role
-      : practice.questionIndex + 1 < questions.length
-        ? 'base'
-        : null;
     const baseCompleted = !currentQuestion
       ? questions.length
       : practice.activeFollowupCode
         ? practice.questionIndex + 1
         : practice.questionIndex;
-    const followupCompleted = attempts.filter(item => item.item_role === 'variant' || item.item_role === 'probe').length;
     const previousConfidence = currentQuestion && currentQuestion.item_role !== 'base'
       ? attempts.filter(item => (item.item_role ?? 'base') === 'base').at(-1)?.confidence ?? null
       : null;
     const roundWrongAttempts = attempts.filter(item => !item.is_correct);
-    const roundHighConfWrongCount = attempts.filter(isHighConfWrong).length;
-    const roundByRole = summarizeByRole(attempts);
-    const roundAverageTimeMs = attempts.length
-      ? attempts.reduce((sum, item) => sum + item.response_time_ms, 0) / attempts.length
-      : null;
 
     return (
       <PracticeScreen
@@ -362,18 +352,12 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
         step={slotIndex + 1}
         total={questions.length}
         baseCompleted={baseCompleted}
-        followupCompleted={followupCompleted}
-        completed={attempts.length}
-        correctCount={attempts.filter(item => item.is_correct).length}
+        attempts={attempts}
         previousConfidence={previousConfidence}
         showTimer={study.data.preferences.showTimer}
         haptics={study.data.preferences.haptics}
         bookmarked={questionId ? study.data.bookmarks.includes(questionId) : false}
         onToggleBookmark={study.toggleBookmark}
-        roundWrongCount={roundWrongAttempts.length}
-        roundHighConfWrongCount={roundHighConfWrongCount}
-        roundAverageTimeMs={roundAverageTimeMs}
-        roundByRole={roundByRole}
         onReviewMistakes={() => {
           setReviewPreset(null);
           startDrill(buildReviewItems(roundWrongAttempts), 'review');
@@ -434,7 +418,9 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
         {activeTab === 'home' ? (
           <HomeScreen
             accountName="测试学员"
-            questionCountLabel={`${questions.length} 道主干题`}
+            total={questions.length}
+            roundAttempts={attempts}
+            next={attempt ? nextRole : currentQuestion?.item_role}
             practiceLabel={practiceLabel}
             attempts={practice.attempts}
             pendingMistakesCount={mistakeSummary.pendingMistakes.length}
@@ -465,6 +451,7 @@ function OfflineApp({ serverConfig }: { serverConfig: ServerConfig }) {
         ) : activeTab === 'overview' ? (
           <OverviewScreen
             attempts={practice.attempts}
+            onGoPractice={() => openScreen('practice')}
             highConfWrongCount={mistakeSummary.highConfWrongCount}
             onInspectKnowledgePoint={inspectKp}
             onInspectHighConfWrong={inspectHighConfWrong}
@@ -589,25 +576,18 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
     );
   }
 
+  const roundAttempts = round ? history.filter(item => item.session_id === round.session_id) : history;
   if (screen === 'practice' && round) {
     const question = round.next.question;
     const label = round.stale ? '重新加载题目' : round.submission && !round.feedback ? '重试提交' : undefined;
-    const roundAttempts = history.filter(item => item.session_id === round.session_id);
-    const liveFollowups = roundAttempts.filter(item => item.item_role === 'variant' || item.item_role === 'probe').length;
     const baseCompleted = round.next.base_completed ?? Math.max(
       0,
       roundAttempts.filter(item => (item.item_role ?? 'base') === 'base').length - (round.feedback && (question?.item_role ?? 'base') === 'base' ? 1 : 0),
     );
-    const followupCompleted = Math.max(round.next.followup_completed ?? 0, liveFollowups);
     const previousConfidence = question && (question.item_role ?? 'base') !== 'base'
       ? roundAttempts.filter(item => (item.item_role ?? 'base') === 'base').at(-1)?.confidence ?? null
       : null;
     const roundWrongAttempts = roundAttempts.filter(item => !item.is_correct);
-    const roundHighConfWrongCount = roundAttempts.filter(isHighConfWrong).length;
-    const roundByRole = summarizeByRole(roundAttempts);
-    const roundAverageTimeMs = roundAttempts.length
-      ? roundAttempts.reduce((sum, item) => sum + item.response_time_ms, 0) / roundAttempts.length
-      : null;
 
     return (
       <PracticeScreen
@@ -618,9 +598,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         step={round.next.step_index}
         total={round.total}
         baseCompleted={baseCompleted}
-        followupCompleted={followupCompleted}
-        completed={roundAttempts.length}
-        correctCount={roundAttempts.filter(item => item.is_correct).length}
+        attempts={roundAttempts}
         previousConfidence={previousConfidence}
         responseTime={round.submission?.response_time_ms}
         decision={question ? round.next : undefined}
@@ -628,10 +606,6 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         haptics={study.data.preferences.haptics}
         bookmarked={question ? study.data.bookmarks.includes(question.id) : false}
         onToggleBookmark={study.toggleBookmark}
-        roundWrongCount={roundWrongAttempts.length}
-        roundHighConfWrongCount={roundHighConfWrongCount}
-        roundAverageTimeMs={roundAverageTimeMs}
-        roundByRole={roundByRole}
         onReviewMistakes={() => {
           const drillList = buildReviewItems(roundWrongAttempts);
           back();
@@ -696,7 +670,9 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         {tab === 'home' ? (
           <HomeScreen
             accountName={online.account?.name ?? ''}
-            questionCountLabel={round ? `${round.total} 道主干题` : '4 个考点 · 自适应练习'}
+            total={round?.total}
+            roundAttempts={roundAttempts}
+            next={round?.feedback ? round.feedback.next_role : round?.next.question?.item_role}
             practiceLabel={round ? (round.next.question ? '继续练习' : '查看本轮结果') : '开始练习'}
             attempts={history}
             pendingMistakesCount={mistakeSummary.pendingMistakes.length}
@@ -729,6 +705,7 @@ function OnlineApp({ serverUrl, serverConfig }: { serverUrl: string; serverConfi
         ) : tab === 'overview' ? (
           <OverviewScreen
             attempts={history}
+            onGoPractice={online.openPractice}
             predictions={latestPredictions(history)}
             highConfWrongCount={mistakeSummary.highConfWrongCount}
             busy={busy}

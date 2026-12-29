@@ -31,7 +31,7 @@ export function ReviewIcon(props: IconProps) {
 }
 
 export function StatsIcon(props: IconProps) {
-  return <Icon {...props}><Path d="M10 3.2a9 9 0 1 0 10.8 10.9H10zM14 2.4V10h7.6A9 9 0 0 0 14 2.4Z" /></Icon>;
+  return <Icon {...props}><Path d="M4 20v-6m8 6V4m8 16V9" strokeWidth={3.6} /></Icon>;
 }
 
 export function ProfileIcon(props: IconProps) {
@@ -103,44 +103,47 @@ export function OfflineIcon(props: IconProps) {
   return <Icon {...props}><Path d="M3 3l18 18M2 8q2-1.5 4-2.2M10 5q6-1 12 3M5 12q2-1.5 5-2m5 .5 4 1.5M8.5 16q3.5-2.5 7 0M12 20h.01" strokeWidth="2.5" /></Icon>;
 }
 
-export function TopicIcon({ id, size = 40 }: { id: KnowledgePoint; size?: number }) {
-  const blue = '#BBD5FF';
-  const yellow = palette.accent;
+export function DieIcon() {
   return (
-    <Svg width={size} height={size} viewBox="0 0 44 44" aria-hidden>
-      <G stroke={palette.ink} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" fill="none">
+    <Svg width={34} height={36} viewBox="0 0 34 36" aria-hidden>
+      <Path d="M14 2q3-1.5 6 0l11 6q2 1 2 4v12q0 3-3 5l-10 5q-3 1.5-6 0L4 29q-3-2-3-5V12q0-3 2-4Z" fill={palette.primary} />
+      <Path d="M2 10l15 8 15-8M17 18v16" fill="none" stroke="#5C89FF" strokeWidth={1.5} />
+      <G fill="white">
+        <Circle cx="17" cy="9.5" r="2.7" />
+        <Circle cx="7" cy="17.8" r="2" /><Circle cx="11.5" cy="26" r="2" />
+        <Circle cx="21.7" cy="27.5" r="1.75" /><Circle cx="25" cy="22.3" r="1.75" /><Circle cx="28.3" cy="17.1" r="1.75" />
+      </G>
+    </Svg>
+  );
+}
+
+export function TopicIcon({ id, size = 40 }: { id: KnowledgePoint; size?: number }) {
+  return (
+    <Svg width={size * 1.32} height={size} viewBox="0 0 56 42" aria-hidden>
+      <G stroke={palette.primary} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" fill="none">
         {id === 'classical_prob' && (
           <>
-            <Path d="M5 14 21 5l17 9v17l-16 9-17-9z" fill="white" />
-            <Path d="m5 14 17 9 16-9v17l-16 9-17-9z" fill={blue} />
-            <Path d="M22 23 38 14v17l-16 9z" fill={yellow} />
-            <Path strokeWidth="4" d="M21 14h1M11 22v.1M16 31v.1M27 32v.1M30 27v.1M33 22v.1" />
+            <Path d="M11 12 28 4l17 8v18l-17 9-17-9zM11 12l17 9 17-9M28 21v18" />
+            <Path strokeWidth="3.6" d="M28 12h.1M17 21v.1M22 29v.1M33 30v.1M36 25v.1M39 20v.1" />
           </>
         )}
         {id === 'conditional_prob' && (
           <>
-            <Circle cx="15" cy="22" r="13" fill={blue} />
-            <Circle cx="29" cy="22" r="13" fill="#FFF0BA" />
-            <Path d="M22 11a13 13 0 0 1 0 22 13 13 0 0 1 0-22z" fill={yellow} />
+            <Path d="M28 10a15 15 0 0 1 0 22 15 15 0 0 1 0-22z" fill="#CBDCFF" stroke="none" />
+            <Circle cx="18" cy="21" r="15" /><Circle cx="38" cy="21" r="15" />
+            <Path d="m11 25 3-8 3 8m-5-3h4m22-5v8h3c4 0 4-4 0-4h-3 3c3 0 3-4 0-4z" strokeWidth={1.5} />
           </>
         )}
         {id === 'independence' && (
           <>
-            <G rotation={-14} origin="14,22">
-              <Rect x="4" y="8" width="19" height="27" rx="4" fill={blue} />
-              <Path d="M14 14v9m-4-4.5h8" />
-            </G>
-            <G rotation={12} origin="29,24">
-              <Rect x="19" y="10" width="19" height="27" rx="4" fill={yellow} />
-              <Path d="m28.5 17 5 6.5-5 6.5-5-6.5z" fill="white" />
-            </G>
+            <Circle cx="14" cy="21" r="12" /><Circle cx="42" cy="21" r="12" />
+            <Path d="m11 25 3-8 3 8m-5-3h4m23-5v8h3c4 0 4-4 0-4h-3 3c3 0 3-4 0-4z" strokeWidth={1.6} />
           </>
         )}
         {id === 'expectation_variance' && (
           <>
-            <Rect x="5" y="22" width="8" height="15" rx="1.5" fill={blue} />
-            <Rect x="18" y="14" width="8" height="23" rx="1.5" fill="#FFFFFF" />
-            <Rect x="31" y="6" width="8" height="31" rx="1.5" fill={yellow} />
+            <Path d="M3 32h50M4 31C19 31 18 6 28 6s9 25 24 25" />
+            <Path d="M28 9v27" strokeDasharray="3 4" strokeWidth={1.5} />
           </>
         )}
       </G>

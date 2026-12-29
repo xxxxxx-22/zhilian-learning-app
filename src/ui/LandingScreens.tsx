@@ -11,25 +11,26 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import Svg, { Ellipse, G } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isLoopbackHost } from '../config';
 import { questions, sampleFollowups } from '../questions';
-import { summarizeAttempts, type KnowledgePoint } from '../learning';
-import type { Attempt } from '../practice';
+import { buildTrail, summarizeAttempts, type KnowledgePoint } from '../learning';
+import type { Attempt, ItemRole } from '../practice';
+import { PracticeTrail } from './PracticeTrail';
 import {
   AnimatedReveal,
   BrandLockup,
   GlassButton,
   GlassCard,
-  GlassProgressBar,
+  MarkedTitle,
   NavPill,
   NoticeBanner,
-  StatusChip,
   TopBar,
 } from './components';
 import { ArrowIcon, ChevronIcon, FormulaIcon, OfflineIcon, ReviewIcon, ServerIcon, TopicIcon } from './Icons';
 import {
   APP_VERSION,
-  formatAccuracy,
   knowledgeShortNames,
   palette,
   radius,
@@ -39,7 +40,26 @@ import {
   type,
 } from './tokens';
 
-const probabilityArt = require('../../assets/study-cat.jpg');
+export function StudyCat({ size }: { size: number }) {
+  return (
+    <View style={{ width: size, height: size }} aria-hidden pointerEvents="none">
+      <Image source={require('../../assets/trail-cat.webp')} style={{ width: size, height: size }} resizeMode="contain" accessible={false} />
+      {/* Pips share the artwork's coordinates. The two views show opposite corners: 1/2/3 and 6/4/5. */}
+      <Svg style={StyleSheet.absoluteFill} width={size} height={size} viewBox="0 0 1254 1254">
+        <G fill={palette.ink}>
+          <Ellipse cx={205} cy={951} rx={22} ry={15} />
+          <Ellipse cx={128} cy={1015} rx={13} ry={16} /><Ellipse cx={177} cy={1095} rx={13} ry={16} />
+          {[0, 1, 2].map(i => <Ellipse key={i} cx={239 + 26 * i} cy={1095 - 43 * i} rx={11} ry={14} />)}
+          {[[417, 1062], [433, 1054], [449, 1046], [445, 1079], [461, 1071], [477, 1063]].map(([x, y]) =>
+            <Ellipse key={x} cx={x} cy={y} rx={8} ry={5.8} />)}
+          {[[391, 1100], [430, 1120], [391, 1142], [430, 1162],
+            [469, 1120], [505, 1100], [469, 1162], [505, 1142], [487, 1131]].map(([x, y]) =>
+            <Ellipse key={x + '-' + y} cx={x} cy={y} rx={7.3} ry={9.5} />)}
+        </G>
+      </Svg>
+    </View>
+  );
+}
 
 export type ServerConfig = {
   serverUrl: string;
@@ -200,21 +220,16 @@ export function EntryScreen({
   const [expanded, setExpanded] = useState(false);
   const { height, width } = useWindowDimensions();
   const compact = isOnline || expanded;
-  const artWidth = Math.min(width - 40, compact ? 230 : 410, height * (compact ? 0.32 : 0.49));
+  const artWidth = Math.min(width - 54, compact ? 178 : 305, height * (compact ? 0.23 : 0.39));
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.entry} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <TopBar left={<BrandLockup />} right={<ModeLabel online={isOnline} />} />
         <View style={[styles.welcome, compact && styles.compact]}>
-          <Image source={probabilityArt} style={{ width: artWidth, height: artWidth * 2 / 3 }} resizeMode="contain" accessible={false} />
+          <StudyCat size={artWidth} />
           <View style={styles.titleBlock}>
-            <View style={styles.headline}>
-              <View aria-hidden style={styles.highlight} />
-              <Text accessibilityRole="header" style={[styles.title, compact && type.display]}>
-                {isOnline ? '登录知练' : '概率基础练习'}
-              </Text>
-            </View>
+            <View style={styles.headline}><MarkedTitle large>{isOnline ? '登录知练' : '概率基础练习'}</MarkedTitle></View>
             <Text style={styles.subtitle}>
               {isOnline ? '输入个人练习码，继续你的概率练习' :
                 `4 个考点   ·   ${questions.length} 道主干题   ·   ${sampleFollowups.length} 道备选追问`}
@@ -272,7 +287,7 @@ export function EntryScreen({
 
 function ModeLabel({ online }: { online: boolean }) {
   return (
-    <View style={[styles.mode, online && styles.online]}>
+    <View style={styles.mode}>
       {online ? <ServerIcon color={palette.ink} size={17} /> : <OfflineIcon color={palette.ink} size={17} />}
       <Text style={styles.modeText}>{online ? '在线模式' : '离线模式'}</Text>
     </View>
@@ -280,12 +295,14 @@ function ModeLabel({ online }: { online: boolean }) {
 }
 
 export function HomeScreen({
-  accountName, questionCountLabel, practiceLabel, attempts, pendingMistakesCount = 0,
+  accountName, total, roundAttempts, next, practiceLabel, attempts, pendingMistakesCount = 0,
   highConfWrongCount = 0, busy = false, error = '', onStartPractice, onOpenReview,
   onOpenFormulas, onInspectTopic, onInspectHighConfWrong, onSignOut, onRetry,
 }: {
   accountName: string;
-  questionCountLabel: string;
+  total?: number;
+  roundAttempts: readonly Attempt[];
+  next?: ItemRole | null;
   practiceLabel: string;
   attempts: readonly Attempt[];
   pendingMistakesCount?: number;
@@ -301,16 +318,14 @@ export function HomeScreen({
   onRetry?: () => void;
 }) {
   const summary = summarizeAttempts(attempts);
-  const { width, height } = useWindowDimensions();
-  const small = width < 365;
-  const short = height < 790;
-  const artWidth = Math.min(short ? 148 : 210, (width - 40) * 0.52);
+  const { width, height, fontScale } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const short = height - insets.top - insets.bottom < 805;
+  const artWidth = Math.min(short ? 143 : 195, (width - 40) * (fontScale > 1.15 ? 0.39 : 0.49));
+  const steps = buildTrail(roundAttempts);
   const weakest = summary.weakestKnowledgePoint;
-  const stats = [
-    ['累计已答', String(summary.count)],
-    ['主干正确率', formatAccuracy(summary.baseAccuracy)],
-    ['平均耗时', `${((summary.averageTimeMs ?? 0) / 1000).toFixed(1)} 秒`],
-  ];
+  const followups = steps.filter(step => step.followup).length;
+  const hasSession = total !== undefined;
 
   return (
     <ScrollView contentContainerStyle={[styles.home, short && styles.shortHome]} showsVerticalScrollIndicator={false}>
@@ -324,16 +339,31 @@ export function HomeScreen({
         ) : <ModeLabel online={false} />}
       />
 
-      <View style={styles.course}>
-        <View style={styles.courseCopy}>
-          <View style={styles.row}>
-            <View style={styles.mark} />
-            <Text accessibilityRole="header" style={small ? type.headline : type.display}>概率基础</Text>
+      <View>
+        <View style={styles.course}>
+          <View style={styles.courseCopy}>
+            <MarkedTitle large={width >= 320 && fontScale <= 1.18}>概率基础</MarkedTitle>
+            {hasSession || steps.length ? (
+              <View>
+                <Text style={type.label}>{hasSession ? '本轮主干' : '最近一轮主干'}</Text>
+                <Text style={[styles.courseCount, tabularNums]}>
+                  {steps.length}
+                  <Text style={styles.total}>{hasSession ? ` / ${total}` : ' 题'}</Text>
+                </Text>
+              </View>
+            ) : <Text style={type.subtitle}>4 个考点 · 在线练习</Text>}
           </View>
-          <Text style={styles.courseCount}>{questionCountLabel}</Text>
-          {summary.currentStreak >= 2 && <StatusChip label={`连对 ${summary.currentStreak} 题`} tone="success" />}
+          <StudyCat size={artWidth} />
         </View>
-        <Image source={probabilityArt} resizeMode="contain" style={{ width: artWidth, height: artWidth * 2 / 3 }} accessible={false} />
+        {hasSession || steps.length ? (
+          <PracticeTrail steps={steps} total={total ?? steps.length} next={next} />
+        ) : null}
+        {followups > 0 || summary.currentStreak >= 2 ? (
+          <View style={styles.caption}>
+            <Text style={[type.caption, { color: palette.branch }]}>{followups ? `另答 ${followups} 道追问` : ''}</Text>
+            {summary.currentStreak >= 2 && <Text style={type.label}>连对 {summary.currentStreak} 题</Text>}
+          </View>
+        ) : null}
       </View>
 
       <NoticeBanner message={error} />
@@ -349,41 +379,27 @@ export function HomeScreen({
           accessibilityRole="button" accessibilityLabel="错题巩固" disabled={busy} onPress={onOpenReview}
           style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
         >
-          <ReviewIcon color={palette.ink} size={small ? 26 : 34} filled />
+          <ReviewIcon color={palette.ink} size={23} />
           <View style={styles.shrink}>
             <Text style={type.subtitle}>错题巩固</Text>
             {pendingMistakesCount > 0 && <Text style={type.caption}>{pendingMistakesCount} 题待攻克</Text>}
           </View>
-          {!small && <ChevronIcon color={palette.ink} direction="right" />}
         </Pressable>
+        <View style={styles.separator} />
         <Pressable
           accessibilityRole="button" accessibilityLabel="公式速查" disabled={busy} onPress={() => onOpenFormulas()}
           style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
         >
-          <FormulaIcon color={palette.ink} size={small ? 26 : 34} />
+          <FormulaIcon color={palette.ink} size={24} />
           <Text style={[styles.shrink, type.subtitle]}>公式速查</Text>
-          {!small && <ChevronIcon color={palette.ink} direction="right" />}
         </Pressable>
       </View>
 
-      {summary.count > 0 && (
-        <View style={styles.stats}>
-          {stats.map(([label, value]) => (
-            <View key={label} style={styles.stat}>
-              <Text style={[type.subtitle, tabularNums]}>{value}</Text>
-              <Text style={type.caption}>{label}</Text>
-            </View>
-          ))}
-        </View>
-      )}
       <View style={styles.section}>
-        <View style={styles.row}>
-          <View style={styles.smallMark} />
-          <Text accessibilityRole="header" style={type.title}>四大考点</Text>
-        </View>
+        <MarkedTitle>四大考点</MarkedTitle>
         <Text style={type.caption}>{summary.count ? '主干答对 / 已答' : '点按考点查公式'}</Text>
       </View>
-      <View style={[styles.topics, short && styles.tight]}>
+      <View>
         {summary.knowledgePoints.map(kp => {
           const name = knowledgeShortNames[kp.id];
           return (
@@ -395,15 +411,12 @@ export function HomeScreen({
               onPress={() => kp.count ? onInspectTopic(kp.id) : onOpenFormulas(kp.id)}
               style={({ pressed }) => [styles.topic, short && styles.shortTopic, pressed && styles.pressed]}
             >
-              <TopicIcon id={kp.id} size={38} />
+              <TopicIcon id={kp.id} size={35} />
               <View style={styles.topicBody}>
-                <View style={styles.topicLabel}>
-                  <Text style={type.subtitle}>{name}</Text>
-                  {weakest?.id === kp.id && <Text style={styles.suggestion}>建议巩固</Text>}
-                </View>
-                <GlassProgressBar completed={kp.baseCorrectCount} total={kp.baseCount || 1} label={`${name}主干正确率`} />
+                <Text style={type.subtitle}>{name}</Text>
+                {weakest?.id === kp.id && <Text style={styles.suggestion}>建议巩固</Text>}
               </View>
-              <Text style={[type.label, tabularNums]}>
+              <Text style={[type.label, tabularNums, { fontSize: 15 }]}>
                 {kp.baseCount ? `${kp.baseCorrectCount} / ${kp.baseCount}` : summary.count ? '查公式' : '未练习'}
               </Text>
               <ChevronIcon color={palette.ink} direction="right" />
@@ -426,20 +439,14 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   entry: { flexGrow: 1, padding: space.xl, paddingTop: 16, gap: 16, width: '100%', maxWidth: 490, alignSelf: 'center' },
-  mode: { flexDirection: 'row', gap: 7, alignItems: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 9, backgroundColor: '#FFEC9A' },
-  online: { backgroundColor: palette.primaryContainer },
+  mode: { flexDirection: 'row', gap: 7, alignItems: 'center', paddingVertical: 6 },
   modeText: { ...type.label, fontWeight: '700', color: palette.ink },
   welcome: { flexGrow: 1, alignItems: 'center', justifyContent: 'space-evenly', gap: 24, paddingVertical: 16 },
   compact: { gap: 14, paddingVertical: 0 },
   titleBlock: { alignItems: 'center', gap: 18 },
   headline: { alignSelf: 'center' },
-  highlight: {
-    position: 'absolute', left: -3, bottom: 1, width: '35%', height: 12, borderRadius: 7,
-    backgroundColor: palette.accent, transform: [{ rotate: '-3deg' }],
-  },
-  title: { ...type.display, fontSize: 38, lineHeight: 52, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
   subtitle: { ...type.label, textAlign: 'center', fontSize: 14, lineHeight: 22, color: palette.inkSecondary },
-  serverCard: { borderRadius: radius.sm, borderColor: palette.inkSecondary, backgroundColor: 'transparent' },
+  serverCard: { borderRadius: radius.md, borderColor: palette.borderSubtle },
   serverHeader: { flexDirection: 'row', minHeight: 58, paddingHorizontal: 18, gap: 14, alignItems: 'center' },
   serverBody: { gap: 10, padding: 14, paddingTop: 6 },
   formGroup: { gap: 8 },
@@ -455,31 +462,27 @@ const styles = StyleSheet.create({
   textInput: { ...type.body, minHeight: 50, flex: 1, paddingHorizontal: 12, paddingVertical: 10, outlineWidth: 0 },
   serverActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   footnote: { ...type.caption, textAlign: 'center', paddingTop: 4 },
-  home: { flexGrow: 1, padding: space.xl, paddingTop: 12, gap: 14 },
-  shortHome: { gap: 9, paddingVertical: 8 },
-  tight: { gap: 7 },
-  shortTopic: { minHeight: 56, paddingVertical: 6 },
-  topicLabel: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 5 },
+  home: { flexGrow: 1, padding: space.xl, paddingTop: 12, gap: 12 },
+  shortHome: { gap: 7, paddingVertical: 8 },
   account: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  course: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 },
-  courseCopy: { gap: 8, alignItems: 'flex-start', flex: 1 },
-  courseCount: { ...type.label, fontSize: 15, paddingLeft: 16 },
-  mark: { width: 6, height: 31, backgroundColor: palette.accent, borderRadius: 3 },
+  course: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  courseCopy: { gap: 14, alignItems: 'flex-start', flex: 1 },
+  courseCount: { ...type.display, fontSize: 45, lineHeight: 54, color: palette.primary, fontWeight: '900' },
+  total: { fontSize: 29, fontWeight: '800' },
+  caption: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 5 },
   shortcut: {
-    flex: 1, flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', minHeight: 68,
-    borderWidth: 1, borderColor: palette.inkSecondary, borderRadius: radius.sm, paddingHorizontal: 6, gap: 4,
+    flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', minHeight: 52,
+    borderRadius: radius.sm, paddingHorizontal: 4, gap: 8,
   },
-  stats: { flexDirection: 'row', paddingVertical: 10, borderRadius: radius.sm, backgroundColor: palette.primaryContainer },
-  stat: { flex: 1, alignItems: 'center', gap: 3 },
-  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
-  smallMark: { width: 6, height: 21, backgroundColor: palette.accent, borderRadius: 3 },
-  topics: { gap: 10 },
+  separator: { height: 26, width: 1, backgroundColor: palette.border },
+  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 5, marginTop: 4 },
   topic: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingHorizontal: 12, paddingVertical: 10,
-    borderColor: '#9198AB', borderRadius: radius.sm, borderWidth: 1, backgroundColor: palette.surfaceOption,
+    flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 62, paddingHorizontal: 5, paddingVertical: 8,
+    borderColor: palette.borderSubtle, borderBottomWidth: 1,
   },
-  topicBody: { gap: 7, flex: 1 },
+  shortTopic: { minHeight: 54, paddingVertical: 5 },
+  topicBody: { flex: 1, gap: 2 },
   suggestion: { ...type.caption, color: palette.warning, flexShrink: 1 },
-  notice: { flexDirection: 'row', gap: 10, backgroundColor: palette.warningContainer, alignItems: 'center', justifyContent: 'center', minHeight: touchMin, borderRadius: radius.sm },
+  notice: { flexDirection: 'row', gap: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: palette.warningContainer, alignItems: 'center', justifyContent: 'center', minHeight: touchMin, borderRadius: radius.sm },
   pressed: { backgroundColor: palette.primaryContainer },
 });

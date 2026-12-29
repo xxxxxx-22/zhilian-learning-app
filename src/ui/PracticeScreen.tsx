@@ -1,9 +1,10 @@
 import { useContext, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
-import { confidenceLabels, isHighConfWrong, isLowConfCorrect, type RoleBreakdown } from '../learning';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, Vibration, View, useWindowDimensions } from 'react-native';
+import { buildTrail, confidenceLabels, isHighConfWrong, isLowConfCorrect, summarizeByRole } from '../learning';
 import type { Feedback, NextQuestion, QuestionView } from '../online';
-import type { Confidence, EditQuestion, Option, QuestionInput } from '../practice';
-import { AnimatedReveal, GlassButton, GlassCard, GlassProgressBar, NoticeBanner, StatusChip, TimerPill } from './components';
+import type { Attempt, Confidence, EditQuestion, Option, QuestionInput } from '../practice';
+import { PracticeTrail, TrailReview } from './PracticeTrail';
+import { AnimatedReveal, GlassButton, MarkedTitle, NoticeBanner, StatusChip, TimerPill } from './components';
 import { ArrowIcon, BookmarkIcon, BulbIcon, CheckIcon, ChevronIcon, CloseIcon, StatsIcon } from './Icons';
 import {
   ReduceMotion,
@@ -23,11 +24,12 @@ const options: Option[] = ['A', 'B', 'C', 'D'];
 const confidenceTiers: Confidence[] = ['guess', 'unsure', 'sure'];
 
 export function StudyPage({
-  backLabel, onBack, busy, timer, action, progress, children, footer,
+  backLabel, onBack, busy, title, timer, action, progress, children, footer,
 }: {
   backLabel: string;
   onBack: () => void;
   busy?: boolean;
+  title: string;
   timer?: ReactNode;
   action?: ReactNode;
   progress: ReactNode;
@@ -47,7 +49,8 @@ export function StudyPage({
         >
           <ArrowIcon color={palette.ink} size={25} direction="left" />
         </Pressable>
-        <View style={styles.center}>{timer}</View>
+        <Text style={[type.subtitle, styles.headerTitle, tabularNums]}>{title}</Text>
+        {timer}
         <View style={styles.iconButton}>{action}</View>
       </View>
       {progress}
@@ -78,19 +81,20 @@ export function BookmarkButton({ active, onPress, compact }: {
 }
 
 export function QuestionBody({
-  question, position, input, cue, locked, onSelect, onToggleHint, correctOption, children,
+  question, input, cue, locked, onSelect, onToggleHint, correctOption, decision, children,
 }: {
   question: QuestionView;
-  position: string;
   input: QuestionInput;
   cue?: ReactNode;
   locked: boolean;
   onSelect: (option: Option) => void;
   onToggleHint: () => void;
   correctOption?: Option;
+  decision?: NextQuestion;
   children?: ReactNode;
 }) {
   const reduceMotion = useContext(ReduceMotion);
+  const compact = useWindowDimensions().height < 730;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { selectedOption, hintOpen } = input;
   const [focus, setFocus] = useState<Option | null>(null);
@@ -102,17 +106,16 @@ export function QuestionBody({
   }
 
   return (
-    <ScrollView ref={scroll} style={styles.scroller} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scroll} style={styles.scroller} contentContainerStyle={[styles.content, compact && styles.compact]}>
       <View style={styles.meta}>
         <Text style={[type.subtitle, styles.primary]}>
           {knowledgeShortNames[question.knowledge_point]} · {question.difficulty_level === 1 ? '基础' : '进阶'}
         </Text>
-        <Text style={[type.label, tabularNums]}>{position}</Text>
       </View>
       {cue}
-      <Text accessibilityRole="header" style={styles.stem}>{question.stem}</Text>
+      <Text accessibilityRole="header" style={[styles.stem, compact && styles.compactStem]}>{question.stem}</Text>
 
-      <View accessibilityRole="radiogroup" accessibilityLabel="单选题选项" style={styles.options}>
+      <View accessibilityRole="radiogroup" accessibilityLabel="单选题选项" style={[styles.options, compact && styles.compact]}>
         {options.map(option => {
           const selected = selectedOption === option;
           const correct = correctOption === option;
@@ -135,12 +138,12 @@ export function QuestionBody({
                 onSelect(option);
               } : undefined}
               style={({ pressed }) => [
-                styles.option,
+                styles.option, compact && styles.compactOption,
                 color && {
                   borderColor: color,
                   borderWidth: 2,
-                  paddingHorizontal: 13,
-                  paddingVertical: 10,
+                  paddingHorizontal: 11,
+                  paddingVertical: compact ? 5 : 10,
                   backgroundColor: correct ? palette.successContainer : wrong ? palette.errorContainer : palette.surfaceOptionSelected,
                 },
                 pressed && styles.pressed,
@@ -151,8 +154,11 @@ export function QuestionBody({
                 <Text style={[styles.letter, color && { color: palette.onPrimary }]}>{option}</Text>
               </View>
               <Text style={styles.optionText}>{question.options[option]}</Text>
-              {correct && <CheckIcon color={palette.success} size={22} />}
-              {wrong && <CloseIcon color={palette.error} size={22} />}
+              <View style={styles.optionIcon}>
+                {selected && !correctOption && <CheckIcon color={palette.primary} size={21} />}
+                {correct && <CheckIcon color={palette.success} size={21} />}
+                {wrong && <CloseIcon color={palette.error} size={21} />}
+              </View>
             </Pressable>
           );
         })}
@@ -183,8 +189,8 @@ export function QuestionBody({
             android_ripple={{ color: palette.rippleTonal }}
             style={({ pressed }) => [styles.hintButton, pressed && styles.pressed]}
           >
-            <BulbIcon color={palette.ink} size={24} />
-            <Text style={type.subtitle}>{hintOpen ? '收起提示' : '查看提示'}</Text>
+            <BulbIcon color={palette.primary} size={24} />
+            <Text style={[type.subtitle, styles.primary]}>{hintOpen ? '收起提示' : '查看提示'}</Text>
           </Pressable>
           {hintOpen && (
             <View onLayout={event => reveal(event.nativeEvent.layout.y)}>
@@ -195,6 +201,7 @@ export function QuestionBody({
           )}
         </>
       ) : null}
+      {correctOption && decision && <RecommendationPanel decision={decision} reveal={reveal} />}
     </ScrollView>
   );
 }
@@ -222,63 +229,52 @@ export function Explanation({ correct, title, explanation, bookmark, children }:
   );
 }
 
-function RecommendationPanel({ decision }: { decision: NextQuestion }) {
+function RecommendationPanel({ decision, reveal }: { decision: NextQuestion; reveal: (y: number) => void }) {
   const [expanded, setExpanded] = useState(false);
+  const currentId = decision.question?.id;
+  const examples = expanded ? [...decision.candidates]
+    .sort((a, b) => Number(b.question_id === currentId) - Number(a.question_id === currentId))
+    .slice(0, 5) : [];
 
   return (
-    <GlassCard style={styles.debugCard}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={expanded ? '收起推荐详情' : '查看推荐详情'}
-        accessibilityHint={modeLabels[decision.mode]}
-        aria-expanded={expanded}
+    <View style={styles.reason} onLayout={event => {
+      if (expanded) reveal(event.nativeEvent.layout.y);
+    }}>
+      <MarkedTitle>为什么练这题</MarkedTitle>
+      <Text style={type.body}>{formatReasonLabel(decision.decision_reason)}</Text>
+      <Pressable accessibilityRole="button" aria-expanded={expanded}
         onPress={() => setExpanded(current => !current)}
-        android_ripple={{ color: palette.rippleTonal }}
-        style={({ pressed }) => [styles.debugHeader, pressed && styles.pressed]}
-      >
-        <View style={styles.debugHeaderLeft}>
-          <Text style={styles.debugTitle}>推荐详情</Text>
-          <Text style={styles.debugModeText}>· {modeLabels[decision.mode]}</Text>
-        </View>
-        <View style={styles.debugToggleRow}>
-          <Text style={styles.debugToggle}>{expanded ? '收起' : '展开'}</Text>
-          <ChevronIcon color={palette.inkSecondary} size={14} direction={expanded ? 'up' : 'down'} />
-        </View>
+        style={({ pressed }) => [styles.reasonToggle, pressed && styles.pressed]}>
+        <Text style={[type.label, styles.primary]}>{expanded ? '收起选题依据' : '查看选题依据'}</Text>
+        <ChevronIcon color={palette.primary} direction={expanded ? 'up' : 'down'} />
       </Pressable>
-
-      {expanded ? (
-        <AnimatedReveal style={styles.debugBody}>
-          <View style={styles.debugMetaRow}>
-            <View style={styles.debugMetaItem}>
-              <Text style={type.caption}>选题理由</Text>
-              <Text style={styles.debugMetaValue}>{formatReasonLabel(decision.decision_reason)}</Text>
-              <Text style={[type.caption, styles.rawCode]}>{decision.decision_reason}</Text>
-            </View>
-            <View style={styles.debugMetaItem}>
-              <Text style={type.caption}>本题预测正确率</Text>
-              <Text style={[styles.debugMetaValue, tabularNums]}>{formatAccuracy(decision.predicted_prob)}</Text>
-            </View>
-          </View>
-
-          {decision.candidates.length > 0 ? (
+      {expanded && (
+        <AnimatedReveal style={styles.breakdown}>
+          <Text style={type.subtitle}>{modeLabels[decision.mode]}</Text>
+          {decision.predicted_prob !== null ? (
+            <Text style={type.label}>
+              答题前，系统估计你有 {formatAccuracy(decision.predicted_prob)} 的机会答对本题。这个数值只用于选题，不代表掌握程度。
+            </Text>
+          ) : <Text style={type.label}>本题按规则选出，没有使用模型预测。</Text>}
+          {decision.candidates.length > 1 && (
             <View style={styles.candidateList}>
-              <Text style={type.caption}>候选池（展示前 {Math.min(5, decision.candidates.length)} 题）</Text>
-              {decision.candidates.slice(0, 5).map(candidate => (
+              <Text style={type.caption}>共 {decision.candidates.length} 道可选，展示本题和另外 {examples.length - 1} 道</Text>
+              {examples.map(candidate => (
                 <View key={candidate.question_id} style={styles.candidateRow}>
-                  <Text style={styles.candidateName}>
+                  <Text style={[styles.candidateName, candidate.question_id === currentId && styles.primary]}>
                     {knowledgeShortNames[candidate.knowledge_point]} · {candidate.difficulty_level === 1 ? '基础' : '进阶'}
+                    {candidate.question_id === currentId ? ' · 本题' : ''}
                   </Text>
-                  <Text style={[styles.candidateProb, tabularNums]}>{formatAccuracy(candidate.predicted_prob)}</Text>
+                  {candidate.predicted_prob !== null && (
+                    <Text style={[styles.candidateProb, tabularNums]}>{formatAccuracy(candidate.predicted_prob)}</Text>
+                  )}
                 </View>
               ))}
-              {decision.candidates.length > 5 ? (
-                <Text style={type.caption}>共 {decision.candidates.length} 道候选题</Text>
-              ) : null}
             </View>
-          ) : null}
+          )}
         </AnimatedReveal>
-      ) : null}
-    </GlassCard>
+      )}
+    </View>
   );
 }
 
@@ -290,9 +286,7 @@ export function PracticeScreen({
   step,
   total,
   baseCompleted,
-  followupCompleted = 0,
-  completed,
-  correctCount,
+  attempts,
   responseTime,
   decision,
   previousConfidence = null,
@@ -301,10 +295,6 @@ export function PracticeScreen({
   bookmarked = false,
   onToggleBookmark,
   onReviewMistakes,
-  roundWrongCount = 0,
-  roundHighConfWrongCount = 0,
-  roundAverageTimeMs = null,
-  roundByRole,
   locked = false,
   busy = false,
   error = '',
@@ -321,9 +311,7 @@ export function PracticeScreen({
   step: number;
   total: number;
   baseCompleted?: number;
-  followupCompleted?: number;
-  completed: number;
-  correctCount: number;
+  attempts: readonly Attempt[];
   responseTime?: number;
   decision?: NextQuestion;
   previousConfidence?: Confidence | null;
@@ -332,10 +320,6 @@ export function PracticeScreen({
   bookmarked?: boolean;
   onToggleBookmark?: (id: string) => void;
   onReviewMistakes?: () => void;
-  roundWrongCount?: number;
-  roundHighConfWrongCount?: number;
-  roundAverageTimeMs?: number | null;
-  roundByRole?: RoleBreakdown;
   locked?: boolean;
   busy?: boolean;
   error?: string;
@@ -354,9 +338,9 @@ export function PracticeScreen({
   const isVariant = role === 'variant';
   const isProbe = role === 'probe';
   const isFollowup = isVariant || isProbe;
-  const doneBase = baseCompleted ?? Math.min(completed, total);
-  const progressValue = finished ? total : isFollowup ? doneBase : doneBase + (submitted ? 1 : 0);
-
+  const steps = buildTrail(attempts);
+  const doneBase = baseCompleted ?? steps.length;
+  const next = finished ? null : submitted ? feedback?.next_role : role;
   const isLast = feedback?.session_complete ?? (!isFollowup && doneBase + (submitted ? 1 : 0) >= total);
   const nextLabel = isLast
     ? '查看本轮结果'
@@ -366,15 +350,13 @@ export function PracticeScreen({
         ? '进入反例探针'
         : '下一题';
   const primaryLabel = busy ? '正在处理…' : actionLabel ?? (finished ? '再练一次' : nextLabel);
-  const totalAnswered = Math.max(completed, doneBase + followupCompleted);
-  const fallbackBaseCount = doneBase || total;
-  const baseStat = roundByRole?.base ?? {
-    count: fallbackBaseCount,
-    correct: Math.min(correctCount, fallbackBaseCount),
-    accuracy: fallbackBaseCount > 0 ? Math.min(correctCount, fallbackBaseCount) / fallbackBaseCount : null,
-  };
-  const variantStat = roundByRole?.variant ?? { count: 0, correct: 0, accuracy: null };
-  const probeStat = roundByRole?.probe ?? { count: 0, correct: 0, accuracy: null };
+  const totalAnswered = attempts.length;
+  const correctCount = attempts.filter(item => item.is_correct).length;
+  const roundWrongCount = totalAnswered - correctCount;
+  const roundHighConfWrongCount = attempts.filter(isHighConfWrong).length;
+  const roundAverageTimeMs = totalAnswered ? attempts.reduce((sum, item) => sum + item.response_time_ms, 0) / totalAnswered : null;
+  const { base: baseStat, variant: variantStat, probe: probeStat } = summarizeByRole(attempts);
+  const followupCompleted = variantStat.count + probeStat.count;
 
   function vibrate(ms: number) {
     if (Platform.OS === 'android' && haptics) Vibration.vibrate(ms);
@@ -402,6 +384,7 @@ export function PracticeScreen({
     <StudyPage
       onBack={onHome}
       backLabel="返回首页"
+      title={finished ? '本轮结果' : isFollowup ? `第 ${position} 题的追问` : `主干 ${position} / ${total}`}
       busy={busy}
       timer={question && showTimer ? (
         <TimerPill
@@ -422,7 +405,7 @@ export function PracticeScreen({
           <StatsIcon color={palette.ink} size={24} />
         </Pressable>
       )}
-      progress={<GlassProgressBar completed={progressValue} total={total} label="已完成主干题数" />}
+      progress={question && <PracticeTrail steps={steps} total={total} next={next} compact />}
       footer={(
         <>
           <NoticeBanner message={error} tone="error" />
@@ -469,7 +452,6 @@ export function PracticeScreen({
         <QuestionBody
           key={questionId ?? step}
           question={question}
-          position={`主干 ${position} / ${total}`}
           input={input}
           locked={optionsLocked}
           onSelect={option => {
@@ -478,6 +460,7 @@ export function PracticeScreen({
           }}
           onToggleHint={() => onEdit({ type: 'toggleHint' })}
           correctOption={feedback?.correct_option}
+          decision={decision}
           cue={isFollowup ? (
             <View style={styles.cue}>
               <StatusChip label={isVariant ? '追问 · 巩固变式' : '追问 · 反例探针'} tone={isVariant ? 'info' : 'probe'} />
@@ -512,14 +495,13 @@ export function PracticeScreen({
               </Text>
             </Explanation>
           )}
-          {submitted && decision ? <RecommendationPanel decision={decision} /> : null}
         </QuestionBody>
       ) : (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View aria-live="polite" style={styles.completionBody}>
-            <Text accessibilityRole="header" style={type.display}>本轮完成</Text>
+            <MarkedTitle large>本轮完成</MarkedTitle>
             <Text style={type.body}>完成 {total} 道主干题{followupCompleted ? `，另答了 ${followupCompleted} 道追问` : ''}。</Text>
-            <GlassCard style={styles.completionCard}>
+            <View style={styles.completionCard}>
               <Text style={type.subtitle}>主干题正确率</Text>
               <Text style={[styles.completionBig, tabularNums]}>{formatAccuracy(baseStat.accuracy)}</Text>
               {resultRows.map(([label, stat]) => (
@@ -530,7 +512,8 @@ export function PracticeScreen({
                   </Text>
                 </View>
               ))}
-            </GlassCard>
+            </View>
+            <TrailReview steps={steps} />
             <View style={styles.completionStrip}>
               <View style={styles.center}>
                 <Text style={type.label}>值得复查</Text>
@@ -570,9 +553,10 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: space.sm,
+    paddingVertical: space.xs,
     marginHorizontal: -10,
   },
+  headerTitle: { flex: 1, textAlign: 'center', marginRight: 6 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   iconButton: {
     width: touchMin,
@@ -599,17 +583,21 @@ const styles = StyleSheet.create({
   cue: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   note: { ...type.label, flexGrow: 1, flexBasis: 140 },
   stem: { ...type.title, fontSize: 22, lineHeight: 33 },
+  compactStem: { fontSize: 19, lineHeight: 28 },
+  compact: { gap: 8, paddingTop: 4 },
+  compactOption: { minHeight: touchMin, paddingVertical: 6, gap: 9 },
+  optionIcon: { width: 21 },
   options: { gap: space.md, paddingTop: space.sm },
   option: {
-    minHeight: 62,
+    minHeight: 60,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingHorizontal: 14,
+    gap: 9,
+    paddingHorizontal: 12,
     paddingVertical: 11,
     borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: palette.inkSecondary,
+    borderColor: palette.border,
     backgroundColor: palette.surfaceOption,
   },
   letterCircle: {
@@ -617,33 +605,23 @@ const styles = StyleSheet.create({
     minHeight: 34,
     borderWidth: 1.5,
     borderRadius: radius.pill,
-    borderColor: palette.ink,
+    borderColor: palette.inkSecondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   letter: { ...type.subtitle, fontSize: 18, lineHeight: 24 },
   optionText: { ...type.body, flex: 1, fontSize: 18, lineHeight: 27, fontWeight: '600' },
   hintButton: {
-    marginTop: space.sm,
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: touchMin,
-    paddingHorizontal: space.xl,
-    gap: space.sm,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: palette.inkSecondary,
+    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', minHeight: touchMin,
+    gap: space.sm, borderRadius: radius.sm, paddingHorizontal: 2,
   },
   hint: {
     backgroundColor: palette.warningContainer,
     borderRadius: radius.sm,
-    borderLeftColor: palette.warningBright,
-    borderLeftWidth: 4,
     padding: space.lg,
   },
   details: { gap: space.md },
-  explanation: { borderRadius: radius.md, borderWidth: 1, padding: space.lg },
+  explanation: { borderRadius: radius.md, padding: space.lg },
   correct: { backgroundColor: palette.successContainer, borderColor: palette.successBorder },
   wrong: { backgroundColor: palette.errorContainer, borderColor: palette.errorBorder },
   verdictRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, flexWrap: 'wrap' },
@@ -660,69 +638,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
   },
-  debugCard: {
-    paddingVertical: 4,
-    paddingHorizontal: 16,
-    borderRadius: radius.lg,
-    gap: space.sm,
-    marginTop: 4,
-  },
-  debugHeader: {
-    minHeight: touchMin,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: space.sm,
-  },
-  debugHeaderLeft: {
-    flexShrink: 1,
-    flexWrap: 'wrap',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  debugTitle: {
-    color: palette.inkSecondary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  debugModeText: {
-    color: palette.inkMuted,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  debugToggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  debugToggle: {
-    color: palette.inkSecondary,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  debugBody: {
-    paddingBottom: 12,
-    gap: 12,
-  },
-  debugMetaRow: {
-    gap: 12,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderColor: palette.borderSubtle,
-  },
-  debugMetaItem: {
-    gap: 2,
-  },
-  debugMetaValue: {
-    color: palette.ink,
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '700',
-  },
-  rawCode: {
-    fontSize: 11,
-  },
+  reason: { paddingTop: space.sm, gap: space.sm },
+  reasonToggle: { minHeight: touchMin, flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start' },
+  breakdown: { padding: space.lg, borderRadius: radius.md, backgroundColor: palette.surfaceModel, gap: space.sm },
   candidateList: {
     gap: 6,
   },
@@ -745,10 +663,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
   },
-
-
-  completionBody: { gap: space.md },
-  completionCard: { padding: space.lg, gap: space.sm },
+  completionBody: { gap: space.sm },
+  completionCard: { gap: space.xs },
   completionBig: {
     color: palette.primary,
     fontSize: 48,
@@ -784,12 +700,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: palette.surfaceOption,
-    borderColor: palette.ink,
-    borderWidth: 1,
+    borderColor: palette.primary,
+    borderWidth: 1.3,
   },
   disabled: { backgroundColor: palette.disabledSurface, borderColor: palette.disabledBorder },
   disabledLabel: { color: palette.inkMuted },
-  confLabel: { ...type.subtitle, fontSize: 15, textAlign: 'center' },
+  confLabel: { ...type.subtitle, color: palette.primaryDeep, fontSize: 15, textAlign: 'center' },
   pressed: { backgroundColor: palette.primaryContainer },
   focused: { outlineWidth: 2, outlineOffset: -5, outlineStyle: 'solid', outlineColor: palette.focus },
 });

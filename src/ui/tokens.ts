@@ -3,21 +3,22 @@ import { Platform, type TextStyle } from 'react-native';
 import type { Mode } from '../online';
 import type { Attempt } from '../practice';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.2.1';
 export const ReduceMotion = createContext(true);
 
 export const palette = {
-  canvas: '#FEFAF2',
-  ink: '#141B33',
-  inkSecondary: '#39435B',
-  inkMuted: '#59637A',
-  primary: '#1E49E7',
-  primaryDeep: '#112E9F',
-  primaryContainer: '#E7EDFF',
+  canvas: '#FFFDF9',
+  ink: '#0A1839',
+  inkSecondary: '#304163',
+  inkMuted: '#55647E',
+  primary: '#154AE7',
+  primaryDeep: '#1038BA',
+  primaryContainer: '#E9EFFF',
   onPrimary: '#FFFFFF',
   accent: '#FFDA38',
-  border: '#BBC0CE',
-  borderSubtle: '#E1E3EB',
+  border: '#ADB9CC',
+  borderSubtle: '#DCE2EC',
+  branch: '#B45309',
   surfaceOption: '#FFFFFF',
   surfaceOptionSelected: '#E5EBFF',
   surfaceModel: '#EEF5FF',
@@ -33,8 +34,8 @@ export const palette = {
   warningBright: '#F5BA19',
   warningContainer: '#FFF2BF',
   warningBorder: '#EBCE70',
-  review: '#963A12',
-  reviewContainer: '#FFE6D4',
+  review: '#A2380B',
+  reviewContainer: '#FFF0DF',
   reviewBorder: '#F3AD82',
   probe: '#553699',
   probeContainer: '#EDE7FF',
@@ -112,22 +113,22 @@ export const type = {
 } as const;
 
 export const modeLabels: Record<Mode, string> = {
-  collect_only: '采集模式',
-  cold_start: '冷启动',
-  model_active: '模型推荐',
+  collect_only: '均衡练习',
+  cold_start: '基础摸底',
+  model_active: '模型已启用',
 };
 
-export const reasonLabels: Record<string, string> = {
-  collect_balanced: '均衡采集',
-  cold_start_rule: '冷启动摸底',
-  rule_wrong_streak_consolidate: '连错巩固护栏',
-  rule_high_conf_wrong_consolidate: '高信心答错 · 基础巩固',
-  rule_low_conf_correct_variant: '非高信心答对 · 变式核实',
-  rule_high_conf_correct_probe: '高信心答对 · 反例探针',
-  model_optimal_zone: '适中挑战区',
-  model_relative_median: '相对中位匹配',
-  model_consolidate: '基础巩固',
-  model_advance: '进阶推进',
+const reasonLabels: Record<string, string> = {
+  collect_balanced: '这轮会轮流练习不同考点和难度，让每一类题都有机会练到。',
+  cold_start_rule: '先从基础题开始，看看你对各个考点的熟悉程度。',
+  rule_wrong_streak_consolidate: '这个考点连续几次没答对，先用基础题把思路理顺。',
+  rule_high_conf_wrong_consolidate: '上次很有把握却答错了，这次用同一考点的基础题再试一次。',
+  rule_low_conf_correct_variant: '上一题答对了，但把握不高。换个问法，看看能否用上同一条思路。',
+  rule_high_conf_correct_probe: '上一题答对了，也很有把握。改变条件，看看原来的结论还成立吗？',
+  model_optimal_zone: '根据之前的表现，这道题预计有些挑战，也有较大机会答对。',
+  model_relative_median: '按预计答对的机会排序，这道题在剩下可选的题里处于中间位置。',
+  model_consolidate: '这组题可能有些难，先选一道相对容易上手的题。',
+  model_advance: '这组题预计你大多能答对，优先挑一道更有挑战的题。',
   session_complete: '本轮已完成',
   no_candidates: '暂无候选题',
 };
@@ -144,5 +145,5 @@ export function formatAccuracy(accuracy: number | null): string {
 }
 
 export function formatReasonLabel(reason: string): string {
-  return reasonLabels[reason] ?? reason;
+  return reasonLabels[reason] ?? '系统根据本轮的练习安排选出了这道题。';
 }

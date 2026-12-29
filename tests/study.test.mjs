@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { formulaGuideList, formulaGuides } from '../src/formulas.ts';
-import { summarizeAttempts } from '../src/learning.ts';
+import { buildTrail, summarizeAttempts } from '../src/learning.ts';
 import {
   buildReviewItems,
   defaultStudyData,
@@ -41,6 +41,33 @@ test('summarizeAttempts computes streaks, hint/change rates, timeline, and weake
   assert.deepEqual(summary.recentTimeline, [false, true, true, false, true]);
   assert.equal(summary.weakestKnowledgePoint?.id, 'independence');
   assert.equal(summary.weakestKnowledgePoint?.accuracy, 0);
+});
+
+test('trail keeps follow-ups with their own base and never crosses round boundaries', () => {
+  const base = { question_id: 'a', step_index: 1, is_correct: true };
+  const probe = { question_id: 'p', step_index: 2, item_role: 'probe', anchor_question_id: 'a', is_correct: false };
+  const variant = { ...probe, item_role: 'variant', is_correct: true };
+  const next = { question_id: 'b', step_index: 3, item_role: 'base', is_correct: false };
+  assert.deepEqual(buildTrail([]), []);
+  assert.deepEqual(buildTrail([base, probe]), [{ base, followup: probe }]);
+  assert.deepEqual(buildTrail([base, probe, base, variant, next]), [{ base, followup: variant }, { base: next }]);
+  assert.deepEqual(buildTrail([base, { ...probe, anchor_question_id: 'other' }]), [{ base }]);
+});
+
+test('accuracy trend and confidence comparisons use base items, preserving unreported and zero values', () => {
+  const base = { knowledge_point: 'classical_prob', response_time_ms: 500, is_correct: false, confidence: 'sure' };
+  const summary = summarizeAttempts([
+    base, { ...base, confidence: null, is_correct: true }, { ...base, item_role: 'probe', is_correct: true },
+    { ...base, confidence: 'unsure', is_correct: true },
+  ]);
+  assert.deepEqual(summary.baseTrend, [0, 1 / 2, 2 / 3]);
+  assert.deepEqual(summary.byConfidence.sure, { count: 1, correct: 0, accuracy: 0 });
+  assert.equal(summary.byConfidence.guess.accuracy, null);
+  assert.equal(summary.byConfidence.unsure.accuracy, 1);
+  const many = summarizeAttempts([{ ...base, is_correct: true }, ...Array(15).fill(base)]);
+  assert.equal(many.baseTrend.length, 12);
+  assert.equal(many.baseTrend.at(-1), many.baseAccuracy);
+  assert.deepEqual(summarizeAttempts([]).baseTrend, []);
 });
 
 test('formulaGuides covers all 4 knowledge points with formulas, pitfalls, and examples', () => {

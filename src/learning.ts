@@ -40,6 +40,25 @@ function makeRoleStats(count: number, correct: number): RoleStats {
   return { count, correct, accuracy: count ? correct / count : null };
 }
 
+export type TrailStep = { base: Attempt; followup?: Attempt };
+
+export function buildTrail(attempts: readonly Attempt[]): TrailStep[] {
+  const steps: TrailStep[] = [];
+  const start = attempts.findLastIndex(row => row.step_index === 1);
+  for (const row of attempts.slice(Math.max(0, start))) {
+    if (row.item_role === 'variant' || row.item_role === 'probe') {
+      const last = steps.at(-1);
+      if (last && last.base.step_index + 1 === row.step_index &&
+          (!row.anchor_question_id || row.anchor_question_id === last.base.question_id)) {
+        last.followup = row;
+      }
+    } else {
+      steps.push({ base: row });
+    }
+  }
+  return steps;
+}
+
 export function summarizeByRole(rows: readonly Attempt[]): RoleBreakdown {
   const counts = { base: 0, variant: 0, probe: 0 };
   const correct = { base: 0, variant: 0, probe: 0 };
@@ -118,6 +137,17 @@ export function summarizeAttempts(attempts: readonly Attempt[]) {
   });
   const totals = confidenceCounts(attempts);
   const byRole = summarizeByRole(attempts);
+  const base = attempts.filter(row => (row.item_role ?? 'base') === 'base');
+  const baseTrend: number[] = [];
+  let hits = byRole.base.correct;
+  for (let i = base.length; i > 0 && baseTrend.length < 12; i--) {
+    baseTrend.unshift(hits / i);
+    if (base[i - 1].is_correct) hits--;
+  }
+  function atConfidence(tier: Confidence) {
+    const rows = base.filter(row => row.confidence === tier);
+    return makeRoleStats(rows.length, rows.filter(row => row.is_correct).length);
+  }
 
   return {
     count,
@@ -125,6 +155,8 @@ export function summarizeAttempts(attempts: readonly Attempt[]) {
     baseCount: byRole.base.count,
     baseCorrectCount: byRole.base.correct,
     baseAccuracy: byRole.base.accuracy,
+    baseTrend,
+    byConfidence: { guess: atConfidence('guess'), unsure: atConfidence('unsure'), sure: atConfidence('sure') },
     byRole,
     recentAccuracy: accuracy(attempts.slice(-5)),
     averageTimeMs: count ? attempts.reduce((sum, row) => sum + row.response_time_ms, 0) / count : null,

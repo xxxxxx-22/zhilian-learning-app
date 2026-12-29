@@ -1,7 +1,7 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import type { StudyPreferences } from '../study';
-import { NoticeBanner, TopBar } from './components';
+import { MarkedTitle, NoticeBanner, TopBar } from './components';
 import { FormulaAccordionList } from './FormulaSheet';
 import { ChevronIcon, ProfileIcon, ServerIcon } from './Icons';
 import { APP_VERSION, palette, radius, space, tabularNums, touchMin, type } from './tokens';
@@ -76,7 +76,7 @@ export function ProfileScreen({
       <View style={styles.account}>
         <View style={styles.identity}>
           <View style={styles.avatar}>
-            <ProfileIcon color={palette.ink} size={28} />
+            <ProfileIcon color={palette.primary} size={28} />
           </View>
           <View style={styles.accountName}>
             <Text style={type.title}>{accountName}</Text>
@@ -117,7 +117,7 @@ export function ProfileScreen({
       </View>
 
       <View style={styles.group}>
-        <Text accessibilityRole="header" style={type.title}>练习偏好</Text>
+        <MarkedTitle>练习偏好</MarkedTitle>
         <View style={styles.preferences}>
           <PreferenceRow
             title="显示答题计时"
@@ -136,7 +136,7 @@ export function ProfileScreen({
       </View>
 
       <View style={styles.group}>
-        <Text accessibilityRole="header" style={type.title}>公式速查</Text>
+        <MarkedTitle>公式速查</MarkedTitle>
         <FormulaAccordionList />
       </View>
 
@@ -190,10 +190,8 @@ const styles = StyleSheet.create({
   account: {
     paddingHorizontal: space.lg,
     paddingTop: space.lg,
-    borderWidth: 1,
-    borderColor: palette.border,
     borderRadius: radius.md,
-    backgroundColor: palette.surfaceOption,
+    backgroundColor: palette.primaryContainer,
   },
   identity: {
     flexDirection: 'row',
@@ -206,7 +204,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: palette.accent,
+    backgroundColor: palette.surfaceOption,
   },
   accountName: { flex: 1, gap: 2 },
   secondaryText: { color: palette.inkSecondary, fontSize: 13, lineHeight: 20 },
@@ -217,7 +215,7 @@ const styles = StyleSheet.create({
   },
   statCell: { flex: 1, alignItems: 'center', gap: 2 },
   statDivider: { width: 1, height: 28, backgroundColor: palette.borderSubtle },
-  statValue: { ...type.headline, color: palette.primary },
+  statValue: { ...type.headline, color: palette.primary, fontWeight: '900' },
   service: {
     minHeight: 54,
     flexDirection: 'row',
@@ -228,13 +226,7 @@ const styles = StyleSheet.create({
   },
   serviceText: { ...type.subtitle, fontSize: 15, flex: 1 },
   group: { gap: space.sm },
-  preferences: {
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surfaceOption,
-    paddingHorizontal: space.lg,
-  },
+  preferences: { paddingHorizontal: 2 },
   preference: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   preferenceCopy: { flex: 1, paddingVertical: space.md, gap: 2 },
   divider: { height: 1, backgroundColor: palette.borderSubtle },

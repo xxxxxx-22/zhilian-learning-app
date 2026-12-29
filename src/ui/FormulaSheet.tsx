@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { formulaGuideList, formulaGuides, type KnowledgeFormulaGuide } from '../formulas';
 import type { KnowledgePoint } from '../learning';
-import { AnimatedReveal, NavPill } from './components';
+import { AnimatedReveal, MarkedTitle, NavPill } from './components';
 import { AlertIcon, ChevronIcon, TopicIcon } from './Icons';
 import { palette, radius, space, tabularNums, touchMin, type } from './tokens';
 
@@ -111,11 +111,10 @@ export function FormulaScreen({ onBack, initialTopic }: { onBack: () => void; in
             );
           })}
         </View>
-        <View style={styles.headingRow}>
-          <View style={styles.mark} />
-          <Text accessibilityRole="header" aria-live="polite" style={styles.heading}>{currentGuide.name}</Text>
+        <View aria-live="polite" style={styles.headingRow}>
+          <MarkedTitle>{currentGuide.name}</MarkedTitle>
         </View>
-        <FormulaDetails guide={currentGuide} />
+        <AnimatedReveal key={topic}><FormulaDetails guide={currentGuide} /></AnimatedReveal>
       </ScrollView>
     </View>
   );
@@ -145,14 +144,14 @@ const styles = StyleSheet.create({
   topic: {
     flexBasis: '45%',
     flexGrow: 1,
-    minHeight: 58,
+    minHeight: 55,
     padding: space.sm,
     gap: space.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: palette.border,
+    borderWidth: 1,
+    borderColor: palette.borderSubtle,
     borderRadius: radius.sm,
     backgroundColor: palette.surfaceOption,
   },
@@ -173,19 +172,12 @@ const styles = StyleSheet.create({
     gap: space.sm,
     alignItems: 'center',
   },
-  mark: { width: 5, height: 22, borderRadius: 3, backgroundColor: palette.accent },
-  heading: { ...type.title, fontSize: 21, lineHeight: 30, flex: 1 },
-  list: { gap: space.sm },
-  section: {
-    backgroundColor: palette.surfaceOption,
-    borderColor: palette.border,
-    borderWidth: 1,
-    borderRadius: radius.md,
-  },
-  sectionOpen: { borderColor: palette.primary },
+  list: { gap: 0 },
+  section: { borderBottomWidth: 1, borderColor: palette.borderSubtle },
+  sectionOpen: { backgroundColor: palette.surfaceOption, borderRadius: radius.md },
   sectionHeader: {
     minHeight: touchMin,
-    paddingHorizontal: space.lg,
+    paddingHorizontal: space.xs,
     paddingVertical: space.md,
     flexDirection: 'row',
     alignItems: 'center',
