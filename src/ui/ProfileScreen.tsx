@@ -4,7 +4,7 @@ import type { StudyPreferences } from '../study';
 import { MarkedTitle, NoticeBanner, TopBar } from './components';
 import { FormulaAccordionList } from './FormulaSheet';
 import { ChevronIcon, ProfileIcon, ServerIcon } from './Icons';
-import { APP_VERSION, palette, radius, space, tabularNums, touchMin, type } from './tokens';
+import { APP_NAME, APP_VERSION, palette, radius, space, tabularNums, touchMin, type } from './tokens';
 
 function PreferenceRow({
   title,
@@ -71,7 +71,7 @@ export function ProfileScreen({
 
   return (
     <ScrollView ref={scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <TopBar title="我的" right={<Text style={type.label}>知练 v{APP_VERSION}</Text>} />
+      <TopBar title="我的" right={<Text style={type.label}>{APP_NAME} v{APP_VERSION}</Text>} />
 
       <View style={styles.account}>
         <View style={styles.identity}>

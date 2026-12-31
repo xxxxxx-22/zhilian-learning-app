@@ -1,22 +1,22 @@
 <div align="center">
-  <img src="assets/icon.png" alt="ZhiLian" width="72" />
-  <h1>知练 · ZhiLian</h1>
+  <img src="assets/icon.png" alt="HowSure" width="72" />
+  <h1>几分把握 · HowSure</h1>
   <p><strong>一款会根据答题把握度追问的概率练习应用</strong></p>
   <p>
-    <a href="https://github.com/xxxxxx-22/zhilian-learning-app/releases/tag/zhilian_v1.2.1"><img src="https://img.shields.io/badge/Android-v1.2.1-154AE7?style=flat-square" alt="Android v1.2.1" /></a>
+    <a href="https://github.com/xxxxxx-22/zhilian-learning-app/releases/tag/howsure_v1.2.2"><img src="https://img.shields.io/badge/Android-v1.2.2-154AE7?style=flat-square" alt="Android v1.2.2" /></a>
     <img src="https://img.shields.io/badge/React_Native-0.88-0A1839?style=flat-square" alt="React Native 0.88" />
     <img src="https://img.shields.io/badge/Expo-58-0A1839?style=flat-square" alt="Expo SDK 58" />
     <img src="https://img.shields.io/badge/FastAPI-PocketBase-145890?style=flat-square" alt="FastAPI and PocketBase" />
   </p>
   <p>
-    <a href="https://github.com/xxxxxx-22/zhilian-learning-app/releases/download/zhilian_v1.2.1/zhilian-v1.2.1-release.apk"><strong>下载 Android 安装包</strong></a> ·
+    <a href="https://github.com/xxxxxx-22/zhilian-learning-app/releases/download/howsure_v1.2.2/howsure-v1.2.2-release.apk"><strong>下载 Android 安装包</strong></a> ·
     <a href="http://47.123.3.22:8000">网页演示</a> ·
     <a href="DEVELOPMENT.md">开发与部署</a> ·
     <a href="README.en.md">English</a>
   </p>
 </div>
 
-同样答对一道题，有人靠猜，有人确信自己懂了。知练让学习者在看到正误之前选一次把握度。遇到配有追问的题目，系统会据此换个问法，或改一个条件，看看原来的思路还能不能用。
+**这题，你有几分把握？** 同样答对一道题，有人靠猜，有人确信自己懂了。选好答案后，先点一下自己的把握度，再看正误。遇到配有追问的题目，系统会据此换个问法，或改一个条件，看看原来的思路还能不能用。
 
 <p align="center">
   <a href="assets/screenshots/home.png"><img src="assets/screenshots/home.png" width="31%" alt="练习首页，主干题和追问分支" /></a>
@@ -28,7 +28,9 @@
 
 ## 试一轮
 
-- **离线体验**　安装 [v1.2.1 APK](https://github.com/xxxxxx-22/zhilian-learning-app/releases/download/zhilian_v1.2.1/zhilian-v1.2.1-release.apk)，点「开始离线体验」。无需账号，包含 12 道主干题，一轮最多追加 4 道追问。
+从旧版升级时，直接覆盖安装即可。在线记录、离线收藏和个人偏好会保留。离线练习进度只在本次运行期间有效，建议先完成当前一轮。
+
+- **离线体验**　安装 [v1.2.2 APK](https://github.com/xxxxxx-22/zhilian-learning-app/releases/download/howsure_v1.2.2/howsure-v1.2.2-release.apk)，点「开始离线体验」。无需账号，包含 12 道主干题，一轮最多追加 4 道追问。
 - **在线练习**　展开「连接在线服务」，填入服务地址并测试连接，用练习码登录。在线会话可断点续练，提交后可查看「为什么练这题」。[网页演示](http://47.123.3.22:8000) 独立部署，界面版本可能与 APK 不同。
 - **回看足迹**　空心圆表示当前位置，勾和叉表示答题结果，分支连接追问。点按「学习概览」或「本轮结果」里的节点，可以回看该题的把握度、用时和追问结果。
 

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<scheme version="2.0" title="知练 · 按参与者分组评估" description="打开导出工具生成的 training_data.tab，使用 fold_id 做按参与者分组的交叉验证。完整概率基线、Brier 和导出模型以项目训练命令为准。">
+<scheme version="2.0" title="几分把握 · 按参与者分组评估" description="打开导出工具生成的 training_data.tab，使用 fold_id 做按参与者分组的交叉验证。完整概率基线、Brier 和导出模型以项目训练命令为准。">
 	<nodes>
 		<node id="0" name="文件" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="导入 training_data.tab" position="(133.0, 79.0)" />
 		<node id="1" name="测试与评分" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="按 fold_id 分组评估" position="(551.0, 270.0)" />

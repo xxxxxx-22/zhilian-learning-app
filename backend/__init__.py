@@ -1,1 +1,1 @@
-"""知练 backend package."""
+"""HowSure backend package."""

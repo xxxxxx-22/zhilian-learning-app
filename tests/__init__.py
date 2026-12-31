@@ -1,1 +1,1 @@
-"""知练的自动化测试。"""
+"""Automated tests for HowSure."""

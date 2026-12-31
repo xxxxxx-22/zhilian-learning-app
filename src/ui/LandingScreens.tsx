@@ -30,6 +30,7 @@ import {
 } from './components';
 import { ArrowIcon, ChevronIcon, FormulaIcon, OfflineIcon, ReviewIcon, ServerIcon, TopicIcon } from './Icons';
 import {
+  APP_NAME,
   APP_VERSION,
   knowledgeShortNames,
   palette,
@@ -229,7 +230,7 @@ export function EntryScreen({
         <View style={[styles.welcome, compact && styles.compact]}>
           <StudyCat size={artWidth} />
           <View style={styles.titleBlock}>
-            <View style={styles.headline}><MarkedTitle large>{isOnline ? '登录知练' : '概率基础练习'}</MarkedTitle></View>
+            <View style={styles.headline}><MarkedTitle large>{isOnline ? `登录${APP_NAME}` : '概率基础练习'}</MarkedTitle></View>
             <Text style={styles.subtitle}>
               {isOnline ? '输入个人练习码，继续你的概率练习' :
                 `4 个考点   ·   ${questions.length} 道主干题   ·   ${sampleFollowups.length} 道备选追问`}

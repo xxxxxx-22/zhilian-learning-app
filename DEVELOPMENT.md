@@ -2,9 +2,9 @@
 
 > ← 返回项目介绍：[简体中文 README](README.md) · [English README](README.en.md)
 
-# 知练开发、部署与实验指南（Development & Operations Guide）
+# 「几分把握」开发、部署与实验指南（Development & Operations Guide）
 
-本文档汇总 `v1.2.1` 的**本地环境搭建、Android 真机 APK 编译、局域网联调、课程正式试用数据采集，以及 Orange / scikit-learn 模型评估与三层混合推荐上线**操作命令。练习流程、界面截图、阶段 2 实测结果与题库说明见 [README.md](README.md)（[English](README.en.md)）。
+本文档汇总 `v1.2.2` 的**本地环境搭建、Android 真机 APK 编译、局域网联调、课程正式试用数据采集，以及 Orange / scikit-learn 模型评估与三层混合推荐上线**操作命令。练习流程、界面截图、阶段 2 实测结果与题库说明见 [README.md](README.md)（[English](README.en.md)）。
 
 ---
 
@@ -89,7 +89,7 @@ npm run web -- --localhost
    Set-Location ..
    ```
 
-   本版清单为 `versionName 1.2.1`、`versionCode 6`，包名为 `com.zhilian.practice`。[GitHub Release](https://github.com/xxxxxx-22/zhilian-learning-app/releases/tag/zhilian_v1.2.1) 中的 `zhilian-v1.2.1-release.apk` 支持 arm64-v8a 与 armeabi-v7a，沿用上一版的 Android Debug 证书，便于原有 GitHub 试用包覆盖升级。应用商店分发前需单独规划正式签名和升级路径。
+   本版清单为 `versionName 1.2.2`、`versionCode 7`，包名仍为 `com.zhilian.practice`。改名后保留原有的 Expo slug、存储键、服务配置和数据目录，在线练习记录无需迁移。覆盖安装会保留本地收藏与偏好，离线轮次进度仅存于内存中。[GitHub Release](https://github.com/xxxxxx-22/zhilian-learning-app/releases/tag/howsure_v1.2.2) 中的 `howsure-v1.2.2-release.apk` 支持 arm64-v8a 与 armeabi-v7a，沿用上一版的 Android Debug 证书，便于原有 GitHub 试用包覆盖升级。应用商店分发前需单独规划正式签名和升级路径。
 
    核对本地构建产物的签名时，从项目根目录运行下列命令。覆盖安装需要包名与签名一致，切勿为解决签名冲突直接卸载有本地记录的应用。
 
@@ -113,7 +113,7 @@ eas build -p android --profile preview
    python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' serve --host 0.0.0.0
    ```
 
-2. 在手机打开知练 App，于入口页点击 **「连接在线服务」**，填写 `http://<电脑局域网IP>:8000`（Android 模拟器可填 `http://10.0.2.2:8000`）。
+2. 在手机打开「几分把握」 App，于入口页点击 **「连接在线服务」**，填写 `http://<电脑局域网IP>:8000`（Android 模拟器可填 `http://10.0.2.2:8000`）。
 3. 点击 **「测试连接」** 确认当前服务模式，再点 **「使用此服务」**。输入 `DEMO-2026` 或正式试用码，点 **「登录并练习」**。登录态与服务地址保存在手机本地。
 
 <p align="right">(<a href="#dev-top">返回顶部</a>)</p>
@@ -165,7 +165,7 @@ python -m backend.manage --pocketbase 'D:/pocketbase/pocketbase.exe' issue --cou
 
 ### 开启线上三层混合推荐闭环（`ZHILIAN_MODE=auto`）
 
-后端 [inference.py](backend/modeling/inference.py) 同时支持轻量无头 `scikit-learn` `.pkl`（`zhilian_sklearn_v1` 包）与 Orange `.pkcls`，加载任一模型后即启用**冷启动摸底 → 信心规则追问/高信心错巩固 → `all_11` 模型打分 + 防漂移护栏 + 中位数相对排序**三层混合推荐，可通过 `GET /api/health` 核验 `"version": "1.2.1"`, `"mode": "auto"`, `"model_loaded": true`：
+后端 [inference.py](backend/modeling/inference.py) 同时支持轻量无头 `scikit-learn` `.pkl`（`zhilian_sklearn_v1` 包）与 Orange `.pkcls`，加载任一模型后即启用**冷启动摸底 → 信心规则追问/高信心错巩固 → `all_11` 模型打分 + 防漂移护栏 + 中位数相对排序**三层混合推荐，可通过 `GET /api/health` 核验 `"version": "1.2.2"`, `"mode": "auto"`, `"model_loaded": true`：
 
 - **方式 A（推荐 · 轻量无头 `.pkl`，与云端生产一致，零 Qt 依赖）**：
 

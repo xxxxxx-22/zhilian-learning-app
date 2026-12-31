@@ -1,22 +1,22 @@
 <div align="center">
-  <img src="assets/icon.png" alt="ZhiLian" width="72" />
-  <h1>ZhiLian · 知练</h1>
+  <img src="assets/icon.png" alt="HowSure" width="72" />
+  <h1>HowSure · 几分把握</h1>
   <p><strong>Adaptive probability practice for Android and the web</strong></p>
   <p>
-    <a href="https://github.com/xxxxxx-22/zhilian-learning-app/releases/tag/zhilian_v1.2.1"><img src="https://img.shields.io/badge/Android-v1.2.1-154AE7?style=flat-square" alt="Android v1.2.1" /></a>
+    <a href="https://github.com/xxxxxx-22/zhilian-learning-app/releases/tag/howsure_v1.2.2"><img src="https://img.shields.io/badge/Android-v1.2.2-154AE7?style=flat-square" alt="Android v1.2.2" /></a>
     <img src="https://img.shields.io/badge/React_Native-0.88-0A1839?style=flat-square" alt="React Native 0.88" />
     <img src="https://img.shields.io/badge/Expo-58-0A1839?style=flat-square" alt="Expo SDK 58" />
     <img src="https://img.shields.io/badge/FastAPI-PocketBase-145890?style=flat-square" alt="FastAPI and PocketBase" />
   </p>
   <p>
-    <a href="https://github.com/xxxxxx-22/zhilian-learning-app/releases/download/zhilian_v1.2.1/zhilian-v1.2.1-release.apk"><strong>Download APK</strong></a> ·
+    <a href="https://github.com/xxxxxx-22/zhilian-learning-app/releases/download/howsure_v1.2.2/howsure-v1.2.2-release.apk"><strong>Download APK</strong></a> ·
     <a href="http://47.123.3.22:8000">Web demo</a> ·
     <a href="DEVELOPMENT.md">Development guide (中文)</a> ·
     <a href="README.md">简体中文</a>
   </p>
 </div>
 
-Two learners can give the same correct answer. One guessed, the other felt certain. ZhiLian asks how confident they are **before** revealing the result. On eligible questions, it then offers a similar problem or changes one condition to test whether the same reasoning still holds.
+Two learners can give the same correct answer. One guessed, the other felt certain. HowSure asks how confident they are **before** revealing the result. On eligible questions, it then offers a similar problem or changes one condition to test whether the same reasoning still holds.
 
 <p align="center">
   <a href="assets/screenshots/home.png"><img src="assets/screenshots/home.png" width="31%" alt="Home screen with a branching practice trail" /></a>
@@ -28,7 +28,9 @@ Two learners can give the same correct answer. One guessed, the other felt certa
 
 ## Try a round
 
-- **Offline** — Install the [v1.2.1 APK](https://github.com/xxxxxx-22/zhilian-learning-app/releases/download/zhilian_v1.2.1/zhilian-v1.2.1-release.apk) and tap **开始离线体验**. No account is required. A round includes 12 base questions and up to four follow-ups.
+If you already have the app, install the APK over your existing copy to keep your online history, offline bookmarks and preferences. Finish any offline round first. Its progress lasts only until the app closes.
+
+- **Offline** — Install the [v1.2.2 APK](https://github.com/xxxxxx-22/zhilian-learning-app/releases/download/howsure_v1.2.2/howsure-v1.2.2-release.apk) and tap **开始离线体验**. No account is required. A round includes 12 base questions and up to four follow-ups.
 - **Online** — Open **连接在线服务**, enter and test a server address, then sign in with a practice code. You can resume an unfinished session and see why each question was chosen after submitting an answer. The [web demo](http://47.123.3.22:8000) is deployed separately and may run a different version.
 - **Review** — A hollow ring marks your current question. Checks and crosses show outcomes, and branches link follow-ups to their base questions. Tap a node in the overview or round summary to revisit your confidence, time spent and follow-up result.
 

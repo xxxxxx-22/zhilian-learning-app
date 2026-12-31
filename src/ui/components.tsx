@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { AlertIcon, ArrowIcon, DieIcon, TimerIcon } from './Icons';
-import { ReduceMotion, palette, radius, space, tabularNums, touchMin, type } from './tokens';
+import { APP_NAME, ReduceMotion, palette, radius, space, tabularNums, touchMin, type } from './tokens';
 
 const fluidEase = Easing.bezier(0.16, 1, 0.3, 1);
 
@@ -10,7 +10,7 @@ export function BrandLockup() {
   return (
     <View style={styles.brand}>
       <DieIcon />
-      <Text style={styles.wordmark}>知练</Text>
+      <Text style={styles.wordmark}>{APP_NAME}</Text>
     </View>
   );
 }

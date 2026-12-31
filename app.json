@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "知练",
+    "name": "几分把握",
     "slug": "zhilian",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
     "splash": {
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.zhilian.practice",
-      "versionCode": 6,
+      "versionCode": 7,
       "edgeToEdgeEnabled": true,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {

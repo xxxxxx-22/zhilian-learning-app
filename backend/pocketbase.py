@@ -1,4 +1,4 @@
-"""Server-only access to the PocketBase records used by 知练."""
+"""Server-only access to the PocketBase records used by HowSure."""
 
 import hashlib
 import json

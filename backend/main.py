@@ -20,13 +20,13 @@ from pydantic import BaseModel, Field, StrictBool, StrictInt
 from backend.pocketbase import PocketBaseError, PocketBaseStore, participant_email, pb_string
 
 
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.2.2"
 TOPIC = "probability_basics"
 AUTH_ERROR = "试用码无效或登录已过期。"
 SERVICE_ERROR = "作答服务暂时无法连接数据存储，请重试。"
 SESSION_NOT_FOUND = "没有找到该练习。"
 STALE_QUESTION = "题目已更新，请重新获取当前题。"
-CONFIDENCE_REQUIRED = "请升级至知练最新版或改用网页端后再提交（缺少把握度）。"
+CONFIDENCE_REQUIRED = "请升级至最新版「几分把握」或改用网页端后再提交（缺少把握度）。"
 PUBLIC_QUESTION_FIELDS = (
     "id", "code", "topic", "knowledge_point", "difficulty_level", "item_role", "anchor_code",
     "stem", "options", "hint_text",
@@ -354,7 +354,7 @@ def create_app(settings: Settings | None = None, store: PocketBaseStore | None =
             if store is None:
                 service.store.close()
 
-    app = FastAPI(title="知练", lifespan=lifespan)
+    app = FastAPI(title="几分把握", version=APP_VERSION, lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),

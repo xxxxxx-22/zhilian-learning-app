@@ -1,9 +1,11 @@
 import { createContext } from 'react';
 import { Platform, type TextStyle } from 'react-native';
+import { expo } from '../../app.json';
 import type { Mode } from '../online';
 import type { Attempt } from '../practice';
 
-export const APP_VERSION = '1.2.1';
+export const APP_NAME = expo.name;
+export const APP_VERSION = expo.version;
 export const ReduceMotion = createContext(true);
 
 export const palette = {

@@ -1,6 +1,6 @@
 {
-  "name": "zhilian",
-  "version": "1.2.1",
+  "name": "howsure",
+  "version": "1.2.2",
   "private": true,
   "type": "module",
   "main": "index.ts",
